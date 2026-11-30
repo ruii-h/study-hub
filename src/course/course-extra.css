@@ -282,3 +282,9 @@ select option{background:var(--surface,#161b22);color:var(--text,var(--ink));pad
   @media(hover:hover){select option:hover,select option:focus-visible{background:color-mix(in srgb,var(--accent,#58a6ff) 26%,transparent)}}
   select option:disabled{opacity:.5}
 }
+
+/* Section headings: the number badge, inline <code> and the words are one line of text. As a flex row every text run and <code> became its own box, so they sat at different heights. */
+.t-h2{display:block!important}
+.t-h2::before{vertical-align:-2px;margin-right:10px}
+.t-h2 .t-num{display:inline-block;margin:0 10px 0 0;vertical-align:baseline;align-self:auto;line-height:1.4}
+.t-h2 code{vertical-align:baseline;font-size:.85em;line-height:1.2}
