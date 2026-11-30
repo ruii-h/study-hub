@@ -64,7 +64,7 @@ export default function Past() {
   const a1 = Object.keys(P).length, c1 = Object.values(P).filter((v: any) => v).length;
   return (
     <div className="pane" id="pastm" tabIndex={0}>
-      <h1 className="t-h1" style={{ fontSize: 26, margin: '0 0 6px' }}>Past exam questions</h1>
+      <h1 className="t-h1" style={{ margin: '0 0 6px' }}>Past exam questions</h1>
       <SolToggle k="psol" label="Show solutions" />
       <div className="warnbox"><b>{ex?.pastLabel || 'Important:'}</b> <span dangerouslySetInnerHTML={{ __html: D.pastNote || '' }} /></div>
       <div className="pills" role="group" aria-label="Exam sections">

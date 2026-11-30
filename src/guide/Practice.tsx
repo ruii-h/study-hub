@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { breakAny } from './paragraphs';
+import { breakAny, mdCode } from './paragraphs';
 import { EXTRA } from './config';
 import { scoreClass, shuffle, useG } from './state';
 import { fade, pop, rise, slideX } from './motion';
@@ -75,7 +75,7 @@ function MultiBody({ title, qs, qkey, pills, ch }: MQ) {
   const restart = () => patch('QP', (o) => { const x = { ...o }; delete x[qkey]; return x; });
   const p = Math.round((score / N) * 100); const mCount = Object.keys(g.M).length;
   return (<>
-    <h1 className="t-h1" style={{ fontSize: 26 }}>{title}</h1>{pills}
+    <h1 className="t-h1">{title}</h1>{pills}
     <div className="sub">{N} questions · <b>select all that apply</b> · every option must be judged · saved automatically{prep.some((q: any) => q.rec.chk || q.rec.sel.length) ? <> · <b>resumed where you left off</b></> : null}</div>
     <div className="qprog" role="status" aria-live="polite"><span>Answered {done} of {N} · {score} fully correct</span><i><b style={{ width: `${(done / N) * 100}%` }} /></i>{key === 'mx' ? null : <button className="btn ghost sm" onClick={restart}>↺ Start over</button>}</div>
     <div>
@@ -135,19 +135,19 @@ function SingleBody({ title, qs, n, pills }: SQ) {
   const restart = () => patch('QP', (o) => { const x = { ...o }; delete x[key]; return x; });
   const p = Math.round((score / N) * 100);
   return (<>
-    <h1 className="t-h1" style={{ fontSize: 26 }}>{title}</h1>{pills}
+    <h1 className="t-h1">{title}</h1>{pills}
     <div className="sub">{N} questions · instant feedback · saved automatically · options reshuffle every new attempt</div>
     <div className="qprog" role="status" aria-live="polite"><span>Answered {done} of {N} · {score} correct</span><i><b style={{ width: `${(done / N) * 100}%` }} /></i><button className="btn ghost sm" onClick={restart}>↺ Start over</button></div>
     {prep.map((q: any, i: number) => (
       <motion.div className="qq" key={q.rec.id} {...rise(i)}>
         <div className="t"><span>{i + 1}. </span><span dangerouslySetInnerHTML={{ __html: breakAny(q.q) }} /></div>
-        {q.o.map((o: string, j: number) => <button key={j} className={`opt ${q.rec.chk ? (j === q.c ? 'ok' : j === q.rec.sel ? 'bad' : '') : sol && j === q.c ? 'ok' : ''}`} disabled={!!q.rec.chk || sol} onClick={() => pick(q.rec.id, j)} dangerouslySetInnerHTML={{ __html: o }} />)}
-        {sol && !q.rec.chk ? <div className="exp"><b>Solution: <span dangerouslySetInnerHTML={{ __html: q.o[q.c] }} />.</b> <span dangerouslySetInnerHTML={{ __html: breakAny(q.e) }} /></div> : null}
+        {q.o.map((o: string, j: number) => <button key={j} className={`opt ${q.rec.chk ? (j === q.c ? 'ok' : j === q.rec.sel ? 'bad' : '') : sol && j === q.c ? 'ok' : ''}`} disabled={!!q.rec.chk || sol} onClick={() => pick(q.rec.id, j)} dangerouslySetInnerHTML={{ __html: mdCode(o) }} />)}
+        {sol && !q.rec.chk ? <div className="exp"><b>Solution: <span dangerouslySetInnerHTML={{ __html: mdCode(q.o[q.c]) }} />.</b> <span dangerouslySetInnerHTML={{ __html: breakAny(q.e) }} /></div> : null}
         <AnimatePresence>{q.rec.chk ? (
           <motion.div className="exp" role="status" {...fade}>
             {q.rec.sel === q.c ? <>✅ <b>Correct.</b> <span dangerouslySetInnerHTML={{ __html: breakAny(q.e) }} /></> : <>❌ <b>Not quite.</b>
               {q.w[q.rec.sel] ? <div className="wh"><b>Why “{q.o[q.rec.sel].replace(/<[^>]+>/g, '').slice(0, 58)}” is wrong:</b> <span dangerouslySetInnerHTML={{ __html: breakAny(q.w[q.rec.sel]) }} /></div> : null}
-              <div className="wh"><b>Correct: <span dangerouslySetInnerHTML={{ __html: q.o[q.c] }} />.</b> <span dangerouslySetInnerHTML={{ __html: breakAny(q.e) }} /></div>
+              <div className="wh"><b>Correct: <span dangerouslySetInnerHTML={{ __html: mdCode(q.o[q.c]) }} />.</b> <span dangerouslySetInnerHTML={{ __html: breakAny(q.e) }} /></div>
               <div className="row"><JumpBtn ch={n} text={q.q + ' ' + q.o[q.c] + ' ' + q.e} back={{ tab: 'practice', sel: n, y: 0, label: 'Back to your quiz', up: null }} /></div></>}
           </motion.div>) : null}</AnimatePresence>
       </motion.div>))}
@@ -216,9 +216,9 @@ export default function Practice() {
   if (pqSel !== 'mx') mxKey.current = 0;
   const l = typeof pqSel === 'number' ? (D.lessons.find((x) => x.n === pqSel) || (D as any).qonly?.find((x: any) => x.n === pqSel)) : null;
   let pane: React.ReactNode = null;
-  if (pqSel === 'sc') pane = <><h1 className="t-h1" style={{ fontSize: 26, marginBottom: 6 }}>Self-check Q&amp;A</h1><div className="sub">Think first, then open the answer.</div><div className="t-section" dangerouslySetInnerHTML={{ __html: breakAny(D.selfq || '') }} /></>;
+  if (pqSel === 'sc') pane = <><h1 className="t-h1" style={{ marginBottom: 6 }}>Self-check Q&amp;A</h1><div className="sub">Think first, then open the answer.</div><div className="t-section" dangerouslySetInnerHTML={{ __html: breakAny(D.selfq || '') }} /></>;
   else if (pqSel === 'mx') pane = !mxSnap.current.length
-    ? <><h1 className="t-h1" style={{ fontSize: 26 }}>Review my mistakes</h1><div className="exq"><div className="qt">🎉 No mistakes saved.</div><div className="sub">Questions you get wrong in the exam-style quizzes or the past-year questions are collected here and stay until you answer them correctly. This is spaced practice: retrieving what you missed is what moves it into long-term memory.</div></div></>
+    ? <><h1 className="t-h1">Review my mistakes</h1><div className="exq"><div className="qt">🎉 No mistakes saved.</div><div className="sub">Questions you get wrong in the exam-style quizzes or the past-year questions are collected here and stay until you answer them correctly. This is spaced practice: retrieving what you missed is what moves it into long-term memory.</div></div></>
     : <MultiQuiz key={'mx' + mxSnap.current.length} title={`Review my mistakes (${mxSnap.current.length})`} qs={mxSnap.current} qkey="mx" />;
   else if (l) {
     const pills = <Pills sel={l.n} />;

@@ -97,7 +97,11 @@ export function breakText(html: string): string {
 }
 
 /** For strings that are bare text (no block tags): chunk the whole string; otherwise treat like lesson HTML. */
+/** Quiz strings were written with markdown backticks: show them as inline code instead of literal `marks`. */
+export const mdCode = (s: string) => s.replace(/`([^`\n<>]+)`/g, '<code>$1</code>');
+
 export function breakAny(html: string): string {
+  html = mdCode(html);
   if (/<(?:p|div|ul|ol|table|pre)\b/.test(html)) return breakText(html);
   const b = chunk(html);
   return b ? b.map((x) => '<span class="pb' + (x.li ? (/^\(?\d+[.)]/.test(x.h) ? ' pb-li pb-num' : ' pb-li') : '') + '">' + x.h + '</span>').join('') : html;

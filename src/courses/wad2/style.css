@@ -18,7 +18,7 @@ details.wd[open] > summary{border-bottom:1px solid var(--border);margin-bottom:1
 details.wd .t-code{margin-bottom:12px}
 .t-code.filecode{margin:18px 0 0;border-left:3px solid var(--accent)}
 .t-code.filecode .t-code-header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:8px 14px}
-.t-code.filecode .t-code-header span{order:3;margin-left:auto;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.t-code.filecode .t-code-header span{order:3;margin-left:auto;font-size:var(--fs-xs);letter-spacing:.08em;text-transform:uppercase}
 .t-code.filecode .ft{order:1;color:var(--ink);font-size:13.5px;font-weight:700;font-family:inherit}
 .t-code.filecode .fp{order:2;color:var(--muted);background:none;padding:0;font-size:12px}
 .t-code.filecode .t-code-body{padding:10px 14px 12px;font-size:13px;line-height:1.5}

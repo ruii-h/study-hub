@@ -194,7 +194,7 @@ function Shell({ meta }: { meta: CourseMeta }) {
     </div></nav>
     <main id="main"><div id="content">
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={tab} className="tab-view active" role="tabpanel" id={'tab-' + tab} style={{ animation: 'none' }}
+        <motion.div key={tab} className="tab-view active" role="tabpanel" id={'tab-' + tab}
           {...tabSwap}>
           {(tab === 'theory' || !!D.tabs?.some((x) => x.key === tab && x.ns)) && <Theory />}
           {tab === 'play' && g.api?.Playground && <g.api.Playground />}
@@ -203,7 +203,7 @@ function Shell({ meta }: { meta: CourseMeta }) {
           {tab === 'mock' && <Mocks />}
           {tab === 'cards' && <Cards />}
           {tab === 'cheat' && !D.tabs?.some((x) => x.key === 'cheat') && <Cheat />}
-          {tab === 'ice' && <div className="pane" id="icem" tabIndex={0}><h1 className="t-h1" style={{ fontSize: 26 }}>In-class exercises (ICE)</h1><div className="sub">Exercises from the weekly in-class sessions, grouped by chapter. Attempt each one first, then open the answer. Lab exercises are not included: they are meant to be run against test cases.</div><div dangerouslySetInnerHTML={{ __html: D.ice || '' }} /></div>}
+          {tab === 'ice' && <div className="pane" id="icem" tabIndex={0}><h1 className="t-h1">In-class exercises (ICE)</h1><div className="sub">Exercises from the weekly in-class sessions, grouped by chapter. Attempt each one first, then open the answer. Lab exercises are not included: they are meant to be run against test cases.</div><div dangerouslySetInnerHTML={{ __html: D.ice || '' }} /></div>}
           {tab === 'past' && <Past />}
         </motion.div>
       </AnimatePresence>

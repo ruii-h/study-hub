@@ -14,12 +14,12 @@ ol.h10 li::before{content:counter(h);flex:none;width:24px;height:24px;border-rad
 .hx-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#0d1117;background:var(--hc)}
 .hx-def{margin:0;font-size:13.5px;line-height:1.5}
 .hx-r{display:grid;grid-template-columns:44px 1fr;gap:8px;font-size:12.5px;line-height:1.45;color:var(--muted)}
-.hx-r b{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+.hx-r b{font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
 .hx-good{color:#3fb950}
 .hx-poor{color:#f85149}
 .hx-note{color:var(--accent,#58a6ff)}
 .hx-ask{margin-top:auto;padding:7px 10px;border-radius:8px;background:color-mix(in srgb,var(--hc) 14%,transparent);font-size:12.5px;font-style:italic}
-.hx-ask b{font-style:normal;color:var(--hc);margin-right:4px;text-transform:uppercase;font-size:10.5px;letter-spacing:.05em}
+.hx-ask b{font-style:normal;color:var(--hc);margin-right:4px;text-transform:uppercase;font-size:var(--fs-xs);letter-spacing:.05em}
 .ls{margin:.9rem 0;padding:.8rem 1rem;border:1px solid var(--line,#30363d);border-radius:12px;background:var(--panel,rgba(255,255,255,.03));max-width:30rem}
 .ls-t{font-weight:700;font-size:.85rem;margin-bottom:.6rem;opacity:.9}
 .ls table{border-collapse:separate;border-spacing:6px;width:100%;margin:0}
@@ -35,7 +35,7 @@ ol.h10 li::before{content:counter(h);flex:none;width:24px;height:24px;border-rad
 .xq{background:var(--surface);border:1px solid var(--border);border-radius:var(--r3,14px);padding:16px 18px;margin:12px 0}
 .xq-h{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:8px}
 .xq-n{font-weight:800;color:var(--purple);letter-spacing:.02em}
-.xq-m{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--muted)}
+.xq-m{font-size:var(--fs-xs);font-weight:700;letter-spacing:.1em;color:var(--muted)}
 .xq-q{font-size:16px;line-height:1.75;color:var(--text);margin:0 0 10px}
 .xq-o{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
 .xq-o li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:8px 12px;background:var(--surface2);line-height:1.6}
@@ -58,7 +58,7 @@ ol.h10 li::before{content:counter(h);flex:none;width:24px;height:24px;border-rad
 .cm-res{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:16px 18px;margin:10px 0}
 .cm-big{font-size:34px;font-weight:800;color:var(--pk)}
 .cm-hist span{display:inline-block;margin-right:10px;color:var(--muted)}
-.cm-badge{font-size:11px;font-weight:800;border-radius:99px;padding:0 8px;border:1px solid}
+.cm-badge{font-size:var(--fs-xs);font-weight:800;border-radius:99px;padding:0 8px;border:1px solid}
 .cm-badge.ok{color:var(--gr);border-color:var(--gr)}
 .cm-badge.no{color:var(--rd);border-color:var(--rd)}
 .cmock .btn.on{border-color:var(--pk)}

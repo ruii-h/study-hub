@@ -55,7 +55,7 @@ function Body({ n, title, qs, k }: { n: number; title: string; qs: any[]; k: str
   const p = Math.round((score / N) * 100); const mCount = Object.keys(g.M).length;
   const back = { tab: 'practice', sel: n, y: 0, label: 'Back to your quiz', up: null };
   return (<>
-    <h1 className="t-h1" style={{ fontSize: 26 }}>{title}</h1>
+    <h1 className="t-h1">{title}</h1>
     <div className="sub">{N} questions · choose one, select all, type the answer, or write a short answer · saved automatically{prep.some((q: any) => q.rec.chk) ? <> · <b>resumed where you left off</b></> : null}</div>
     <div className="qprog" role="status" aria-live="polite"><span>Answered {done} of {N} · {score} correct</span><i><b style={{ width: `${(done / N) * 100}%` }} /></i><button className="btn ghost sm" onClick={restart}>↺ Start over</button></div>
     <div>

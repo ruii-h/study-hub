@@ -53,7 +53,7 @@ export function Cards() {
   useEffect(() => { const t = setTimeout(() => g.wiki.fillRows(pane.current), 80); const f = () => g.wiki.fillRows(pane.current); addEventListener('resize', f); return () => { clearTimeout(t); removeEventListener('resize', f); }; }, [list]); // eslint-disable-line
   return (
     <div className="pane" id="cardsm" tabIndex={0} ref={pane}>
-      <h1 className="t-h1" style={{ fontSize: 26 }}>Flashcards</h1>
+      <h1 className="t-h1">Flashcards</h1>
       <div className="sub">Say the definition aloud, then tap, click or press Enter to flip. Mark what you know — it is saved.</div>
       <div className="fc-filter">
         <label className="sr" htmlFor="fq">Search terms</label><input id="fq" type="search" placeholder="Search terms…" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -71,7 +71,7 @@ export function Cheat() {
   const cs = g.D.cards.filter((c) => !g.cch || cardChap(c) === g.cch);
   return (
     <div className="pane" id="cheatm" tabIndex={0}>
-      <h1 className="t-h1" style={{ fontSize: 26 }}>Cheat-sheet</h1>
+      <h1 className="t-h1">Cheat-sheet</h1>
       <div className="sub">{cs.length} key terms{g.cch ? ` from ${(g.meta.unit || 'chapter').toLowerCase()} ` + g.cch : ''} with the section where each lives.</div>
       <div className="fc-filter"><ChapterSelect /></div>
       <div className="t-table-wrap" tabIndex={0}><table className="ch"><thead><tr><th>Term</th><th>Definition</th><th>From</th></tr></thead><tbody>
