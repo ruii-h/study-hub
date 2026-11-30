@@ -143,6 +143,33 @@ const lessons = chapters.map((c) => {
   return { n: c.n, dn: c.dn, title: c.title, tag: c.tag, icon: c.icon, goal: c.blurb, subtitle: c.blurb, html: `${road}${c.secs.map(sec).join('')}` };
 });
 
+
+// ---- Exam Practice: past lab papers, challenges, walkthrough, self-checks (tools/wad2/practice-src.json, from extract-practice.mjs)
+const practiceMocks = [];
+if (fs.existsSync('tools/wad2/practice-src.json')) {
+  const PS = JSON.parse(fs.readFileSync('tools/wad2/practice-src.json', 'utf8'));
+  const CATS = [
+    ['Past lab papers', '📄', /^Past paper · /, (g) => g.replace(/^Past paper · /, ''), 'A real lab test, part by part: the question, the marks, the model answer and the traps. Attempt each part under exam rules before opening the answer.'],
+    ['Challenges', '🧩', /^Challenge /, (g) => g, 'A guided build in stages. Read the brief, try each stage yourself, then compare with the stage notes and the final file.'],
+    ['Walkthrough', '🛠️', /^Walkthrough/, (g) => g.replace(/^Walkthrough · /, ''), 'One small app built end to end, so you see how CSS, Vue and Axios fit together.'],
+    ['Self-check questions', '✅', /^Self-check · /, (g) => g.replace(/^Self-check · /, ''), 'Short exam-style questions. Answer in your head or on paper, then open the answer.'],
+  ];
+  const relOf = (pid) => { // theory / cheat-sheet pages linked from the past-paper question index (EX)
+    const seen = new Set(), out = [];
+    for (const e of PS.EX.filter((x) => x.p === pid)) for (const [k, id, label] of e.s) { if (k !== 'th' || seen.has(id) || !topicLoc[id]) continue; seen.add(id); const loc = topicLoc[id]; out.push('<a class="wl" href="#' + loc[1] + '" data-n="' + loc[0] + '" data-id="' + loc[1] + '">' + esc((W.THEORY.find((t) => t.id === id) || {}).title || label.replace(/^Theory /, '')) + '</a>'); }
+    return out.length ? '<p class="use">Related theory: ' + out.join(' · ') + '</p>' : '';
+  };
+  let pn = 10;
+  for (const [grp, ico, re, short, sub] of CATS) {
+    const names = [...new Set(PS.PRACTICE.map((x) => x.group).filter((g) => re.test(g)))];
+    for (const g of names) {
+      const items = PS.PRACTICE.filter((x) => x.group === g);
+      const html = items.map((x, i) => '<div class="t-section reveal"><div class="t-h2"><span class="t-num">' + (i + 1) + '</span>' + x.title + '</div>' + (x.subtitle ? '<div class="sub">' + x.subtitle + '</div>' : '') + fix(x.html) + relOf(x.id) + '</div>').join('');
+      practiceMocks.push({ n: ++pn, title: short(g), grp, ico, sub, count: items.length, meta: '📚 ' + items.length + (items.length === 1 ? ' part' : ' parts') + (grp === 'Self-check questions' ? ' · open each answer after you have tried it' : ' · model answers are shown, so cover them and try first'), html });
+    }
+  }
+}
+
 const D = { fill: {}, ice: '', hard: {}, lessons, groups, quiz: {}, cards: [], selfq: '', exam: { mcq: [], wr: [] }, play,
   tabs: [
     { key: 'cheat', ico: '📌', label: 'Cheat', x: ' sheets', ns: cheatNs, groups: [{ t: '⚡ Scenario lookups', ns: cheatNs, tag: 'orange' }] },
@@ -150,7 +177,7 @@ const D = { fill: {}, ice: '', hard: {}, lessons, groups, quiz: {}, cards: [], s
     { key: 'code', ico: '📦', label: 'Code', x: ' archive', ns: codeNs, groups: codeGrp },
   ] };
 fs.mkdirSync(out, { recursive: true });
-if (fs.existsSync('tools/wad2/mocks.json')) D.mocks = JSON.parse(fs.readFileSync('tools/wad2/mocks.json', 'utf8')); // Exam Practice tab: node tools/wad2/quizzes.mjs
+if (fs.existsSync('tools/wad2/mocks.json')) D.mocks = [...practiceMocks, ...JSON.parse(fs.readFileSync('tools/wad2/mocks.json', 'utf8'))]; // Exam Practice tab: node tools/wad2/quizzes.mjs
 fs.writeFileSync(out + '/data.json', JSON.stringify(D));
 fs.writeFileSync(out + '/style.css', fs.readFileSync('tools/newcourse/exr.css', 'utf8') + '\n' + fs.readFileSync('tools/wad2/wad2.css', 'utf8')); // shared rules live in src/course/guide-base.css
 console.log('wad2 chapters', lessons.length, 'theory', dnCount.theory, 'cheat', dnCount.cheat, 'code', dnCount.code, 'play', play.length, 'html KB', Math.round(lessons.reduce((a, l) => a + l.html.length, 0) / 1024));

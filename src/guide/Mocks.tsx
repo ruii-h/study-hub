@@ -58,7 +58,7 @@ export default function Mocks() {
   useLayoutEffect(() => { const b = body.current; if (!b) return; return wireMcq(b, () => solRef.current); }, [mock.n]);
   useLayoutEffect(() => { if (body.current) paintAll(body.current, sol); }, [sol, mock.n]);
   const dir = useRef(0); const prev = useRef(mock.n);
-  if (prev.current !== mock.n) { dir.current = mock.n > prev.current ? 1 : -1; prev.current = mock.n; }
+  if (prev.current !== mock.n) { dir.current = mocks.findIndex((m) => m.n === mock.n) > mocks.findIndex((m) => m.n === prev.current) ? 1 : -1; prev.current = mock.n; }
   const theme: string = ST.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
 
   useLayoutEffect(() => {
@@ -82,7 +82,7 @@ export default function Mocks() {
         <div key={mock.n}>
           <SolToggle /><div className="t-hero"><div className="t-tag">{pts} · {idx + 1} of {mocks.length}</div><h1 className="t-h1" tabIndex={-1}>{(mock as any).title || `Mock exam ${mock.n}`}</h1>
             <div className="t-subtitle">{mock.sub || 'Try each question under exam conditions first, then open the answer. Every answer carries its reasoning, so use it to find out why a wrong option is wrong.'}</div>
-            <div className="meta">🎯 {mock.count} questions · chips show the question number and its marks</div></div>
+            <div className="meta">{(mock as any).meta || `🎯 ${mock.count} questions · chips show the question number and its marks`}</div></div>
           {outl.length > 1 && (
             <nav className="toc" aria-label="Sections in this mock exam"><div className="tocs">{outl.map((s) => <a key={s.id} href={'#' + s.id} className={active === s.id ? 'on' : ''} onClick={(e) => { e.preventDefault(); const c = document.getElementById('theory-content'), t = document.getElementById(s.id); if (c && t) { t.classList.add('in'); c.scrollTo({ top: t.offsetTop - 70, behavior: 'smooth' }); } }}>{s.title}</a>)}</div></nav>)}
           <div ref={body} dangerouslySetInnerHTML={{ __html: htmlStr }} />

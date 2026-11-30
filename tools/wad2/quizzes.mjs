@@ -131,5 +131,5 @@ const mocks = quizzes.map((qz) => {
   return { n: qz.n, title: `Quiz ${qz.n} · ${qz.name.replace(/^\S+ – /, '')}`, grp: 'Past Quizzes', ico: '📝', sub: SUB[qz.n], count: cards.length, html: section(`Quiz ${qz.n}: ${qz.name}`, cards) };
 });
 fs.writeFileSync('tools/wad2/mocks.json', JSON.stringify(mocks));
-const dp = 'src/courses/wad2/data.json', D = JSON.parse(fs.readFileSync(dp, 'utf8')); D.mocks = mocks; fs.writeFileSync(dp, JSON.stringify(D));
+const dp = 'src/courses/wad2/data.json', D = JSON.parse(fs.readFileSync(dp, 'utf8')); D.mocks = [...(D.mocks || []).filter((m) => m.n > 10), ...mocks]; fs.writeFileSync(dp, JSON.stringify(D));
 console.log(mocks.map((m) => `${m.n}. ${m.title}: ${m.count} questions, ${(m.html.length / 1024).toFixed(0)} KB`).join('\n'), bad ? `\n${bad} questions without an answer marker` : '');

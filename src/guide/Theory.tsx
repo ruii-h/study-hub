@@ -84,7 +84,7 @@ export function WikiLayer() {
       const l = G.D.lessons.find((x) => x.n === G.cur);
       const back = G.tab === 'tut' ? { tab: 'tut', sel: G.tutSel, y: c?.scrollTop || 0, label: 'Back to the tutorial', up: null }
         : !(G.tab === 'theory' || G.D.tabs?.some((x) => x.key === G.tab && x.ns))
-        ? { tab: G.tab, sel: G.cur, y: 0, label: 'Back to the ' + (G.tab === 'cheat' ? 'cheat-sheet' : 'flashcards'), up: null }
+        ? { tab: G.tab, sel: G.cur, y: 0, label: 'Back to the ' + (G.tab === 'cheat' ? 'cheat-sheet' : G.tab === 'mock' ? 'exam practice' : 'flashcards'), up: null }
         : { tab: 'theory', sel: G.cur, y: c?.scrollTop || 0, label: 'Back to ' + (l ? G.wiki.wlChap(l) : 'the previous page'), up: G.back };
       if (n === G.cur && G.tab === G.tabOf(n)) { G.setBack(back); if (id) scrollToId(id, false, a.textContent || ''); else c?.scrollTo({ top: 0, behavior: 'smooth' }); }
       else G.openChapter(n, { back, sec: id || undefined, q: a.textContent || '' });
