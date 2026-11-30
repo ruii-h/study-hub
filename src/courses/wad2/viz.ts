@@ -40,7 +40,7 @@ const DEMOS: Demo[] = [
 .p::before{content:"parent · position: ${s.pp}";${s.pp === 'relative' ? 'position:absolute;top:-9px;left:10px;' : 'display:block;margin:-6px 0 6px;'}background:#fff;padding:0 6px;font:600 11px monospace;color:#475569}
 .a,.b,.c{height:44px;margin-bottom:8px;padding:10px;border-radius:6px;font-weight:600;color:#fff}
 .a{background:#64748b}.c{background:#e11d48;position:relative;z-index:1;margin:-22px 0 0 70px;width:60%}
-.b{background:#2563eb;position:${s.pos};${s.pos === 'static' ? '' : `top:${s.top}px;left:${s.left}px;`}z-index:${s.z};${s.pos === 'static' ? '' : 'box-shadow:0 4px 12px #0003;'}width:${s.pos === 'static' || s.pos === 'relative' ? 'auto' : '60%'}}
+.b{background:#2563eb;position:${s.pos};${s.pos === 'static' ? '' : `top:${s.top}px;left:${s.left}px;`}z-index:${s.z};${s.pos === 'static' ? '' : 'box-shadow:0 4px 12px #0003;'}width:60%}
 .sp{margin-top:130px;color:#64748b;font-size:12px}.fill{height:520px;padding:20px 4px;color:#94a3b8;background:repeating-linear-gradient(#fff 0 39px,#e2e8f0 39px 40px)}`,
     code: (s) => `.parent { position: ${s.pp}; }\n.b { position: ${s.pos};${s.pos === 'static' ? '' : ` top: ${s.top}px; left: ${s.left}px;`} z-index: ${s.z}; }`,
     note: (s) => ({
@@ -93,7 +93,7 @@ ${s.f === 'flex: 1' ? '.i{flex:1}' : s.f.startsWith('item') ? '.i2{flex:2}' : ''
     css: (s) => `.gr{display:grid;grid-template-columns:${s.c};gap:${s.g}px;background:#e2e8f0;padding:8px;border-radius:8px}.gr>div{background:#2563eb;color:#fff;font-weight:700;padding:14px 8px;text-align:center;border-radius:6px;min-width:0}
 .h{background:#0f766e!important}.ft{background:#475569!important}${s.s === 'none' ? '' : '.h,.ft{grid-column:1 / -1}'}`,
     code: (s) => `.grid-container {\n  display: grid;\n  grid-template-columns: ${s.c};\n  gap: ${s.g}px;\n}${s.s === 'none' ? '' : '\nheader, footer { grid-column: 1 / -1; }'}`,
-    note: (s) => s.c.includes('200px') ? 'Fixed, flexible, fixed: the side columns stay 200px and the middle takes whatever is left. On a narrow phone the middle column gets squeezed, which is why you switch to fewer columns in a media query.' : s.c.includes('auto-fit') ? 'auto-fit with minmax() makes the grid responsive on its own: as many 110px+ columns as fit, with no media query.' : 'fr units share the free space in proportion, so 1fr 2fr gives the second column twice the width.',
+    note: (s) => s.c.includes('200px') ? 'Fixed, flexible, fixed: the side columns stay 200px and the middle takes whatever is left. On a narrow phone the two 200px columns alone are wider than the screen, so the middle column shrinks to nothing and the grid spills out sideways: that is why you switch to fewer columns in a media query.' : s.c.includes('auto-fit') ? 'auto-fit with minmax() makes the grid responsive on its own: as many 110px+ columns as fit, with no media query.' : 'fr units share the free space in proportion, so 1fr 2fr gives the second column twice the width.',
   },
   /* ───────── 7 · grid areas ───────── */
   {
