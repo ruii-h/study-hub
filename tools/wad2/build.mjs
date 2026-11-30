@@ -106,8 +106,13 @@ const codeBox = (l, body, head) => '<div class="t-code' + (head ? ' filecode' : 
 
 // ---- html transforms
 const CALLOUT = { tip: 'success', warning: 'warn', mistake: 'danger', gap: 'info', fix: 'info' };
+// "§7.3" style numbers belong to the old standalone page: say the topic instead (README: write the title, never a number)
+const TITLE_OF = {}; W.THEORY.forEach((t) => { TITLE_OF[t.id] = t.title; });
+const CHAP_OF = { 3: 'JavaScript', 5: 'CSS', 6: 'Bootstrap', 7: 'Vue', 8: 'Axios', 9: 'Exam Practice', 10: 'Express and MongoDB', 13: 'Setup', 14: 'Common Mistakes and Debugging', 15: 'Exam Practice' };
 function fix(html) {
   let h = html;
+  h = h.replace(/\bWk(\d+[a-c]?) slides\b/g, 'Week $1 Slides');
+  h = h.replace(/ \(§13\)/g, '').replace(/jump to §14/g, 'jump to <a class="xl" onclick="go(\'th\',\'n97\')">Common Mistakes &amp; Debugging Gotchas</a>');
   // practice links are dropped (no practice yet); theory links become wiki links
   h = h.replace(/<p class="use">([\s\S]*?)<\/p>/g, (m, inner) => {
     const th = [...inner.matchAll(/<a class="xl" onclick="go\('th','([^']+)'\)">([\s\S]*?)<\/a>/g)];
@@ -115,7 +120,8 @@ function fix(html) {
     return m;
   });
   h = h.replace(/<a class="xl" onclick="go\('th','([^']+)'\)">([\s\S]*?)<\/a>/g, (m, id, text) => {
-    const loc = topicLoc[id]; if (!loc) return text;
+    const loc = topicLoc[id]; if (/^§[\d.]+$/.test(text.trim()) && TITLE_OF[id]) text = TITLE_OF[id];
+    if (!loc) return text;
     return `<a class="wl" href="#${loc[1]}" data-n="${loc[0]}" data-id="${loc[1]}">${text}</a>`;
   });
   h = h.replace(/<a class="xl" onclick="go\('(?:pr|ch)','[^']*'\)">([\s\S]*?)<\/a>/g, '$1');
@@ -133,6 +139,7 @@ function fix(html) {
   // tables
   h = h.replace(/<table>/g, '<div class="t-table-wrap" tabindex="0"><table class="t-mini-table">').replace(/<\/table>/g, '</table></div>');
   h = h.replace(/<details>/g, '<details class="wd">');
+  h = h.replace(/ chapter \(§8\)/g, ' chapters').replace(/§(\d+)(?:\.\d+)?/g, (m, n) => CHAP_OF[n] || m);
   return h;
 }
 
