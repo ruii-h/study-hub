@@ -76,10 +76,10 @@ function PlayPanel({ code: orig, files }: { code: string; files: Record<string, 
 
 const isPage = (fp: string, src: string) => /\.html?$/i.test(fp) && /<(!doctype|html|body|div|h[1-6]|p|ul|table|form|nav|button)\b/i.test(src);
 
-/** Adds a "Run & edit" button under every runnable page in the Week 1 to Week 3 code chapters. */
+/** Adds a "x. */
 export function mountRun(root: HTMLElement, chapter: string): () => void {
   const roots: Root[] = [];
-  if (!/^Week \d/.test(chapter)) return () => {};
+  if (!/^Week [123]\b/.test(chapter)) return () => {};
   const boxes = [...root.querySelectorAll<HTMLElement>('.t-code.filecode')];
   const text = (b: HTMLElement) => (b.querySelector('.t-code-body') as HTMLElement | null)?.textContent?.replace(/\r/g, '') ?? '';
   const fpOf = (b: HTMLElement) => b.querySelector('.fp')?.textContent?.trim() ?? '';
@@ -93,14 +93,16 @@ export function mountRun(root: HTMLElement, chapter: string): () => void {
     if (!isPage(fp, src) || b.nextElementSibling?.classList.contains('runhost')) continue;
     const host = document.createElement('div'); host.className = 'runhost';
     const btn = document.createElement('button'); btn.className = 'runbtn'; btn.type = 'button'; btn.setAttribute('aria-expanded', 'false'); btn.innerHTML = '<span>▶</span> Run & edit this page';
-    const slot = document.createElement('div'); slot.hidden = true;
+    // the slot is a 0fr/1fr grid row so the panel eases open and shut; the inner box clips it
+    const slot = document.createElement('div'); slot.className = 'runslot'; slot.inert = true;
+    const inner = document.createElement('div'); inner.className = 'runinner'; slot.append(inner);
     host.append(btn, slot); b.after(host);
     let r: Root | null = null;
     btn.onclick = () => {
-      const open = !!slot.hidden;
-      slot.hidden = !open; btn.setAttribute('aria-expanded', String(open)); btn.classList.toggle('on', open);
+      const open = !slot.classList.contains('open');
+      slot.classList.toggle('open', open); slot.inert = !open; btn.setAttribute('aria-expanded', String(open)); btn.classList.toggle('on', open);
       btn.innerHTML = open ? '<span>✕</span> Close preview' : '<span>▶</span> Run & edit this page';
-      if (open && !r) { r = createRoot(slot); roots.push(r); r.render(<PlayPanel code={src} files={filesFor(b)} />); }
+      if (open && !r) { r = createRoot(inner); roots.push(r); r.render(<PlayPanel code={src} files={filesFor(b)} />); }
     };
   }
   return () => { const rs = roots.splice(0); setTimeout(() => rs.forEach((r) => r.unmount())); };
