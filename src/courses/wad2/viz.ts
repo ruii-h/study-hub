@@ -202,7 +202,7 @@ ${s.f === 'flex: 1' ? '.i{flex:1}' : s.f.startsWith('item') ? '.i2{flex:2}' : ''
 /* ───────── component ───────── */
 const doc = async (d: Demo) => {
   const lib = d.bs ? await bundle() : '';
-  return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${lib}<style>*{box-sizing:border-box}body{margin:0;padding:12px;font:14px/1.45 system-ui,sans-serif;color:#1f2937;background:#fff}</style><style id="v"></style><div id="root"></div>`;
+  return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${lib}<style>html{scrollbar-width:none}*{box-sizing:border-box}body{margin:0;padding:12px;font:14px/1.45 system-ui,sans-serif;color:#1f2937;background:#fff}</style><style id="v"></style><div id="root"></div>`;
 };
 const VW = [['Phone', 375], ['Tablet', 768], ['Desktop', 1024]] as const;
 const live: Array<() => void> = [];
@@ -220,7 +220,7 @@ function build(d: Demo): HTMLElement {
     const avail = stage.clientWidth || 300, w = W || avail, k = Math.min(1, avail / w);
     const idoc = fr.contentDocument; let h = d.h || 0;
     if (!h && idoc?.documentElement) { fr.style.height = '10px'; h = Math.min(520, Math.max(90, idoc.documentElement.scrollHeight)); }
-    fr.style.width = w + 'px'; fr.style.height = h + 'px'; fr.style.transform = k < 1 ? `scale(${k})` : ''; stage.style.height = Math.ceil(h * k) + 'px';
+    fr.style.maxWidth = 'none'; fr.style.border = '0'; fr.style.transformOrigin = '0 0'; stage.style.overflow = 'hidden'; stage.style.border = '1px solid #94a3b8'; stage.style.borderRadius = '8px'; stage.style.boxSizing = 'content-box'; fr.style.width = w + 'px'; fr.style.height = h + 'px'; fr.style.transform = k < 1 ? `scale(${k})` : ''; stage.style.height = Math.ceil(h * k) + 'px';
   };
   const paint = (full?: boolean) => {
     const idoc = fr.contentDocument; if (!idoc) return;
