@@ -147,13 +147,14 @@ export default function Theory() {
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); }), { root: sc, rootMargin: '-10% 0px -75% 0px' });
     if (list.length >= 2) b.querySelectorAll('.t-section[id]').forEach((s) => io.observe(s));
     g.api?.mountDemos?.([...b.querySelectorAll('.demo-slot')]);
+    g.api?.mountViz?.(b, cur);
     if (p?.sec) pend.current = { sec: p.sec, q: p.q }; else if (p?.y) setTimeout(() => { sc.scrollTop = p.y!; }, 30);
     else if (ST.yn === cur && ST.y > 50) setTimeout(() => { sc.scrollTop = ST.y; }, 350);
     (window as any).loadTheory = (n: number) => {
       const c = document.getElementById('theory-content');
       g.openChapter(n, { back: { tab: g.tab, sel: cur, y: c?.scrollTop || 0, label: 'Back to ' + g.wiki.wlChap(lesson), up: g.back } });
     };
-    return () => { stop(); io.disconnect(); g.api?.disposeDemos?.(); setSlot(null); };
+    return () => { stop(); io.disconnect(); g.api?.disposeDemos?.(); g.api?.disposeViz?.(); setSlot(null); };
   }, [cur, ready]); // eslint-disable-line
   useEffect(() => { if (!ready || !finished || !pend.current) return; const h = setTimeout(() => { const p = pend.current; pend.current = null; if (p) scrollToId(p.sec, false, p.q); }, 200); return () => clearTimeout(h); }, [cur, ready, finished]);
   useEffect(() => { if (heavy && !finished) return; if (body.current) runMermaid(body.current, () => g.api!.loadMermaid(), theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')); }, [cur, theme, ready, finished]); // eslint-disable-line

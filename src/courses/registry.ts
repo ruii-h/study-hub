@@ -73,6 +73,9 @@ export const loaders: Record<CourseId, () => Promise<Loaded>> = {
     return { D: D.default, css: katex + ' ' + css.default };
   },
   idp: async () => { const [D, css] = await Promise.all([import('./idp/data.json'), import('./idp/style.css?inline')]); return { D: D.default, css: css.default }; },
-  wad2: async () => { const [D, css, pg] = await Promise.all([import('./wad2/data.json'), import('./wad2/style.css?inline'), import('./wad2/Playground')]); return { D: D.default, css: css.default, api: { Playground: pg.default } }; },
+  wad2: async () => {
+    const [D, css, pg, viz] = await Promise.all([import('./wad2/data.json'), import('./wad2/style.css?inline'), import('./wad2/Playground'), import('./wad2/viz')]);
+    return { D: D.default, css: css.default, api: { Playground: pg.default, mountViz: viz.mountViz, disposeViz: viz.disposeViz } }; // viz = live "see what the code looks like" cards under code blocks
+  },
   ctp: async () => { const [D, css] = await Promise.all([import('./ctp/data.json'), import('./ctp/style.css?inline')]); return { D: D.default, css: css.default }; },
 };
