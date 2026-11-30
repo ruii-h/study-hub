@@ -4,7 +4,7 @@ import { makeWiki } from './wiki';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type TabDef = { key: string; ico: string; label: string; x: string; ns?: number[]; groups?: { t: string; ns: number[]; tag: string }[]; kind?: string };
-export type Lesson = { n: number; dn?: number; title: string; tag: string; icon: string; goal: string; html: string };
+export type Lesson = { n: number; dn?: number; title: string; tag: string; icon: string; goal: string; html: string; pick?: boolean };
 /** "Chapter" or the course's own word (BPAS: "Module") */
 export const unitOf = (meta: CourseMeta) => meta.unit || 'Chapter';
 /** nav label of a lesson: M1..M12 for a course with modules (R for the review), otherwise the chapter number */

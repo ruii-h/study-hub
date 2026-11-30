@@ -7,6 +7,7 @@
 // [bracket] source tag becomes "Week N Qn", so the code still matches the files in the course folder.
 import fs from 'fs';
 import { SLIDES_HTML } from './slides-map.mjs';
+import { ctxHtml } from './slide-ctx.mjs';
 const W = JSON.parse(fs.readFileSync('tools/wad2/data-before-q.json', 'utf8'));
 const NEWCODE = JSON.parse(fs.readFileSync('tools/wad2/code-new.json', 'utf8'));
 const { M: QM, F: FM } = JSON.parse(fs.readFileSync('tools/wad2/q-map.json', 'utf8'));
@@ -98,6 +99,7 @@ PS.PRACTICE = PS.PRACTICE.map((x) => ({ ...x, html: rwHtml(x.html, /Walkthrough/
 fs.writeFileSync('tools/wad2/practice-src.json', JSON.stringify(PS));
 const i3 = theory.findIndex((t) => t.id === 'n3');
 theory.splice(i3 + 1, 0, { id: 'n3s', group: 'Start here', title: 'Lecture slides map: where each week is covered', subtitle: 'Slide pages to theory sections and Week N Qn', html: SLIDES_HTML });
+for (const e of NEWCODE) { const m = /^cq-w(\d+)-q(\d+)$/.exec(e.id); if (m) e.html = ctxHtml(+m[1], +m[2]) + e.html; }
 W.THEORY = [...theory, ...NEWCODE];
 W.CHEAT = cheat;
 fs.writeFileSync('tools/wad2/data.json', JSON.stringify(W));

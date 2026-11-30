@@ -1,0 +1,750 @@
+{
+ "1": {
+  "1": {
+   "kind": "EXAMPLE",
+   "title": "HTML tags, lists, forms and input fields",
+   "page": 7,
+   "text": ""
+  },
+  "2": {
+   "kind": "EXAMPLE",
+   "title": "HTML5 semantic tags",
+   "page": 14,
+   "text": ""
+  },
+  "3": {
+   "kind": "EXERCISE",
+   "title": "Default option in a dropdown (Exercise 1)",
+   "page": 17,
+   "text": "How do we have a dropdown list with an default option? Given q3.html, make it so that Sunday is the default option. Hint: Google - as all programmers do."
+  },
+  "4": {
+   "kind": "EXERCISE",
+   "title": "Debugging JavaScript input (Exercise 3)",
+   "page": 28,
+   "text": "Open q4.html in Chrome. Enter two numbers and check what is printed in the console. There are two problems. (1) You are allowed to enter non-numbers; (2) The result is not exactly the sum. Fix the first problem by changing the HTML part only; then fix the second problem with Javascript."
+  },
+  "5": {
+   "kind": "EXERCISE",
+   "title": "GET and POST requests (Exercise 4)",
+   "page": 34,
+   "text": "JSON Placeholder API https://jsonplaceholder.typicode.com/ No API key needed Example GET request  https://jsonplaceholder.typicode.com/posts/1 Example POST request  https://jsonplaceholder.typicode.com/posts q5.html � Complete the GET and POST requests in the exercise"
+  }
+ },
+ "2": {
+  "1": {
+   "kind": "EXAMPLE",
+   "title": "One page, two stylesheets",
+   "page": 5,
+   "text": "Using CSS Three ways External style sheet: CSS code is placed into a separate file and then linked to a web page."
+  },
+  "2": {
+   "kind": "EXAMPLE",
+   "title": "Inline style",
+   "page": 9,
+   "text": "CAUTION: Icy Road Conditions Please Slow Down!\n\nCSS code is - placed directly into an HTML element - add the style attribute to an HTML element with the CSS declaration as the attribute value Use sparingly -- inline style overrides everything else (highest priority).\n\nPros Quick for one-off overrides No extra files needed Cons Only affects one tag -- hard to maintain Mixes content and presentation"
+  },
+  "3": {
+   "kind": "EXAMPLE",
+   "title": "Internal style sheet",
+   "page": 12,
+   "text": "CAUTION: Icy Road Conditions Please Slow Down!\n\nPros Good for single-page project or unique per-page styles."
+  },
+  "4": {
+   "kind": "EXAMPLE",
+   "title": "External style sheet",
+   "page": 15,
+   "text": "CSS: External Style Sheet q4-page1.html q4-page1.html\n\nq4-page3.html Pros Best Practice: One CSS file controls the look of your entire site. Styles declared in external style sheet will affect all matching elements on all web pages linked to that style sheet.\n\nBest Used When Quick one-off fixes, use sparingly Single-page or small sites Multi-page sites"
+  },
+  "5": {
+   "kind": "EXERCISE",
+   "title": "Three ways to use CSS (Exercise 1)",
+   "page": 19,
+   "text": "Given q5-page1.html, build q5-page2.html and q5-page3.html such that They have the same appearance as q5-page1.html. q5-page2.html uses inline style sheet. q5-page3.html uses external style sheet only."
+  },
+  "6": {
+   "kind": "EXAMPLE",
+   "title": "Selector types",
+   "page": 25,
+   "text": ""
+  },
+  "7": {
+   "kind": "EXAMPLE",
+   "title": "Class selectors",
+   "page": 28,
+   "text": "Class selectors has a higher priority(specificity) over element selectors.\n\nCSS Selectors There are many selectors in CSS. A reference list is here: https://www.w3schools.com/cssref/css_selectors.asp"
+  },
+  "8": {
+   "kind": "EXAMPLE",
+   "title": "Cascading order",
+   "page": 32,
+   "text": ""
+  },
+  "9": {
+   "kind": "EXAMPLE",
+   "title": "Resolving conflicts",
+   "page": 35,
+   "text": "If multiple conflicting styles are defined with the same priority, the conflict is resolved as follows (assuming a left-to-right, top-tobottom processing order).\n\nFor inline style, the first one (style attribute) applies. For internal or external style sheet, the last one applies."
+  },
+  "10": {
+   "kind": "EXERCISE",
+   "title": "CSS debugging (Exercise 2)",
+   "page": 38,
+   "text": "CSS Debugging Given q10.html, read the text and identify the problems. Fix the bugs so that the text is consistent with its style."
+  },
+  "11": {
+   "kind": "EXAMPLE",
+   "title": "Text properties",
+   "page": 41,
+   "text": "CSS: Text properties q11.html Text display properties Color: specify the color of the text Text-align: specify horizontal alignment\n\nReference list of properties: https://www.w3schools.com/cssref/"
+  },
+  "12": {
+   "kind": "EXAMPLE",
+   "title": "Display properties",
+   "page": 44,
+   "text": "CSS: Display properties Display properties Specifies how an element is displayed with respect to other elements. block: displayed on a new line  inline: displayed inline with the previous element, i.e., place this element next to the previous\n\nEvery HTML element has a default display value.\n\nif \"display: inline\" is omitted if \"display: inline\" is included\n\nVideo to explain differences: inline, block and inline-block"
+  },
+  "13": {
+   "kind": "EXAMPLE",
+   "title": "Background and font properties",
+   "page": 48,
+   "text": "Category Font properties Background properties Example: q13.html ...\n\nProperty font-family font-style font-size background-color background-image ...\n\nExample value \"Times New Roman\" italic default = 16px blue url(\"mysite.site/head.png\") ..."
+  },
+  "14": {
+   "kind": "EXAMPLE",
+   "title": "Colour values and units",
+   "page": 52,
+   "text": "Color values hex color value (Google): #eab01c  rgb values : (30, 200, 0)  rgba: red, green, blue, alpha (where alpha is 0 means \"fully\n\nCSS: Units of Measurement Some CSS values such as values for font-size, width, height, margin, and padding have different units of measurement. Absolute length: Relative length:"
+  },
+  "15": {
+   "kind": "EXERCISE",
+   "title": "Internal style sheet layout (Exercise 3)",
+   "page": 56,
+   "text": "Given q15.html, create the view below using Internal Style sheets."
+  },
+  "16": {
+   "kind": "EXAMPLE",
+   "title": "Box model: content and border",
+   "page": 60,
+   "text": "The Box Model Margin Border Padding Content\n\nMargin Border Visible line around padding & content Padding Content Text or images\n\nEvery HTML element is a box comprising of margin, border, padding and content which can be decorated using CSS.\n\nSetting \"margin: auto\" centres the div element horizontally."
+  },
+  "17": {
+   "kind": "EXAMPLE",
+   "title": "Borders",
+   "page": 65,
+   "text": "- Use border-left, border-right, border-top, border-bottom properties to specifically style the left, right, top, or bottom of a border separately. - Use border-radius to created rounded corners. You can specify different border radius for the 4 corners."
+  },
+  "18": {
+   "kind": "EXAMPLE",
+   "title": "Margins",
+   "page": 68,
+   "text": "Use margin-top, margin-right, margin-bottom, margin-left properties to create space around (top, right, bottom, and left) an element's content, outside of its border. Additionally, property values can be specified with the following. auto - horizontally center the element within its container length - specifies a margin in px, pt, cm, etc."
+  },
+  "19": {
+   "kind": "EXAMPLE",
+   "title": "Padding and box-sizing",
+   "page": 71,
+   "text": "Use padding-top, paddingright, padding-bottom, padding-left properties to generate space around an element's content, inside the border.\n\nBox-sizing It controls how an element's total size is calculated -- whether padding and borders are inside or outside the width/height you set.\n\ncontent-box (default) Content only width + padding + border May overflow container"
+  },
+  "20": {
+   "kind": "EXERCISE",
+   "title": "Image frames (Exercise 4)",
+   "page": 75,
+   "text": "Modify the internal style sheet in q20.html to make it looks as close as possible to the ones on the right.\n\nImages are in the \"img\" folder (naruto1.jpg, naruto2.jpg).\n\nYou do not have to use all the selectors if you so prefer."
+  },
+  "21": {
+   "kind": "EXAMPLE",
+   "title": "Table styling",
+   "page": 78,
+   "text": "Property border: specify border size, style (solid, dashed, dotted) and color, e.g.,\n\nProperty border-collapse: collapse into a single border, e.g.,\n\nProperty tr:hover : highlight table rows on mouse over, e.g.,"
+  },
+  "22": {
+   "kind": "EXERCISE",
+   "title": "External CSS for a statistics table (Exercise 5)",
+   "page": 82,
+   "text": "Given q22.html, provide an external CSS style sheet named q22.css so that the page looks like the one below. Note that the table stretches to the full width of the page. Do not worry about the exact color.\n\n5 px spacing for all table cells 40% width"
+  },
+  "23": {
+   "kind": "EXAMPLE",
+   "title": "Link properties",
+   "page": 87,
+   "text": "Link Properties Links can be styled with any CSS property (e.g. color, font-family, background, etc.). links can also be styled differently depending on what state they are in. a:link - a normal, unvisited link  a:visited - a link the user has visited  a:hover - a link when the user mouses over it  a:active - a link at the moment it is clicked"
+  },
+  "24": {
+   "kind": "EXAMPLE",
+   "title": "List properties",
+   "page": 90,
+   "text": "List Properties Set different markers  Set an image as marker  Add background colors"
+  },
+  "25": {
+   "kind": "EXAMPLE",
+   "title": "Positioning and overlapping",
+   "page": 93,
+   "text": "Value static absolute fixed relative sticky\n\nRemark Default value. Elements render in order, as they appear in the document flow The element is positioned relative to its first positioned (not static) ancestor element The element is positioned relative to the browser window The element is positioned relative to its normal position, so \"left:20px\" adds 20 pixels to the element's LEFT position The element is…"
+  },
+  "26": {
+   "kind": "EXAMPLE",
+   "title": "Styling forms, buttons and select menus",
+   "page": 99,
+   "text": "We can use various CSS properties we have learnt to improve the look of HTML forms. For styling of buttons and select menu, refer to q26-b.html"
+  },
+  "27": {
+   "kind": "EXERCISE",
+   "title": "Style three linked pages (Exercise 6)",
+   "page": 103,
+   "text": "The q27 set contains three webpages: Home - mainly text based  Register - a registration form for a user  Feedback - a form which allows a user to submit feedback Beautify these pages (the best you can) with the help of internal/external style sheets. You are free to add in pictures too. Your pages do not have to look like the ones on the right."
+  },
+  "28": {
+   "kind": "EXAMPLE",
+   "title": "Flexbox",
+   "page": 109,
+   "text": "Enable Flexbox */ row | column | row- align along main axis */ align along cross axis space between children allow wrapping */\n\nflex-start | center | flex-end | space-between | space-around flex-start | center | flex-end | stretch | baseline row | column | row-reverse | column-reverse nowrap | wrap | wrap-reverse flex: 1  takes equal share of remaining space\n\nFlexbox justify-content (Main Axis): flex-start"
+  },
+  "29": {
+   "kind": "EXAMPLE",
+   "title": "Grid",
+   "page": 114,
+   "text": "Grid - Core concept Grid = explicit rows + columns. Items placed in cells or spanning across them."
+  },
+  "30": {
+   "kind": "EXAMPLE",
+   "title": "Grid template areas",
+   "page": 117,
+   "text": "fr = fractional unit -- 1fr 3fr means sidebar gets � of width, main gets �. grid-template-areas uses named regions -- readable and easy to reorganize.\n\nNavigation bars, toolbars, button groups, centering items\n\nCSS Grid Two-dimensional (rows AND columns) Page layouts, dashboards, image galleries, complex arrangements\n\nUse Grid for the page skeleton, Flexbox for components inside."
+  },
+  "31": {
+   "kind": "EXERCISE",
+   "title": "Flex and Grid dashboard (Exercise 7)",
+   "page": 122,
+   "text": "Exercise 7 - Flex and Grid Box Use Flex box and Grid box to style q31.html such that it looks like the screenshot on the right. The nav bar items to be aligned in 1 line with \"Dashboard\" on the left and the nav items on the right. A sidebar containing \"Filters\" and \"Regions\" with a width of 1/3 page width. The 3 cards to be arranged in 1 line. Detailed instructions are given in the CSS file."
+  }
+ },
+ "3": {
+  "1": {
+   "kind": "EXAMPLE",
+   "title": "Bootstrap starter template",
+   "page": 6,
+   "text": "https://getbootstrap.com/docs/5.3/getting-started/introduction/\n\nThe starter template Refer to example: q1.html"
+  },
+  "2": {
+   "kind": "EXERCISE",
+   "title": "With and without Bootstrap CSS (Exercise 1)",
+   "page": 9,
+   "text": "Open q2.html (same as q1.html) in your browser. Take note how the \"Hello, world!\" looks like. Comment out the Bootstrap CSS. See if the \"Hello, world!\" message looks different now."
+  },
+  "3": {
+   "kind": "EXAMPLE",
+   "title": "Grid system",
+   "page": 12,
+   "text": "\"Use our powerful mobile-first flexbox grid to build layouts of all shapes and sizes thanks to a twelve column system, six default responsive tiers, Sass variables and mixins, and dozens of predefined classes.\"\n\nResponsive columns for easy layout and aligned content Columns are centered within the parent .container Each column has 1/n of the width Bootstrap works with a 12 columns grid system…"
+  },
+  "4": {
+   "kind": "EXAMPLE",
+   "title": "Containers and columns",
+   "page": 16,
+   "text": "Responsive breakpoints: scale up/down elements as the viewport (browser width) changes. There are six responsive breakpoints - extra small (none), small (.sm), medium (.md), large (.lg), extra large (.xl) and extra extra large (.xxl). Click HERE to find the value of the breakpoints."
+  },
+  "5": {
+   "kind": "EXAMPLE",
+   "title": "Breakpoints and alignment",
+   "page": 21,
+   "text": "customizable widths that determine how your responsive layout behaves across devices\n\nBreakpoint Extra small Small Medium Large Extra large Extra extra large\n\nUse .col-sm-* classes to create a grid system that starts out stacked and becomes horizontal after reaching the small breakpoint (sm) onwards.\n\nAt a larger (than sm breakpoint) screen width"
+  },
+  "6": {
+   "kind": "EXERCISE",
+   "title": "Build a responsive grid (Exercise 2)",
+   "page": 27,
+   "text": "Given q6.html,  referring to the various grid layouts based on the examples given in https://getbootstrap.com/docs/5.3/layout/grid/  create a grid that looks similar to the one shown below. use class .container-fluid to span across the whole browser width."
+  },
+  "7": {
+   "kind": "EXAMPLE",
+   "title": "Text utilities",
+   "page": 31,
+   "text": "Use text-center, text-end classes to change the alignment of your text Use lead class to make your paragraph stand out Use mark class to highlight the text\n\nhttps://getbootstrap.com/docs/5.3/utilities/text/"
+  },
+  "8": {
+   "kind": "EXAMPLE",
+   "title": "Lists",
+   "page": 34,
+   "text": "Use list-unstyled class to remove the bullet points\n\nUse list-inline and list-inline-item classes to make the list inline"
+  },
+  "9": {
+   "kind": "EXAMPLE",
+   "title": "Responsive and centred images",
+   "page": 37,
+   "text": "Make the image responsive (to browser width and resizing) by using img-fluid class and height: auto Use float-start, float-end classes to align the images\n\nCenter the image using mx-auto and d-block classes mx-auto class is for horizontally centering fixed-width block level content"
+  },
+  "10": {
+   "kind": "EXAMPLE",
+   "title": "Tables",
+   "page": 44,
+   "text": "In Bootstrap, table styling is opt-in i.e., you have to add .table class in the table tag to use Bootstrap's styling\n\nUse .table-dark class to produce the dark colored theme Use .table-borderless class to remove the borders Use .table-sm class to make the table more compact"
+  },
+  "11": {
+   "kind": "EXAMPLE",
+   "title": "Buttons",
+   "page": 48,
+   "text": "Bootstrap includes several predefined button styles, each serving its own semantic purpose Use .btn-group to create Button toolbar horizontally or vertically"
+  },
+  "12": {
+   "kind": "EXERCISE",
+   "title": "Vertical button group (Exercise 3)",
+   "page": 52,
+   "text": "Given q12.html, search bootstrap documentation, and create a group of buttons arranged vertically with your reasonable guess without Google first :-."
+  },
+  "13": {
+   "kind": "EXAMPLE",
+   "title": "Dropdown",
+   "page": 55,
+   "text": "To create dropdowns, wrap the dropdown's toggle (button or link) and the dropdown menu within .dropdown Use .dropdown-toggle and datatoggle=\"dropdown\" attribute to link the toggle to the .dropdown-menu"
+  },
+  "14": {
+   "kind": "EXAMPLE",
+   "title": "Collapse",
+   "page": 58,
+   "text": "Collapse class indicates a collapsible element (the content that will be shown or hidden with a click of a button). Then add the target=\"#id\" attribute to link. https://getbootstrap.com/docs/5.3/components/collapse/"
+  },
+  "15": {
+   "kind": "EXAMPLE",
+   "title": "Card",
+   "page": 61,
+   "text": "Bootstrap provides a ready-to-use card that can contain image and text\n\nhttps://getbootstrap.com/docs/5.3/components/card/"
+  },
+  "16": {
+   "kind": "EXAMPLE",
+   "title": "Carousel",
+   "page": 64,
+   "text": "The carousel is a slideshow for cycling through a series of content, built with CSS 3D transforms and a bit of JavaScript. It works with a series of images, text, or custom markup. It also includes support for previous/next controls and indicators.\n\nhttps://getbootstrap.com/docs/5.3/components/carousel/\n\nThe .active class needs to be added to one of the slides otherwise the carousel will not be visible."
+  },
+  "18": {
+   "kind": "EXERCISE",
+   "title": "About Us page (Exercise 4)",
+   "page": 71,
+   "text": "Add code in q18.html to create a web page that looks like this. Hint: for the top part, consider jumbotron (q17.html) Hint: consider carousel."
+  },
+  "19": {
+   "kind": "EXAMPLE",
+   "title": "Forms",
+   "page": 76,
+   "text": "Bootstrap provides various form control styles, layout options, and custom components for creating forms. Use appropriate type attribute on all inputs to take advantage of newer input controls like email verification and number selection.\n\nhttps://getbootstrap.com/docs/5.3/forms/overview/"
+  },
+  "20": {
+   "kind": "EXERCISE",
+   "title": "Sign-up form (Exercise 5)",
+   "page": 81,
+   "text": "Add code in q20.html to create a sign up form that looks like this. Hint: form"
+  },
+  "21": {
+   "kind": "EXAMPLE",
+   "title": "Navs",
+   "page": 85,
+   "text": "Bootstrap provides ready-to-use, flexible, well-styled navigation links and bars. https://getbootstrap.com/docs/5.3/com ponents/navs-tabs/"
+  },
+  "22": {
+   "kind": "EXAMPLE",
+   "title": "Navbar",
+   "page": 88,
+   "text": "Bootstrap's powerful, responsive navigation header, the navbar. Example: q22.html\n\nhttps://getbootstrap.com/docs/5.3/components/navbar/"
+  },
+  "23": {
+   "kind": "EXERCISE",
+   "title": "Album page (Exercise 6)",
+   "page": 92,
+   "text": "Album\n\nUnzip the folder  Go to the unzipped folder\n\nGo to the sub-folder \"album\" (ref: https://getbootstrap.com/docs/5.3/exam ples/album/) Copy the sample album code into q23.html and create your own album page"
+  }
+ },
+ "4": {
+  "1": {
+   "kind": "EXAMPLE",
+   "title": "Hello World and DevTools",
+   "page": 20,
+   "text": "Check out q1.vue component in given app folder\n\nExample: q1.vue In the terminal, go to the app folder and run\n\nClick on the localhost link In the browser, click on \"q1\" and observe the output\n\nOpen the devtools by clicking the link with /__devtools__/\n\nClick on the buttons in the left panel and explore"
+  },
+  "2": {
+   "kind": "EXAMPLE",
+   "title": "Component syntax and data binding",
+   "page": 24,
+   "text": "Components contain 3 things. Yes you guessed them right. They are JavaScript, HTML, and CSS\n\nNote: \"scoped\" means the styling is applicable only to this particular component.\n\nref: Vue's library function used to create reactive\n\nOther Vue libraries that are typically imported include: onMounted, computed, defineProps, defineEmits, ..."
+  },
+  "3": {
+   "kind": "EXERCISE",
+   "title": "Program the script section (Exercise 1)",
+   "page": 31,
+   "text": "In q3.vue, the HTML part of the page is given. Program the script part by so that the page looks like the following.\n\nNote: you need to install/include the node_modules first. In the terminal, cd app pnpm dev"
+  },
+  "4": {
+   "kind": "EXAMPLE",
+   "title": "Conditional rendering with v-if",
+   "page": 35,
+   "text": "The directive v-if, v-else is used to conditionally render a block. The block will only be rendered if the directive's expression returns a truthy value. A v-else element must immediately follow a vif or a v-else-if element - otherwise it will not be recognized. *explore v-else-if on your own\n\nDirective attribute values are expected to be a single JavaScript expression."
+  },
+  "5": {
+   "kind": "EXAMPLE",
+   "title": "v-if on a template",
+   "page": 38,
+   "text": ""
+  },
+  "6": {
+   "kind": "EXAMPLE",
+   "title": "Attribute binding and assets",
+   "page": 41,
+   "text": "The value of HTML attributes, e.g., id, value, src, href, ..., can be bound to the Vue component's property\n\nThis directive instructs Vue to keep the image element's width attribute in sync with the component's property x. Shorthand\n\nYou can place static assets like images or text files in /public folder or /src/assets folder\n\nStatic assets in src/assets vs public folders"
+  },
+  "7": {
+   "kind": "EXAMPLE",
+   "title": "Boolean attributes",
+   "page": 47,
+   "text": "Boolean attributes are attributes that can indicate true / false values by their presence on an element. For example, disabled is a common Boolean attribute:"
+  },
+  "8": {
+   "kind": "EXERCISE",
+   "title": "Bind an image (Exercise 2)",
+   "page": 50,
+   "text": "In q8.vue, the script part is given. Complete the HTML part such that the image is displayed with data defined in the script part.\n\nUse the given `width' and `height' properties to set the image width and height. Try using both single attribute binding and multiple attribute binding"
+  },
+  "9": {
+   "kind": "EXAMPLE",
+   "title": "Form input binding with v-model",
+   "page": 53,
+   "text": "Use v-model to create two-way data bindings on form input, textarea, and select elements. Fyi (non-examinable) : v-model may use different properties and emits different events for different input elements. select fields use value as a prop and change as an event."
+  },
+  "10": {
+   "kind": "EXERCISE",
+   "title": "Username or email login (Exercise 3)",
+   "page": 56,
+   "text": "In q10.vue, a dropdown list is provided to allow users to login with either username or email. Render the page different depending on the selection, i.e., show an input for an email or a username accordingly.\n\nHint: use v-model, v-if, and v-else to accomplish the task."
+  },
+  "11": {
+   "kind": "EXAMPLE",
+   "title": "Class binding",
+   "page": 59,
+   "text": "A common need for data binding is manipulating an element's class and its inline styles, to control CSS Use v-bind to bind class and style attributes Syntax: v-bind:class = \"[prop1, prop2]\"\n\nWe can pass an object to :class to dynamically toggle classes:\n\nisActive and hasError are the Vue component's properties\n\nWe can pass an array to :class to apply a list of classes:"
+  },
+  "12": {
+   "kind": "EXAMPLE",
+   "title": "Inline style binding",
+   "page": 64,
+   "text": "Similar to class attribute, we can also bind to style attribute with an object"
+  },
+  "13": {
+   "kind": "EXERCISE",
+   "title": "Toggle colours (Exercise 4)",
+   "page": 67,
+   "text": "Part 1: Add code in q13.vue such that when you click \"Change Color\", it changes to red from blue or to blue for red alternately.\n\nPart 2: Add code in q13.vue such that when you click \"Change Text Color\", it changes to red from blue or to blue for red alternately. Use v-bind with class and style bindings\n\nChallenge: you will notice that your buttons does not have colors. Debug!!!"
+  },
+  "14": {
+   "kind": "EXAMPLE",
+   "title": "Routing with a parameter",
+   "page": 71,
+   "text": "When the user visits the path, e.g., http://localhost:5173/products/1, the router launches ProductsView component, passing it the parameter id with the value of 1\n\nThat is, in ProductsView component, the parameter can be accessed via route.params.xx"
+  },
+  "15": {
+   "kind": "EXAMPLE",
+   "title": "Redirects",
+   "page": 74,
+   "text": "In routing, we can redirect a given URL to another URL.\n\nWhen the user visits an invalid URL /invalid (e.g., http://localhost:5173/invalid), the router automatically redirects to /q1\n\nUse case:  Redirect to a default landing page when the user visits the site  Redirect to a login page after user registration"
+  }
+ },
+ "5": {
+  "1": {
+   "kind": "EXAMPLE",
+   "title": "Event handling",
+   "page": 5,
+   "text": "Use v-on directive to listen to DOM events and run some JavaScript when they're triggered DOM Events such as Clicking a mouse  Hovering over an image  Typing something in a search bar\n\n\"expr\" is typically a method in the vue instance.\n\nWhen listening for keyboard events, we often need to check for specific keys. Vue allows adding key modifiers for v-on when listening for key events."
+  },
+  "2": {
+   "kind": "EXERCISE",
+   "title": "Mouse-over shapes (Exercise 1)",
+   "page": 10,
+   "text": "Event Handling In q2.vue, add code so that � the shape changes to square on mouse over event � And it changes back to circle on mouse out event."
+  },
+  "3": {
+   "kind": "EXAMPLE",
+   "title": "JavaScript expressions",
+   "page": 14,
+   "text": "Not only binding simple property like name in templates, we can also use JavaScript expressions\n\nExample: This does not work! Try it yourself!\n\nEach binding can only contain one single expression.\n\nAn expression is a piece of code that can be evaluated to a value. A simple check is whether it can be used after return."
+  },
+  "4": {
+   "kind": "EXERCISE",
+   "title": "Mini scoreboard (Exercise 2)",
+   "page": 18,
+   "text": "JavaScript Expressions In q4.vue, you are building a tiny scoreboard game between two teams. The UI should: 1. Show team names and current scores. 2. Let the user click buttons to increase either team's score. 3. Automatically compute and display useful information (total points, points left to win). 4. Show a \"winner\" message when a team reaches the maximum score. You will NOT use computed properties for this activity. Instead, you will practice writing small JavaScript expressions directly inside the template using {{ }}. Continue next page ...\n\nJavaScript Expressions Requirements Part A: Add code in <!-- A. Event handlers go here --> so that when the user clicks the \"+ Team A\", \"+ Team B\", \"Reset\" buttons, \"addA\", \"addB\", and \"reset\" methods are invoked accordingly. Part B: Add code in <!-- B. In-template expressions go here --> So that the total points and points left to win are shown when the user clicks the the \"+ Team A\", \"+ Team B\", \"Reset\" buttons Continue next page ...\n\nJavaScript Expressions Requirements Part C: Add code in <!-- C. Display winner / status here --> so that when a team reaches 10 points, it shows the winner status"
+  },
+  "5": {
+   "kind": "EXAMPLE",
+   "title": "Computed properties",
+   "page": 24,
+   "text": "Some properties may be derived from (dependent on) other (native) properties. In this case, it is better to use computed properties. A computed property is a function which is used as if it is a variable.\n\nComputed A computed property can be achieved by invoking a method. Computed properties are cached based on their reactive dependencies."
+  },
+  "6": {
+   "kind": "EXAMPLE",
+   "title": "Checkbox, radio and select binding",
+   "page": 28,
+   "text": "Use v-model to create two-way data bindings on form input, textarea, and select elements."
+  },
+  "7": {
+   "kind": "EXAMPLE",
+   "title": "Binding to dynamic values",
+   "page": 34,
+   "text": "For radio, checkbox and select options, the vmodel binding values are usually static strings (or booleans for checkbox). Sometimes we may want to bind the value to a dynamic value. We can combine v-model with v-bind to achieve that:"
+  },
+  "8": {
+   "kind": "EXAMPLE",
+   "title": "Binding to computed properties",
+   "page": 37,
+   "text": ""
+  },
+  "9": {
+   "kind": "EXERCISE",
+   "title": "Calculator (Exercise 3)",
+   "page": 42,
+   "text": "Given q9.vue, complete the TODO so that it produces a web page that accepts three inputs: x and an operator (+ - * / or %) and y, and display the result accordingly. Hint: Use computed property."
+  },
+  "10": {
+   "kind": "EXAMPLE",
+   "title": "v-for over arrays",
+   "page": 45,
+   "text": "Use v-for directive to render a list of items based on an array. The v-for directive supports a special syntax in the form of \"item in items\" (or \"item of items\"), where items is the source data array and item is an alias for the array element being iterated on. v-for also supports an optional second argument for the index of the current item."
+  },
+  "11": {
+   "kind": "EXAMPLE",
+   "title": "v-for over a range",
+   "page": 48,
+   "text": "v-for can also take an integer, in which case it will repeat the template that many times."
+  },
+  "12": {
+   "kind": "EXAMPLE",
+   "title": "v-for over objects and templates",
+   "page": 51,
+   "text": "Order is important. The first parameter should be the value, followed by name and index.\n\nNote: When v-if and v-for are used together in the same HTML node, v-if has a higher priority than v-for. Not recommended to use them together. See below example:"
+  },
+  "13": {
+   "kind": "EXAMPLE",
+   "title": "Rendering a table",
+   "page": 56,
+   "text": "v-for can be used to render tables easily.\n\nTake note of the clear separation of data and presentation."
+  },
+  "14": {
+   "kind": "EXERCISE",
+   "title": "Shopping cart (Exercise 4)",
+   "page": 59,
+   "text": "Given q14.vue, complete the TODO so that it implements the following functionalities. When clicking the `Delete' button, the corresponding item is removed from the list. When `Add!' button is clicked, the item entered in the text box is added to the list. Hint: use v-model, v-for"
+  },
+  "15": {
+   "kind": "EXAMPLE",
+   "title": "async / await",
+   "page": 66,
+   "text": "async/await provide a more synchronous-looking syntax for handling asynchronous operations, making code more readable and easier to manage compared to traditional callback functions or explicit Promise chaining with then/catch The async keyword is used to declare that a function will always return a Promise (implicitly). The await keyword can only be used in an async function."
+  },
+  "16": {
+   "kind": "EXAMPLE",
+   "title": "Axios GET with parameters",
+   "page": 69,
+   "text": ""
+  },
+  "17": {
+   "kind": "EXAMPLE",
+   "title": "Blog service: list posts (onMounted)",
+   "page": 75,
+   "text": "blog web application provides 5 API services\n\nretrieve post with a given id: GET /posts/:id\n\nupdate an existing post with a given id: PUT /posts/:id\n\ndelete an existing post with a given id: DELETE /posts/:id\n\nWe can send Asynchronous Requests to this blog application via Vue and Axios. Test Case: http://localhost:8080/posts Run this URL in your browser and check that some JSON data is received"
+  },
+  "18": {
+   "kind": "EXERCISE",
+   "title": "POST: add a blog post (Exercise 5)",
+   "page": 78,
+   "text": "Axios: POST method\n\nSend POST requests with parameters - Passing plain JavaScript object to POST request body\n\nExample Exercise 5 try { const response = await axios.post(url, { name1 : value1, name2 : value2 }) console.log(response.data) } catch (error) { console.log(error.message) } ....\n\nSetup the server as instructed \"Running example: A Blog Service\" slides\n\nComplete the TODO in q18.vue so that it uses the POST API (http://localhost:8000/posts) provided by the Blog Service (running example) to add a new blog post."
+  },
+  "19": {
+   "kind": "EXAMPLE",
+   "title": "Axios PUT",
+   "page": 83,
+   "text": "send an HTTP PUT request, with parameters, to a server, typically to completely replace an existing resource or create it if it does not exist"
+  },
+  "20": {
+   "kind": "EXAMPLE",
+   "title": "Axios DELETE",
+   "page": 87,
+   "text": "send HTTP DELETE requests to a server to remove a specific resource. Unlike POST or PUT requests, a DELETE request typically passes the resource identifier directly within the URL string or via parameters rather than an explicit body payload."
+  }
+ },
+ "6": {
+  "1": {
+   "kind": "EXAMPLE",
+   "title": "Defining and using a component",
+   "page": 5,
+   "text": "Using Composition API, we can define each Vue component in a dedicated file using the .vue extension - known as a Single-File Component (SFC for short):\n\nTo use a child component, we need to import it in the parent component.\n\nComponents can be reused as many times as you need\n\nNow that you are learning about components, it is now a good time to make use of views/ folder in our Vue SPA setup."
+  },
+  "2": {
+   "kind": "EXAMPLE",
+   "title": "Passing props",
+   "page": 11,
+   "text": "Props are custom attributes that are exposed to accept data from the parent component.\n\nFor example, if you are creating a custom card, the card will need the content (text data) from the parent component, so that the cards can have the same visual layout but with different content.\n\nA component can have as many props and value of various data type can be passed to the props."
+  },
+  "3": {
+   "kind": "EXERCISE",
+   "title": "Sound level icon (Exercise 1)",
+   "page": 18,
+   "text": "In this exercise, we would like to define a component for displaying \"Sound Level\". Given q3.vue and SoundIcon.vue, complete the TODO such that when the user enters a value between 0 and 3, a corresponding sound-level icon appears on the right.\n\nBe mindful how values are passed around."
+  },
+  "4": {
+   "kind": "EXAMPLE",
+   "title": "Dynamic props",
+   "page": 21,
+   "text": "In a typical app, you may need to pass an array of data from your parent component. In this case, use v-for and v-bind Note that when using v-for, it is recommended to bind the key attribute with a unique value, so that Vue can correctly track each node based on the unique value. Refer to this for detail\n\nNotice in previous slide how vbind:prod=\"product\" is used to pass dynamic prop values."
+  },
+  "5": {
+   "kind": "EXAMPLE",
+   "title": "Slots",
+   "page": 25,
+   "text": "Just like with HTML elements, it's often useful to be able to pass content to a component. Use named-slots when there are multiple slots."
+  },
+  "6": {
+   "kind": "EXERCISE",
+   "title": "Blog post cards (Exercise 2)",
+   "page": 28,
+   "text": "Given q6.vue and BlogPost.vue, complete the TODO so that the posts are displayed using `BlogPost' components. Hint: three images are provided under the folder /src/assets/ for different moods. Use computed property to bind the image source"
+  },
+  "7": {
+   "kind": "EXERCISE",
+   "title": "Delete a blog post (Exercise 3)",
+   "page": 32,
+   "text": "After completing q6.vue in Exercise 2, add a `delete' button for each post such that the post can be deleted using the deletePost service given in \"blog\" application (i.e., send Asynchronous DELETE request to http://localhost:8000/posts/:id with the blog `subject' parameter) Hint:  Use slot to add the button  Use Axios delete method axios.delete(url, { data: { subject: subject } })"
+  },
+  "8": {
+   "kind": "EXAMPLE",
+   "title": "Emitting and listening to events",
+   "page": 36,
+   "text": "Sometimes the nodes (childs) in the component may need to communicate to the parent, such as `emit an event' Naming convention for event name: same as `props'\n\nWe can emit an event either inline or inside a function For inline emitting, use $emit to emit a custom event\n\nWe can emit an event either inline or inside a function"
+  },
+  "9": {
+   "kind": "EXAMPLE",
+   "title": "Event arguments",
+   "page": 42,
+   "text": "It is sometimes useful or necessary to emit a specific value with an event. In those cases, we can pass an extra argument to provide this value:\n\nListening to Events Similar to listening to HTML events, the parent component can listen to the (custom) events emitted by the child component(s) it uses. It can also retrieve the emitted value inside the handler function:"
+  },
+  "10": {
+   "kind": "EXERCISE",
+   "title": "Task tracker (Exercise 4)",
+   "page": 47,
+   "text": "Add/modify code in q10.vue and TaskTracker.vue such that when the user enters a new task and deadline and click \"Add New Task\", it displays the newly-entered task in the web page. When the user clicks \"Done\", the task is removed. You must use the given TaskTracker component to implement the function described above. Hint: Use $emit to generate events from component; use Bootstrap Card."
+  },
+  "11": {
+   "kind": "EXAMPLE",
+   "title": "Global registration",
+   "page": 51,
+   "text": "In our previous examples, components are imported only locally, i.e., a parent component imports a child component to be used in its local template. We can also make components available globally using .component() method Globally registered components can be used in the template of any component within the application"
+  },
+  "12": {
+   "kind": "EXAMPLE",
+   "title": "Local storage",
+   "page": 57,
+   "text": "Sometimes, a client app like Vue.js application needs to save and load app state locally (in the client's machine).\n\nFor example, to persist data across page refresh, browser restart, remember UI preferences such as dark mode, language, etc.\n\nlocalStorage.getItem(key) returns string | null localStorage.setItem(key, value) stores strings only"
+  },
+  "13": {
+   "kind": "EXERCISE",
+   "title": "Persistent settings (Exercise 5)",
+   "page": 62,
+   "text": "Add/modify code in q13.vue and SettingPanel.vue to persist an object { theme, fontSize } in localStorage using event handlers. Requirements: Save settings whenever the user changes:  Theme dropdown (@change)  Font size input (@input or @change) Load settings on startup using onMounted  Reset clears both UI state and localStorage"
+  },
+  "14": {
+   "kind": "EXAMPLE",
+   "title": "Watchers",
+   "page": 66,
+   "text": "You will see more examples of Watchers in \"Vue: State Management\" Lecture\n\nComputed properties allow us to declaratively compute derived values. However, there are cases where we need to perform \"side effects\" in reaction to state changes - e.g., mutating the DOM, or changing a state based on the result of an async call."
+  }
+ },
+ "10": {
+  "1": {
+   "kind": "EXERCISE",
+   "title": "Unit tests for functions (Ex1)",
+   "page": 9,
+   "text": "Example of Unit Testing (for a JavaScript Function)\n\nFunction to be tested:\n\nTest code:\n\nVitest is a modern unit & integration testing framework for JavaScript apps optimized for projects built with Vite (e.g. Vue3 apps).\n\nExample of Unit Testing (for a JavaScript Function) (2)\n\ndescribe() defines a test suite (a group of related test cases). In this case, the name of the test suite is \"TestSuite1: add\")\n\nit(...) defines an individual test case. The test case name here is \"Test1: adds two...\". You can either use it() or test(), they are identical & can be used interchangeably. Note: please stick to either it() or test() in your script for consistency\n\n.toBe(...) is a matcher that checks whether the actual result is exactly equal to 5."
+  },
+  "2": {
+   "kind": "EXERCISE",
+   "title": "Component and integration tests (Ex2)",
+   "page": 36,
+   "text": "Setting Up for Ex 2 (1) Host q2. This is a Vue app containing 3 components (StudentProfile, StudentGrade & StudentName).\n\nIn this exercise, we will start with component tests: Test StudentGrade in isolation. Test StudentProfile. (we will not test StudentName in this exercise since we already have StudentGrade as an example) We will continue with an integration test: Test all 3 components together\n\nSetting Up for Ex 2 (3)\n\n(1) Study src/components/StudentName.vue and StudentGrade.vue. Both are child components used by StudentProfile. StudentName takes in the name via props; StudentGrade takes in the score via props and displays the respective grade in either green (A,B,C) or red (F) (2) Study src/components/StudentProfile.vue."
+  },
+  "3": {
+   "kind": "EXERCISE",
+   "title": "Course review: events and tests (Ex2a)",
+   "page": 48,
+   "text": "(HOMEWORK) Setting Up for Ex 2a Component + Integration Test for Another Scenario Setup: � Host q3. This is a Vue app containing 2 components (CourseReview & RatingSelector) In this lab, we will perform component tests on each individual component, followed by an integration test to ensure both components work together correctly. Unlike the first example, the child component communicates by emiting a custom event which the parent component is listening to\n\nSetting Up for Ex2a Study the code for CourseReview and RatingSelector. RatingSelector emits a rating-selected event to notify CourseReview when the user clicks on a rating score.\n\nComponent CourseRevew RatingSelector\n\nResponsibilities � Acts as the parent component. � Maintains the current course rating in its state (rating)."
+  },
+  "4": {
+   "kind": "EXERCISE",
+   "title": "End-to-end tests on a simple page (Ex3)",
+   "page": 62,
+   "text": "(Demo) Ex 3: E2E Testing on a Simple Web App\n\nIn this exercise, we will:  Install Playwright & the VSCode extension for Playwright  Host a very simple web app for testing  Record user actions on the web app using VSCode  Run the test and read the test results\n\nSetting Up for Ex 3 (1)\n\n(1) Install Playwright: In a terminal window, type: pnpm create playwright Installation options: JavaScript where to put e2e tests: tests add a GitHub Actions workflow: false install Playwright browsers: true After successful installation, you will see tests/example.spec.js (default test file)\n\n(2) Verify that Playwright works: In the terminal window: pnpm playwright test You should see 6 tests (in example.spec.js) passing."
+  },
+  "5": {
+   "kind": "EXERCISE",
+   "title": "End-to-end test on a Vue app (Ex3a)",
+   "page": 76,
+   "text": "Ex3a: E2E Testing for a Vue App Now that you are familiar with using PlayWright for E2E testing, host the Vue app we used for exploring component/integration testing. Replace Ex2.vue with the new version of Ex2.vue. The new version presents a form to the user for him to key in the name and score. A workflow that can be tested will be:  Enter a student's name and score. Click Submit. The student's name and the correct letter grade is displayed. Create an E2E test that checks this workflow using what you have learnt."
+  }
+ },
+ "11": {
+  "1": {
+   "kind": "EXAMPLE",
+   "title": "Composables",
+   "page": 3,
+   "text": "What is Composable? A composable is a function that leverages Vue's Composition API to encapsulate and reuse stateful logic. Think of it as a self-contained module of reactive state (ref, reactive), computed properties, and methods. Key Characteristic: Unlike standard utility functions that only perform stateless calculations (e.g., formatting a date), composables manage reactive data over time."
+  },
+  "2": {
+   "kind": "EXAMPLE",
+   "title": "Pinia setup and the products store",
+   "page": 17,
+   "text": "If correctly setup, visiting the MiniShop website should see the following result:\n\nNote that the product data is queried from the backend server.\n\nIn the terminal, go to the Vue project where you wish to use pinia and run.\n\nNote: Pinia is already listed in the MiniShop frontend's package.json. Running pnpm install during the initial setup installs it automatically."
+  },
+  "3": {
+   "kind": "EXAMPLE",
+   "title": "Reading and writing store state",
+   "page": 25,
+   "text": "You can directly read from and write to the state by accessing it through the store instance."
+  },
+  "4": {
+   "kind": "EXAMPLE",
+   "title": "Getters and actions",
+   "page": 30,
+   "text": "Getters are exactly the equivalent of computed values for the state of a Store. So you use them like a computed property\n\nActions are the equivalent of methods in components. They are defined like defining a function in JavaScript.\n\nActions are invoked like regular functions and methods:"
+  },
+  "5": {
+   "kind": "EXAMPLE",
+   "title": "Routing, parameters and redirects",
+   "page": 36,
+   "text": "When the user visits the path, e.g., http://localhost:5173/products/1, the router launches ProductsView component, passing it the parameter id with the value of 1\n\nThat is, in ProductsView component, the parameter can be accessed via route.params.xx\n\nIn routing, we can redirect a given URL to another URL."
+  },
+  "6": {
+   "kind": "EXAMPLE",
+   "title": "Navigation guards and login",
+   "page": 41,
+   "text": "Navigation guard is code that runs before or during navigation to decide whether a route should:  Proceed (allow navigation)  Be blocked  Redirect to a different route In SPAs, navigation guards are the main tool for controlling navigation based on conditions such as authentication, permissions, or unsaved changes."
+  },
+  "7": {
+   "kind": "EXERCISE",
+   "title": "Keep the cart after refresh (Exercise 1)",
+   "page": 50,
+   "text": "When the user refreshes the page, the cart should remain (items and quantities should not reset).\n\nPart A: In stores/cart.js, load initial cart from localStorage In cart store, when the store is created, initialize items using data from localStorage (if present). If nothing is stored, default to an empty array.\n\nPart B: In stores/cart.js, save cart to localStorage whenever it changes Whenever cart items change (add/remove/increase/decrease/clear), update localStorage."
+  },
+  "8": {
+   "kind": "EXERCISE",
+   "title": "Product details page (Exercise 2)",
+   "page": 54,
+   "text": "2. Add a new route: /products/:id that shows one product's details. Expected Behavior: a) When you visit the landing page, the product titles should be displayed as clickable links\n\nb) When you click a link, e.g., Notebook, it should display the product detail of the notebook:\n\nExercise 2 (continue)\n\nPart A: In views/, create a new component, ProductDetailView.vue Intuitively, this component is to provide a detail view of the product with the given id\n\nIn router/index.js, add a new route that maps to ProductsDetailView.vue component: { path: \"/products/:id\", component: ProductDetailView }\n\nThe UI should: Show: title, price, and a short description. Hint: invoke productsStore.fetchProducts() on mounted Use productsStore.products to find the product with the given id Add an \"Add to cart\" button that uses cartStore's addToCart(product), which adds the product to the cart\n\nError handling If product id doesn't exist, show \"Product not found\" and a link back to /products.\n\nPart B: In components/ProductCard.vue, modify code so that product title, e.g., \"Notebook\", can be clickable and it leads to ProductDetailView on click"
+  },
+  "9": {
+   "kind": "EXERCISE",
+   "title": "Stay logged in (Exercise 3)",
+   "page": 60,
+   "text": "3. If the user refreshes, they should stay logged in (token and username persist).\n\nPart A: Update stores/auth.js Persist auth info Save { token, username } to localStorage when login succeeds. Use a localStorage key\n\nPart B: Update stores/auth.js Logout must clear saved state Update logout() action to also remove the localStorage key.\n\nLoad auth info on startup When the auth store is created, if localStorage has saved auth info: restore token and user  auth.isLoggedIn should become true automatically.\n\nPart C: Update views/LoginView.vue In LoginView, if the user is already logged in, redirect them to /products immediately.\n\nExercise 3 (continue)\n\nIf implemented correctly, visiting the website again, after having logged in previously, should show the user authentication status (\"Hello, student\")"
+  },
+  "10": {
+   "kind": "EXERCISE",
+   "title": "Order history (Exercise 4)",
+   "page": 66,
+   "text": "4. After checkout, create an order and allow the user to view past orders at /orders (protected API).\n\nPart A: Update checkout to create an order instead of checking out directly Update checkout() in views/CartView.vue to use the provided backend API /orders instead of /checkout\n\nCheck out this video for the expected app behavior\n\nPart B: Create a new orders store (orders.js) with action: fetchOrders() The store should send a GET request to the backend to fetch the user's order history Use provided Backend API:  GET /orders  Provide authentication token in config parameter, e.g., await axios.get(url, { headers: { \"Authorization\": `Bearer ${auth.token}` } })\n\nPart C: Create a new view: views/OrdersView.vue This component should display the user's order history, using the orders store created in Part B\n\nPart D: Update router/index.js to add /orders route This component should display the user's order history, using the orders store created in Part B The route should be protected, i.e., only authenticated user\n\nPart E: Update NavBar to include Orders link In components/NavBar.vue, add the link to the new /orders route created in Part D"
+  }
+ }
+}

@@ -148,7 +148,7 @@ const lessons = chapters.map((c) => {
   const sec = (x) => `<div class="t-section reveal" id="${x.id}"><div aria-level="2" class="t-h2" role="heading"><span class="t-num">${c.dn}.${x.m}</span>${x.title}</div>${x.sub ? `<div class="sub">${x.sub}</div>` : ''}${fix(x.html)}</div>`;
   const plain = (t) => t.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
   const road = c.secs.length >= 3 ? `<div class="road"><div class="road-t">🗺️ In this chapter</div><div class="flow">${c.secs.map((x, i) => `${i ? '<i>→</i>' : ''}<span><b>${i + 1}</b>${plain(x.title).length > 46 ? esc(plain(x.title).slice(0, 44)) + '…' : x.title.replace(/<[^>]+>/g, '')}</span>`).join('')}</div></div>` : '';
-  return { n: c.n, dn: c.dn, title: c.title, tag: c.tag, icon: c.icon, goal: c.blurb, subtitle: c.blurb, html: `${road}${c.secs.map(sec).join('')}` };
+  return { n: c.n, dn: c.dn, pick: c.scope === 'code' || undefined, title: c.title, tag: c.tag, icon: c.icon, goal: c.blurb, subtitle: c.blurb, html: `${road}${c.secs.map(sec).join('')}` };
 });
 
 

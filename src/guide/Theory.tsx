@@ -189,7 +189,13 @@ export default function Theory() {
           <div className="t-hero"><div className={`t-tag ${lesson.tag}`}>{meta.unit ? (lesson.dn ? `${meta.unit} ${lesson.dn} of ${D.lessons.filter((x) => x.dn).length}` : 'Course review') : `Chapter ${lesson.dn ?? cur} of ${scope.length}`}</div><h1 className="t-h1" tabIndex={-1}>{lesson.title}</h1><div className="t-subtitle" dangerouslySetInnerHTML={{ __html: lesson.goal }} /><div className="meta">⏱ about {mins} min read{nq > 0 ? ` · ${nq} exam-style questions at the end` : ''}</div></div>
           {toc.length > 0 && (
             <nav className="toc" aria-label={`Sections in this ${(meta.unit || 'chapter').toLowerCase()}`}>
-              <div className="tocs">{toc.map((s) => <a key={s.id} href={'#' + s.id} className={active === s.id ? 'on' : ''} aria-current={active === s.id ? 'true' : undefined} title={s.t} onClick={(e) => { e.preventDefault(); scrollToId(s.id); }}>{s.num ? s.num + ' ' : ''}{s.t}</a>)}</div>
+              {(lesson.pick && toc.length > 4) ? (() => { const ix = Math.max(0, toc.findIndex((s) => s.id === active)); const go = (k: number) => { const s = toc[Math.min(toc.length - 1, Math.max(0, k))]; if (s) scrollToId(s.id); }; return (
+                <div className="tocsel">
+                  <button type="button" className="tocstep" aria-label="Previous" disabled={ix <= 0} onClick={() => go(ix - 1)}>‹</button>
+                  <select aria-label={`Jump to a section (${toc.length})`} value={toc[ix].id} onChange={(e) => scrollToId(e.target.value)}>{toc.map((s) => <option key={s.id} value={s.id}>{s.num ? s.num + ' ' : ''}{s.t.replace(/<[^>]+>/g, '')}</option>)}</select>
+                  <button type="button" className="tocstep" aria-label="Next" disabled={ix >= toc.length - 1} onClick={() => go(ix + 1)}>›</button>
+                  <span className="toccount">{ix + 1} / {toc.length}</span>
+                </div>); })() : <div className="tocs">{toc.map((s) => <a key={s.id} href={'#' + s.id} className={active === s.id ? 'on' : ''} aria-current={active === s.id ? 'true' : undefined} title={s.t} onClick={(e) => { e.preventDefault(); scrollToId(s.id); }}>{s.num ? s.num + ' ' : ''}{s.t}</a>)}</div>}
               <i className="rp" ref={rp} />
             </nav>)}
           {!finished && <ChapterLoader />}
