@@ -42,19 +42,28 @@ export function scrollToId(id: string, instant = false, q?: string) {
   if (!c || !t) return;
   t.classList.add('in');
   const el = pickBlock(t, q);
-  const place = (behavior: ScrollBehavior) => {
-    const toc = c.querySelector<HTMLElement>('.toc'), off = (toc ? toc.offsetHeight : 0) + 32, cr = c.getBoundingClientRect().top;
+  // where the page should be scrolled to, measured fresh every time (a found paragraph is centred below the sticky contents bar; a section alone goes to the top)
+  const goal = () => {
+    const toc = c.querySelector<HTMLElement>('.toc'), th = toc ? toc.offsetHeight : 0, cr = c.getBoundingClientRect().top;
     const at = (n: HTMLElement) => n.getBoundingClientRect().top - cr + c.scrollTop;
-    const sec = at(t) - off, top = el ? Math.max(at(el) - off - 24, sec) : sec;
-    if (behavior === 'instant' && Math.abs(c.scrollTop - top) < 8) return;
-    c.scrollTo({ top, behavior });
+    return Math.max(0, el ? at(el) - th - Math.max(24, (c.clientHeight - th - el.offsetHeight) / 2) : at(t) - th - 32);
   };
-  place(instant ? 'instant' : 'smooth');
-  t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash');
-  if (el) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
+  if (el) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); } else { t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); }
   let moved = false; const stop = () => { moved = true; };
   (['wheel', 'touchstart', 'keydown', 'pointerdown'] as const).forEach((ev) => c.addEventListener(ev, stop, { once: true, passive: true }));
-  [350, 900, 1800, 3200].forEach((ms) => setTimeout(() => { if (!moved && t.isConnected) place('instant'); }, ms));
+  // our own glide instead of native smooth scrolling: it follows the target while diagrams/images above it finish loading, and keeps tracking it for a few seconds
+  const from0 = c.scrollTop, d0 = goal() - from0;
+  const start = d0 > 1600 ? goal() - 900 : from0; // far jumps first skip close to the target, then glide the last stretch
+  if (start !== from0) c.scrollTop = start;
+  const dur = instant ? 0 : Math.min(800, 350 + Math.min(Math.abs(goal() - start), 1600) * 0.28), t0 = performance.now(), end = t0 + dur + 3000;
+  const step = (now: number) => {
+    if (moved || !t.isConnected) return;
+    const k = dur ? Math.min(1, (now - t0) / dur) : 1, g = goal();
+    const y = k < 1 ? start + (g - start) * (1 - Math.pow(1 - k, 3)) : g;
+    if (Math.abs(c.scrollTop - y) >= 1) c.scrollTop = y;
+    if (now < end) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 /** Cross-link hover cards and click-to-jump with a "back" step, for every `a.wl` link in the guide. */
@@ -97,6 +106,7 @@ export default function Theory() {
   const [toc, setToc] = useState<{ id: string; num: string; t: string }[]>([]);
   const [active, setActive] = useState('');
   const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const pend = useRef<{ sec: string; q?: string } | null>(null); // a jump waits until the chapter has finished loading, so its animation is not spent on a half-built page
   const dirRef = useRef(0); const prev = useRef(cur);
   if (prev.current !== cur) { dirRef.current = cur > prev.current ? 1 : -1; prev.current = cur; }
   const theme = ST.theme;
@@ -137,7 +147,7 @@ export default function Theory() {
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); }), { root: sc, rootMargin: '-10% 0px -75% 0px' });
     if (list.length >= 2) b.querySelectorAll('.t-section[id]').forEach((s) => io.observe(s));
     g.api?.mountDemos?.([...b.querySelectorAll('.demo-slot')]);
-    if (p?.sec) setTimeout(() => scrollToId(p.sec!, true, p.q), 30); else if (p?.y) setTimeout(() => { sc.scrollTop = p.y!; }, 30);
+    if (p?.sec) pend.current = { sec: p.sec, q: p.q }; else if (p?.y) setTimeout(() => { sc.scrollTop = p.y!; }, 30);
     else if (ST.yn === cur && ST.y > 50) setTimeout(() => { sc.scrollTop = ST.y; }, 350);
     (window as any).loadTheory = (n: number) => {
       const c = document.getElementById('theory-content');
@@ -145,6 +155,7 @@ export default function Theory() {
     };
     return () => { stop(); io.disconnect(); g.api?.disposeDemos?.(); setSlot(null); };
   }, [cur, ready]); // eslint-disable-line
+  useEffect(() => { if (!ready || !finished || !pend.current) return; const h = setTimeout(() => { const p = pend.current; pend.current = null; if (p) scrollToId(p.sec, false, p.q); }, 200); return () => clearTimeout(h); }, [cur, ready, finished]);
   useEffect(() => { if (heavy && !finished) return; if (body.current) runMermaid(body.current, () => g.api!.loadMermaid(), theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')); }, [cur, theme, ready, finished]); // eslint-disable-line
   // cards that would leave an empty grid cell stretch to fill the row (re-run on every size change, like bootstrap's col-*)
   useEffect(() => {
