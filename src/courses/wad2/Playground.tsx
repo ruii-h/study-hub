@@ -4,7 +4,8 @@ import { SideList } from '../../guide/Guide';
 import { html as hl } from '../../course/highlight-web';
 import { bundle, phSub } from './play';
 
-const WIDTHS: [string, string, string][] = [['Phone', '375px', '📱'], ['Tablet', '768px', '📲'], ['Full', '100%', '🖥️']];
+/** [label, real page width in px (0 = fill the pane), icon]: the page is laid out at that width, so @media and Bootstrap breakpoints fire exactly as on that device; it is zoomed down when the pane is narrower */
+const WIDTHS: [string, number, string][] = [['Phone', 375, '📱'], ['Tablet', 768, '📲'], ['Desktop', 0, '🖥️']];
 
 /** Live playground: highlighted editor, auto-running preview that swaps in only once the new page has loaded (no white flash). */
 export default function Playground() {
@@ -15,6 +16,8 @@ export default function Playground() {
   const [code, setCode] = useState<string>(() => PW['pg_' + id] ?? ex.code);
   const [auto, setAuto] = useState(true);
   const [wi, setWi] = useState(2);
+  const [zoom, setZoom] = useState(1);
+  const wrap = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [shown, setShown] = useState(false);
   const box = useRef<HTMLDivElement>(null), pre = useRef<HTMLPreElement>(null), ta = useRef<HTMLTextAreaElement>(null);
@@ -48,6 +51,11 @@ export default function Playground() {
     }, 500);
     return () => clearTimeout(t);
   }, [code]); // eslint-disable-line
+  useEffect(() => {
+    const w = wrap.current; if (!w) return;
+    const fit = () => setZoom(WIDTHS[wi][1] ? Math.min(1, (w.clientWidth - 2) / WIDTHS[wi][1]) : 1);
+    fit(); const ro = new ResizeObserver(fit); ro.observe(w); return () => ro.disconnect();
+  }, [wi]);
   const marked = useMemo(() => hl(code) + '\n', [code]);
   const sync = () => { if (pre.current && ta.current) { pre.current.scrollTop = ta.current.scrollTop; pre.current.scrollLeft = ta.current.scrollLeft; } };
   const onKey = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -69,7 +77,8 @@ export default function Playground() {
         <label className="pg-auto"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Auto-run</label>
         <span className={`pg-state ${busy ? 'on' : ''}`} aria-live="polite">{busy ? 'Updating…' : modified ? 'Edited · saved' : 'Original'}</span>
         <span className="pg-sp" />
-        <div className="pg-seg" role="group" aria-label="Preview width">{WIDTHS.map(([n, , ico], i) => <button key={n} className={wi === i ? 'on' : ''} aria-pressed={wi === i} onClick={() => setWi(i)}>{ico} {n}</button>)}</div>
+        <span className="pg-hint">{WIDTHS[wi][1] ? `Page laid out at ${WIDTHS[wi][1]}px wide${zoom < 1 ? ` (shown at ${Math.round(zoom * 100)}%)` : ''}` : 'Page fills the preview'}</span>
+        <div className="pg-seg" role="group" aria-label="Preview width">{WIDTHS.map(([n, w, ico], i) => <button key={n} className={wi === i ? 'on' : ''} aria-pressed={wi === i} onClick={() => setWi(i)}>{ico} {n}{w ? <small> {w}</small> : null}</button>)}</div>
       </div>
       <div className="pg-split">
         <div className="pg-edwrap" aria-label="Code editor">
@@ -77,7 +86,7 @@ export default function Playground() {
           <textarea ref={ta} className="pg-ta" value={code} spellCheck={false} autoCapitalize="off" autoComplete="off" aria-label="Editable source code"
             onChange={(e) => setCode(e.target.value)} onScroll={sync} onKeyDown={onKey} />
         </div>
-        <div className="pg-pvwrap">{busy && !shown && <div className="pg-sk" role="status" aria-label="Loading preview" />}<div className="pg-pvbox" ref={box} style={{ width: WIDTHS[wi][1] }} /></div>
+        <div className="pg-pvwrap" ref={wrap}>{busy && !shown && <div className="pg-sk" role="status" aria-label="Loading preview" />}<div className="pg-pvbox" ref={box} style={WIDTHS[wi][1] ? { width: WIDTHS[wi][1], flex: 'none', maxWidth: 'none', height: (100 / zoom) + '%', zoom } : { width: '100%' }} /></div>
       </div>
     </div>
     </>

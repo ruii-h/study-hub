@@ -76,3 +76,14 @@ details.wd .t-code{margin-bottom:12px}
 .viz-note{margin:0;padding:10px 14px;border-top:1px solid var(--border);font-size:13.5px;line-height:1.55;color:var(--ink)}
 .viz-note:empty{display:none}
 @media (pointer:coarse){.viz-vw button{min-height:44px}.viz-c select{min-height:44px}.viz-c.chk{min-height:44px}.viz-c.chk input{width:22px;height:22px}}
+
+/* playground: the page container is a flex column with auto margins (guide-base), which shrink-wrapped the editor/preview split to nothing */
+.theory-content.pgm>*{max-width:none;width:100%;margin-left:0;margin-right:0}
+.pg-seg button small{opacity:.75;font-weight:400}
+.pg-hint{font-size:var(--fs-xs);color:var(--muted)}
+@media(max-width:700px){.pg-hint{display:none}}
+
+/* Exam Practice (quizzes): code inside answer options, quoted text */
+.mcq-o .ob{display:grid;gap:4px;min-width:0}
+.mcq-o pre.oc{margin:2px 0;padding:8px 10px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);font:12.5px/1.55 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.exr-q blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--accent);background:var(--surface2);border-radius:0 8px 8px 0}

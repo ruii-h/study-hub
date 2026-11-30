@@ -147,6 +147,7 @@ const D = { fill: {}, ice: '', hard: {}, lessons, groups, quiz: {}, cards: [], s
     { key: 'code', ico: '📦', label: 'Code', x: ' archive', ns: codeNs, groups: codeGrp },
   ] };
 fs.mkdirSync(out, { recursive: true });
+if (fs.existsSync('tools/wad2/mocks.json')) D.mocks = JSON.parse(fs.readFileSync('tools/wad2/mocks.json', 'utf8')); // Exam Practice tab: node tools/wad2/quizzes.mjs
 fs.writeFileSync(out + '/data.json', JSON.stringify(D));
 fs.writeFileSync(out + '/style.css', fs.readFileSync('tools/newcourse/exr.css', 'utf8') + '\n' + fs.readFileSync('tools/wad2/wad2.css', 'utf8')); // shared rules live in src/course/guide-base.css
 console.log('wad2 chapters', lessons.length, 'theory', dnCount.theory, 'cheat', dnCount.cheat, 'code', dnCount.code, 'play', play.length, 'html KB', Math.round(lessons.reduce((a, l) => a + l.html.length, 0) / 1024));

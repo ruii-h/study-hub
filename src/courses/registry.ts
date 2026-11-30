@@ -52,7 +52,7 @@ export const COURSES: CourseMeta[] = [
     id: 'wad2', code: 'IS216', short: 'IS216', title: 'Web Application Development 2',
     blurb: 'HTML, JavaScript and APIs, CSS and Bootstrap, Vue, Axios, Express and MongoDB, with scenario cheat sheets, a live playground and the full course code archive.',
     chapters: 30, cards: 0, storageKey: 'wad2_', accent: ['#2ec4b6', '#0f766e'],
-    tabs: ['Theory', 'Cheat sheets', 'Live playground', 'Code archive'],
+    tabs: ['Theory', 'Exam Practice', 'Cheat sheets', 'Live playground', 'Code archive'],
   },
 ];
 
