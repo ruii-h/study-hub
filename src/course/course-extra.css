@@ -13,8 +13,8 @@
 :root[data-course=ctp][data-theme=dark]{--accent:#e3b341}
 :root[data-course=ctp][data-theme=light]{--accent:#9a6700}
 /* code fonts: IS1704 = Python editor font, IS114 = terminal font */
-:root[data-course=ctp] .t-code-body,:root[data-course=ctp] code,:root[data-course=ctp] pre{font-family:'JetBrains Mono','Cascadia Code','Fira Code',Consolas,'Liberation Mono',monospace;font-size:.92em}
-:root[data-course=cf] .t-code-body,:root[data-course=cf] code,:root[data-course=cf] pre:not(.mermaid){font-family:'Cascadia Mono','Cascadia Code',Consolas,'Lucida Console','Liberation Mono',monospace;font-size:.92em}
+:root[data-course=ctp] .t-code-body,:root[data-course=ctp] code,:root[data-course=ctp] pre{font-family:'JetBrains Mono','Cascadia Code','Fira Code',Consolas,'Liberation Mono',monospace;font-size:max(.92em,var(--fs-xs))}
+:root[data-course=cf] .t-code-body,:root[data-course=cf] code,:root[data-course=cf] pre:not(.mermaid){font-family:'Cascadia Mono','Cascadia Code',Consolas,'Lucida Console','Liberation Mono',monospace;font-size:max(.92em,var(--fs-xs))}
 /* header: never wrap the logo or the chapters pill; let the long course name truncate instead */
 .logo,.badge{white-space:nowrap;flex:none}
 .course{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -248,3 +248,5 @@ pre.mermaid.swim[data-rendered]::after{content:"swipe sideways · tap to enlarge
 }
 /* touch screens: small buttons still get a 44px tap target */
 @media (pointer:coarse){.btn.sm,.qprog .btn.sm{min-height:44px}}
+/* an empty table cell shows a dash instead of looking like a missing piece */
+.t-section td:empty::before{content:"\2014";opacity:.45}

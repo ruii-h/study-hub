@@ -8,6 +8,9 @@ export const letter = (i: number) => LETTERS[i];
 
 export const WhyRow = ({ ok, r, head }: { ok: boolean; r?: string | null; head?: string }) => (r ? <div className={`why ${ok ? 'wy' : 'wn'}`}><b>{head || (ok ? 'Why this is right' : 'Why this is wrong')}:</b> {r}</div> : null);
 
+/** The one per-question "Try again" button: every question type (chapter quiz, warm-up, typed, mixed, past exam, mock exam) offers it once that question is answered, and the quiz-level "Start over" is always in the progress bar. */
+export const RetryBtn = ({ onClick }: { onClick: () => void }) => <button className="btn ghost" onClick={onClick}>↺ Try again</button>;
+
 /** open = answering, checked = answered (shows what you picked), sol = solution revealed without answering. */
 export type OptMode = 'open' | 'checked' | 'sol';
 

@@ -298,6 +298,8 @@ body { font-family:'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif; lette
 .t-section strong.k-c,.t-callout strong.k-c,.t-unit strong.k-c,.t-section td strong.k-c,.glance strong.k-c { color:var(--cy); }
 .t-section strong.k-y,.t-callout strong.k-y,.t-unit strong.k-y,.t-section td strong.k-y { color:var(--ye); }
 .t-section strong.k-p,.t-callout strong.k-p,.t-unit strong.k-p,.t-section td strong.k-p { color:var(--pk); }
+/* bold lead-ins and whole-sentence bolds (tagged by tagLeads in enhance.ts) are not key terms: bold, but no keyword colour */
+.t-section strong.k-lead:not(.k-y):not(.k-g):not(.k-r):not(.k-p),.t-callout strong.k-lead:not(.k-y):not(.k-g):not(.k-r):not(.k-p),.t-unit strong.k-lead:not(.k-y):not(.k-g):not(.k-r):not(.k-p),.glance strong.k-lead:not(.k-y):not(.k-g):not(.k-r):not(.k-p),.t-section td strong.k-lead:not(.k-y):not(.k-g):not(.k-r):not(.k-p),.t-mini-table td strong.k-lead:not(.k-y):not(.k-g):not(.k-r):not(.k-p),.t-section li strong.k-lead:not(.k-y):not(.k-g):not(.k-r):not(.k-p) { color:var(--text)!important; }
 .t-section p:has(>.chip:only-child) { margin:-6px 0 10px; line-height:1; }
 .t-callout { margin:16px 0; padding:12px 18px; }
 .k-g { color:var(--gr); }

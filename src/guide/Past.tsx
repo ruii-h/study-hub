@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { EXTRA } from './config';
 import { useG } from './state';
 import { JumpBtn } from './Practice';
-import { Options } from './Choice';
+import { Options, RetryBtn } from './Choice';
 import SolToggle from './SolToggle';
 import { fade, riseSwap } from './motion';
 
@@ -35,7 +35,7 @@ function Mcq({ q, sec }: { q: any; sec: string }) {
         <button className="btn ghost" onClick={() => g.jumpTo(q.ch, q.q + ' ' + (q.e || ''), { tab: 'past', sel: sec, sec, q: q.n, y: 0, label: 'Back to Past Exam Q' + label, up: null })}>📖 Revise this topic</button></div>}
       <AnimatePresence>{done && (
         <motion.div {...fade}><div className={`verdict ${sol || ok ? 'ok' : 'no'}`}><b>{sol ? 'Solution:' : ok ? '✅ Correct.' : '❌ Not quite.'}</b> {sol ? '' : 'Answer: '}<b>{ans.join(', ')}</b>. <span dangerouslySetInnerHTML={{ __html: breakAny(q.e) }} />
-          {!sol && <div className="row">{ok ? null : <JumpBtn ch={q.ch} text={q.q + ' ' + q.e} back={{ tab: 'past', sel: sec, sec, q: q.n, y: 0, label: 'Back to Past Exam Q' + label, up: null }} />}<button className="btn ghost" onClick={retry}>↺ Try again</button></div>}
+          {!sol && <div className="row">{ok ? null : <JumpBtn ch={q.ch} text={q.q + ' ' + q.e} back={{ tab: 'past', sel: sec, sec, q: q.n, y: 0, label: 'Back to Past Exam Q' + label, up: null }} />}<RetryBtn onClick={retry} /></div>}
         </div></motion.div>)}</AnimatePresence>
     </div>
   );

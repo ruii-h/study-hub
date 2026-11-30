@@ -4,6 +4,8 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export function makeWiki(D) {
+// every section (also the unnumbered ones: "Easily confused terms", case files, summaries) is a jump target: sections without an id get a data-sid, so search and links land on them instead of the top of the chapter
+D.lessons.forEach(l=>{if(l._sids)return;let k=0;l.html=l.html.replace(/<(div|section)\b([^>]*)\bclass="([^"]*\b(?:t-section|case-file)\b[^"]*)"([^>]*)>/g,(m,t,a,c,b)=>/\s(?:id|data-sid)=/.test(a+b)?m:'<'+t+a+'class="'+c+'" data-sid="x'+l.n+'-'+(++k)+'"'+b+'>');l._sids=1});
 const STOP=new Set('the a an and or of to in is are was were be been it its that this these those for on with as by at from not no do does did can could should would will which what who how why when where than then so if but into out up down over under more most such only same too very just also may might must have has had their there they them he she his her we you your our i me my one two all any each few other some both either neither true false statement because'.split(' '));
 let SECIDF=null;
 const secTok=s=>(String(s).toLowerCase().match(/[a-z][a-z0-9'-]{2,}/g)||[]).filter(w=>!STOP.has(w));
@@ -17,7 +19,7 @@ function buildIdx(){if(IDX)return;IDX=[];const t=document.createElement('div');
  D.lessons.forEach(l=>{t.innerHTML=clean(l.html);t.querySelectorAll('.t-section,.case-file').forEach(s=>{if(s.classList.contains('t-section')&&/Real-life case files/.test((s.querySelector('.t-h2')||{}).textContent||''))return;
   const h=s.querySelector('.t-h2,h3,.gt');const nm=s.querySelector('.t-num');let title=(h?h.textContent:'').replace(/\s+/g,' ').trim();if(nm)title=title.replace(nm.textContent,'').trim();
   const text=s.textContent.replace(/\s+/g,' ').trim();if(!title)title='Overview';
-  IDX.push({n:l.n,ch:l.title,id:s.id||'',title:(nm?nm.textContent+' ':'')+title,text,lead:((s.querySelector(':scope>p')||{}).textContent||'').replace(/\s+/g,' ').trim()})})});
+  IDX.push({n:l.n,ch:l.title,id:s.id||s.dataset.sid||'',title:(nm?nm.textContent+' ':'')+title,text,lead:((s.querySelector(':scope>p')||{}).textContent||'').replace(/\s+/g,' ').trim()})})});
  D.cards.forEach(c=>{const m=/(\d+)(?:\.(\d+))?/.exec(c.f||'');const n=m?+m[1]:1;let id=m&&m[2]&&IDX.some(e=>!e.term&&e.id==='s'+n+'-'+m[2])?'s'+n+'-'+m[2]:'';if(!id){const b=bestSection(n,c.t+' '+c.d);if(b)id=b.id}IDX.push({n,ch:'Key term',id,title:c.t,text:c.d,term:1})})}
   var WL=null,WLRE=null,WLMAP=null,WLTIP=null;
   function wlNorm(s){return s.toLowerCase().replace(/[\s\u00a0\u2010-\u2015-]+/g,' ').replace(/[\u2019]/g,"'").trim()}
@@ -67,7 +69,7 @@ function buildIdx(){if(IDX)return;IDX=[];const t=document.createElement('div');
    nodes.forEach(t=>{const txt=t.nodeValue;RE.lastIndex=0;let m,last=0,frag=null;
     while((m=RE.exec(txt))){const open=m[1],cn=+(m[2]||m[4]),sub=m[3],close=m[5];
      const info=wlRefInfo(sub?cn+'.'+sub:''+cn);if(!info)continue;
-          const sid=(t.parentElement.closest('.t-section[id]')||{}).id||'';
+          const sid=(()=>{const e=t.parentElement.closest('.t-section[id],.t-section[data-sid]');return e?(e.id||e.dataset.sid):''})();
      const plain=(info.n==n&&(!info.id||info.id==sid))||/flex|grid/.test(getComputedStyle(t.parentElement).display);const mk=(i,tx)=>plain?document.createTextNode(tx):wlAnchor(i,tx);
      frag=frag||document.createDocumentFragment();
      let before=txt.slice(last,m.index),end=m.index+m[0].length;
@@ -106,9 +108,9 @@ function buildIdx(){if(IDX)return;IDX=[];const t=document.createElement('div');
    const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
    nodes.forEach(t=>{const txt=t.nodeValue;WLRE.lastIndex=0;let m,last=0,frag=null;
     while((m=WLRE.exec(txt))){const ti=wlLookup(m[0]);if(ti<0)continue;const it=WL[ti];if(/flex|grid/.test(getComputedStyle(t.parentElement).display))continue;
-     const secEl=t.parentElement.closest('.t-section,.case-file')||c;const sid=(t.parentElement.closest('.t-section[id]')||{}).id||'';
+     const secEl=t.parentElement.closest('.t-section,.case-file')||c;const sid=(()=>{const e=t.parentElement.closest('.t-section[id],.t-section[data-sid]');return e?(e.id||e.dataset.sid):''})();
      if(it.n==n&&(!it.id||it.id==sid))continue; // the section that defines it
-     let s=seen.get(secEl);if(!s){s=new Set();seen.set(secEl,s)}if(s.has(ti)||s.size>=6)continue;s.add(ti);
+     let s=seen.get(secEl);if(!s){s=new Set();seen.set(secEl,s)}if(s.has(ti)||s.size>=10)continue;s.add(ti);
      frag=frag||document.createDocumentFragment();
      if(m.index>last)frag.appendChild(document.createTextNode(txt.slice(last,m.index)));
      const a=document.createElement('a');a.className='wl';a.href='#'+(it.id||'ch'+it.n);a.dataset.ci=ti;a.dataset.n=it.n;a.dataset.id=it.id;a.textContent=m[0];frag.appendChild(a);last=m.index+m[0].length}

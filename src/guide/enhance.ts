@@ -21,6 +21,19 @@ export function stackTables(c: HTMLElement) {
   });
 }
 
+/**
+ * Keyword highlighting is for KEY TERMS only (short noun phrases). The lessons also bold whole sentences ("OR means add."),
+ * descriptive lead-ins ("Why a fast CPU can still be slow:") and long phrases; those stay bold but lose the keyword colour
+ * (`.k-lead`), so a coloured word always means "learn this term".
+ */
+export function tagLeads(root: HTMLElement) {
+  root.querySelectorAll<HTMLElement>('strong').forEach((s) => {
+    if (s.classList.contains('k-lead') || s.closest('code,pre,.t-code-header,.ff,.fcard,.cc,.tc,th,.t-h2,.t-h3,.gt')) return;
+    const t = (s.textContent || '').trim(), w = t.split(/\s+/).length;
+    if (/[.?!]$/.test(t) || w > 6 || (/:$/.test(t) && w > 3)) s.classList.add('k-lead');
+  });
+}
+
 /** Simple one-way vertical chains (flowchart TD, no branches) become a compact snake of numbered boxes. */
 export function snakeChains(root: HTMLElement) {
   root.querySelectorAll<HTMLElement>('pre.mermaid:not([data-processed])').forEach((pre) => {

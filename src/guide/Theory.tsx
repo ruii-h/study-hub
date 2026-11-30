@@ -7,37 +7,54 @@ import { ChapterLoader } from './Loader';
 import { highlightChunked } from '../course/highlight';
 import { useG } from './state';
 import { breakText } from './paragraphs';
-import { balanceUnits, transposeTables, reveal, runMermaid, snakeChains, stackTables, treeChains } from './enhance';
+import { balanceUnits, tagLeads, transposeTables, reveal, runMermaid, snakeChains, stackTables, treeChains } from './enhance';
 import { chapterSlide, ease, flipTiming, floatUp } from './motion';
 
 const FOCUS_STOP = new Set('the and for with that this these those from not are was were which what how why when where than then into out has have had its their there about each only also does being between should would could will can all any one two use used using more most other such like they them you your our but'.split(' '));
 const focusTok = (s: string) => new Set((s.toLowerCase().match(/[a-z0-9][a-z0-9'-]{2,}/g) || []).filter((w) => !FOCUS_STOP.has(w)));
 
-/** Scrolls to a section and then to the paragraph, list item, table row or card inside it that best matches `q`, so a jump lands on the exact information. */
-export function scrollToId(id: string, instant = false, q?: string) {
-  const c = document.getElementById('theory-content'), t = document.getElementById(id);
-  if (!c || !t) return;
-  t.classList.add('in');
-  const toc = c.querySelector<HTMLElement>('.toc');
-  const off = (toc ? toc.offsetHeight : 0) + 32;
-  const behavior = instant ? 'instant' : 'smooth';
-  c.scrollTo({ top: t.offsetTop - off, behavior });
-  t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash');
+const BLOCKS = 'p,li,tr,dd,pre,.fcard,.t-callout,.teach>div';
+/** The block of section t that best answers q: the first one containing a short query verbatim, else the best word overlap. */
+function pickBlock(t: HTMLElement, q?: string): HTMLElement | null {
   const want = q ? focusTok(q) : null;
-  if (!want || want.size < 2) return;
+  const lit = q && q.trim().length >= 2 && q.trim().length <= 60 ? q.trim().toLowerCase().replace(/\s+/g, ' ') : '';
+  if (!lit && (!want || want.size < 2)) return null;
+  const blocks = [...t.querySelectorAll<HTMLElement>(BLOCKS)].filter((el) => !(el.closest('.mermaid,.toc,.fcards') && !el.matches('.fcard')) && (el.matches('tr') || !el.querySelector('p,li,tr'))); // innermost blocks only
+  if (lit) { const f = blocks.find((el) => (el.textContent || '').toLowerCase().replace(/\s+/g, ' ').includes(lit)); if (f) return f; }
+  if (!want || want.size < 2) return null;
   let best: HTMLElement | null = null, bs = 0;
-  t.querySelectorAll<HTMLElement>('p,li,tr,dd,.fcard,.t-callout,.teach>div').forEach((el) => {
-    if (el.closest('.mermaid,.toc,.fcards') && !el.matches('.fcard')) return;
-    if (el.querySelector('p,li,tr') && !el.matches('tr')) return; // use the innermost block
+  blocks.forEach((el) => {
     const words = focusTok(el.textContent || ''); if (words.size < 3) return;
     let hit = 0; want.forEach((w) => { if (words.has(w)) hit++; });
     const sc = hit >= 2 ? hit / Math.sqrt(words.size + 6) : 0;
     if (sc > bs) { bs = sc; best = el; }
   });
-  const el = best as HTMLElement | null; if (!el) return;
-  const top = el.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - off - 24;
-  c.scrollTo({ top: Math.max(top, t.offsetTop - off), behavior });
-  el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+  return best;
+}
+
+/**
+ * Scrolls to a section and then to the paragraph, list item, table row or card inside it that best matches q, so a jump lands on the exact information.
+ * Diagrams, images and fonts above the target finish loading after the jump and push it down, so the position is re-checked a few times
+ * (until the reader scrolls themselves) and corrected without animation.
+ */
+export function scrollToId(id: string, instant = false, q?: string) {
+  const c = document.getElementById('theory-content'), t = document.getElementById(id) || document.querySelector<HTMLElement>(`#theory-content [data-sid="${id}"]`);
+  if (!c || !t) return;
+  t.classList.add('in');
+  const el = pickBlock(t, q);
+  const place = (behavior: ScrollBehavior) => {
+    const toc = c.querySelector<HTMLElement>('.toc'), off = (toc ? toc.offsetHeight : 0) + 32, cr = c.getBoundingClientRect().top;
+    const at = (n: HTMLElement) => n.getBoundingClientRect().top - cr + c.scrollTop;
+    const sec = at(t) - off, top = el ? Math.max(at(el) - off - 24, sec) : sec;
+    if (behavior === 'instant' && Math.abs(c.scrollTop - top) < 8) return;
+    c.scrollTo({ top, behavior });
+  };
+  place(instant ? 'instant' : 'smooth');
+  t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash');
+  if (el) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
+  let moved = false; const stop = () => { moved = true; };
+  (['wheel', 'touchstart', 'keydown', 'pointerdown'] as const).forEach((ev) => c.addEventListener(ev, stop, { once: true, passive: true }));
+  [350, 900, 1800, 3200].forEach((ms) => setTimeout(() => { if (!moved && t.isConnected) place('instant'); }, ms));
 }
 
 /** Cross-link hover cards and click-to-jump with a "back" step, for every `a.wl` link in the guide. */
@@ -113,7 +130,7 @@ export default function Theory() {
     const b = body.current, sc = scroller.current; if (!b || !sc || !ready) return;
     const p = g.pendingScroll.current; g.pendingScroll.current = null;
     sc.scrollTop = 0;
-    transposeTables(b); stackTables(b); snakeChains(b); treeChains(b); g.wiki.autolink(sc, cur); balanceUnits(b); g.wiki.fillRows(sc);
+    tagLeads(b); transposeTables(b); stackTables(b); snakeChains(b); treeChains(b); g.wiki.autolink(sc, cur); balanceUnits(b); g.wiki.fillRows(sc);
     const stop = reveal(b, sc);
     const list = [...b.querySelectorAll<HTMLElement>('.t-section[id]')].map((s) => { const n = s.querySelector('.t-num'); const t = s.querySelector('.t-h2')!.textContent!.replace(n ? n.textContent! : '', '').trim(); return { id: s.id, num: n ? n.textContent! : '', t }; });
     setToc(list.length >= 2 ? list : []); setActive(''); setSlot(b.querySelector<HTMLElement>('#cmock-slot'));

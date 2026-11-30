@@ -6,7 +6,7 @@ import { scoreClass, shuffle, useG } from './state';
 import { fade, pop, rise, slideX } from './motion';
 import MixedQuiz from './Mixed';
 import SolToggle from './SolToggle';
-import { Options, WhyRow } from './Choice';
+import { Options, RetryBtn, WhyRow } from './Choice';
 
 export { WhyRow };
 
@@ -77,7 +77,7 @@ function MultiBody({ title, qs, qkey, pills, ch }: MQ) {
   return (<>
     <h1 className="t-h1">{title}</h1>{pills}
     <div className="sub">{N} questions · <b>select all that apply</b> · every option must be judged · saved automatically{prep.some((q: any) => q.rec.chk || q.rec.sel.length) ? <> · <b>resumed where you left off</b></> : null}</div>
-    <div className="qprog" role="status" aria-live="polite"><span>Answered {done} of {N} · {score} fully correct</span><i><b style={{ width: `${(done / N) * 100}%` }} /></i>{key === 'mx' ? null : <button className="btn ghost sm" onClick={restart}>↺ Start over</button>}</div>
+    <div className="qprog" role="status" aria-live="polite"><span>Answered {done} of {N} · {score} fully correct</span><i><b style={{ width: `${(done / N) * 100}%` }} /></i><button className="btn ghost sm" onClick={restart}>↺ Start over</button></div>
     <div>
       {prep.map((q: any, i: number) => {
         const sel: number[] = q.rec.sel, chk = !!q.rec.chk, ok = chk && isOk(q);
@@ -91,7 +91,7 @@ function MultiBody({ title, qs, qkey, pills, ch }: MQ) {
             <AnimatePresence>{chk && (
               <motion.div className="vd" aria-live="polite" {...fade}>
                 <div className={`verdict ${ok ? 'ok' : 'no'}`}><b>{ok ? '✅ Fully correct.' : '❌ Not quite.'}</b> Correct: <b>{q.a.map((x: number) => L5[x]).join(', ')}</b>. <span dangerouslySetInnerHTML={{ __html: breakAny(q.src.e) }} />
-                  {!ok && q.src.ch ? <div className="row"><JumpBtn ch={q.src.ch} text={q.src.q + ' ' + q.src.e + ' ' + q.o.filter((_: any, j: number) => q.a.includes(j) !== sel.includes(j)).join(' ')} back={{ tab: 'practice', sel: qkey === 'mx' ? 'mx' : g.pqSel, y: 0, label: 'Back to your quiz', up: null }} /></div> : null}
+                  <div className="row">{!ok && q.src.ch ? <JumpBtn ch={q.src.ch} text={q.src.q + ' ' + q.src.e + ' ' + q.o.filter((_: any, j: number) => q.a.includes(j) !== sel.includes(j)).join(' ')} back={{ tab: 'practice', sel: qkey === 'mx' ? 'mx' : g.pqSel, y: 0, label: 'Back to your quiz', up: null }} /> : null}<RetryBtn onClick={() => setRec(q.rec.id, (r) => ({ ...r, sel: [], chk: 0 }))} /></div>
                 </div>
               </motion.div>)}</AnimatePresence>
           </motion.div>);
@@ -133,6 +133,7 @@ function SingleBody({ title, qs, n, pills }: SQ) {
   useEffect(() => { if (done === N) patch('S', (s) => (s[key]?.s === score && s[key]?.t === N ? s : { ...s, [key]: { s: score, t: N } })); }, [done, score]); // eslint-disable-line
   const pick = (id: string, j: number) => patch('QP', (o) => ({ ...o, [key]: { ...o[key], ord: o[key].ord.map((r: any) => (r.id === id ? { ...r, sel: j, chk: 1 } : r)) } }));
   const restart = () => patch('QP', (o) => { const x = { ...o }; delete x[key]; return x; });
+  const retryOne = (id: string) => patch('QP', (o) => ({ ...o, [key]: { ...o[key], ord: o[key].ord.map((r: any) => (r.id === id ? { ...r, sel: null, chk: 0 } : r)) } }));
   const p = Math.round((score / N) * 100);
   return (<>
     <h1 className="t-h1">{title}</h1>{pills}
@@ -148,7 +149,8 @@ function SingleBody({ title, qs, n, pills }: SQ) {
             {q.rec.sel === q.c ? <>✅ <b>Correct.</b> <span dangerouslySetInnerHTML={{ __html: breakAny(q.e) }} /></> : <>❌ <b>Not quite.</b>
               {q.w[q.rec.sel] ? <div className="wh"><b>Why “{q.o[q.rec.sel].replace(/<[^>]+>/g, '').slice(0, 58)}” is wrong:</b> <span dangerouslySetInnerHTML={{ __html: breakAny(q.w[q.rec.sel]) }} /></div> : null}
               <div className="wh"><b>Correct: <span dangerouslySetInnerHTML={{ __html: mdCode(q.o[q.c]) }} />.</b> <span dangerouslySetInnerHTML={{ __html: breakAny(q.e) }} /></div>
-              <div className="row"><JumpBtn ch={n} text={q.q + ' ' + q.o[q.c] + ' ' + q.e} back={{ tab: 'practice', sel: n, y: 0, label: 'Back to your quiz', up: null }} /></div></>}
+              <div className="row"><JumpBtn ch={n} text={q.q + ' ' + q.o[q.c] + ' ' + q.e} back={{ tab: 'practice', sel: n, y: 0, label: 'Back to your quiz', up: null }} /><RetryBtn onClick={() => retryOne(q.rec.id)} /></div></>}
+            {q.rec.sel === q.c ? <div className="row"><RetryBtn onClick={() => retryOne(q.rec.id)} /></div> : null}
           </motion.div>) : null}</AnimatePresence>
       </motion.div>))}
     <AnimatePresence>{done === N && (
@@ -190,7 +192,8 @@ function FillQuiz({ qs, qkey, title }: { qs: any[]; qkey: string; title: string 
           {sol && !rec.done ? <div className="vd"><div className="verdict ok"><b>Solution:</b> {shown.map((a: string, k: number) => <span key={k}>{k ? ' or ' : ''}<code>{a}</code></span>)} <span dangerouslySetInnerHTML={{ __html: breakAny(q.e || '') }} /></div></div> : null}
           <AnimatePresence>{rec.done ? (
             <motion.div className="vd" aria-live="polite" {...fade}><div className={`verdict ${rec.ok ? 'ok' : 'no'}`}><b>{rec.ok ? '✅ Correct.' : rec.shown ? 'Answer revealed.' : '❌ Not quite.'}</b> <span dangerouslySetInnerHTML={{ __html: breakAny(q.e || '') }} />
-              {rec.ok ? null : <div className="why wy"><b>Accepted answer:</b> {shown.map((a: string, k: number) => <span key={k}>{k ? ' or ' : ''}<code>{a}</code></span>)}</div>}</div></motion.div>) : null}</AnimatePresence>
+              {rec.ok ? null : <div className="why wy"><b>Accepted answer:</b> {shown.map((a: string, k: number) => <span key={k}>{k ? ' or ' : ''}<code>{a}</code></span>)}</div>}
+              <div className="row"><RetryBtn onClick={() => patch('QP', (o) => { const rr = { ...(o[qkey]?.r || {}) }; delete rr[i]; return { ...o, [qkey]: { ...o[qkey], r: rr } }; })} /></div></div></motion.div>) : null}</AnimatePresence>
         </div>);
     })}
   </>);

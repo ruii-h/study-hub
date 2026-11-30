@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { shuffle, useG } from './state';
 import { JumpBtn, Ring, fillOK } from './Practice';
-import { Options } from './Choice';
+import { Options, RetryBtn } from './Choice';
 import { breakAny } from './paragraphs';
 import { fade, pop, rise } from './motion';
 
@@ -90,7 +90,7 @@ function Body({ n, title, qs, k }: { n: number; title: string; qs: any[]; k: str
                   <b>{ok ? (t === 'w' ? '✅ Marked as known.' : '✅ Correct.') : rec.shown ? 'Answer revealed.' : t === 'w' ? '↺ Marked to review.' : '❌ Not quite.'}</b>{' '}
                   {t !== 'f' && t !== 'w' ? <>Correct: <b>{q.a.map((x: number) => L5[x]).join(', ')}</b>. </> : null}<span dangerouslySetInnerHTML={{ __html: breakAny(q.src.e || '') }} />
                   {t === 'f' && !ok ? <div className="why wy"><b>Accepted answer:</b> {fillShown.map((a: string, m: number) => <span key={m}>{m ? ' or ' : ''}<code>{a}</code></span>)}</div> : null}
-                  {!ok ? <div className="row"><JumpBtn ch={n} text={q.src.q + ' ' + (q.src.e || '')} back={back} /></div> : null}
+                  <div className="row">{!ok ? <JumpBtn ch={n} text={q.src.q + ' ' + (q.src.e || '')} back={back} /> : null}<RetryBtn onClick={() => setRec(rec.id, (r) => ({ ...r, sel: [], chk: 0, ok: 0, v: '', shown: 0, rev: 0 }))} /></div>
                 </div>
               </motion.div>)}</AnimatePresence>
           </motion.div>);
