@@ -1,6 +1,7 @@
 // Builds src/courses/wad2/{data.json,style.css} from tools/wad2/data.json (extracted from the standalone WAD2 page).
 // Content is kept word for word; only the wrapping (chapters, sections, tables, code, callouts, links) changes.
 import fs from 'fs';
+import { linkUrls, mapText } from './link-urls.mjs';
 const W = JSON.parse(fs.readFileSync('tools/wad2/data.json', 'utf8'));
 const out = 'src/courses/wad2';
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -44,14 +45,15 @@ const BLURB = {
   'Appendix': 'Pinia, router guards, and what each file in the course archive was used for.',
 };
 // 'Start here' is folded into the first two chapters, 'Tooling & exam rules' is dropped and 'Debugging & mistakes' closes the theory
-const REGROUP = { n0: 'HTML', n2: 'HTML', n3: 'JavaScript & web APIs', n3s: 'HTML' };
+const REGROUP = { n0: 'HTML', n2: 'HTML', n3: 'HTML', n3s: 'HTML' };
 W.THEORY.forEach((t) => { if (REGROUP[t.id]) t.group = REGROUP[t.id]; });
 const PLAN = [
   ['🌐 Web foundations', 'blue', [['HTML', '🏷️'], ['JavaScript & web APIs', '⚙️']]],
   ['🎨 Styling', 'orange', [['CSS core', '🎯'], ['CSS layout', '📐'], ['CSS components & extras', '🧩'], ['Bootstrap: grid & utilities', '🧱'], ['Bootstrap: components & workflow', '🪟']]],
-  ['💚 Vue', 'green', [['Vue basics', '🌱'], ['Vue directives', '🔀'], ['Vue logic & state', '🧠'], ['Vue components & routing', '🧭'], ['Vue composables & Pinia', '🍍'], ['Vue routing & guards', '🚦']]],
+  ['💚 Vue', 'green', [['Vue basics', '🌱'], ['Vue directives', '🔀'], ['Vue logic & state', '🧠'], ['Vue components & routing', '🧭']]],
   ['🗄️ Data & servers', 'purple', [['Axios concepts', '📡'], ['Axios CRUD', '🔁'], ['Axios patterns', '🧰'], ['Express & MongoDB', '🍃']]],
   ['🧪 Testing', 'red', [['Testing concepts', '📖'], ['Unit testing with Vitest', '🔬'], ['Component & integration testing', '🧩'], ['E2E testing with Playwright', '🎭']]],
+  ['🍍 Vue II: state & routing', 'green', [['Vue composables & Pinia', '🍍'], ['Vue routing & guards', '🚦']]],
   ['🐞 Exam toolkit', 'yellow', [['Debugging & mistakes', '🐞']]],
 ];
 const CHEAT_GROUPS = [['1 · CSS', '🎨', 'CSS'], ['2 · Bootstrap', '🧱', 'Bootstrap'], ['3 · Vue', '💚', 'Vue'], ['4 · Axios & backend', '📡', 'Axios & backend'], ['5 · Debugging & exam day', '🐞', 'Debugging & exam day']];
@@ -139,6 +141,8 @@ function fix(html) {
   // tables
   h = h.replace(/<table>/g, '<div class="t-table-wrap" tabindex="0"><table class="t-mini-table">').replace(/<\/table>/g, '</table></div>');
   h = h.replace(/<details>/g, '<details class="wd">');
+  h = mapText(h, (t) => t.replace(/Ex4.vue-style exercises/g, 'Week 4 Q13-style exercises').replace(/\bWk(\d+)\b/g, 'Week $1').replace(/Wk10a, 10b and 10c slides/g, 'Week 10 Slides').replace(/Wk10a slides/g, 'Week 10 Slides').replace(/^wk5 example$/g, 'Week 5 Q1–Q20 files'));
+  h = linkUrls(h);
   h = h.replace(/ chapter \(§8\)/g, ' chapters').replace(/§(\d+)(?:\.\d+)?/g, (m, n) => CHAP_OF[n] || m);
   return h;
 }

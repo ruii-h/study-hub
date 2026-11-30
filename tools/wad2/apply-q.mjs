@@ -8,6 +8,7 @@
 import fs from 'fs';
 import { SLIDES_HTML } from './slides-map.mjs';
 import { ctxHtml } from './slide-ctx.mjs';
+import { ABOUT_HTML } from './about.mjs';
 const W = JSON.parse(fs.readFileSync('tools/wad2/data-before-q.json', 'utf8'));
 const NEWCODE = JSON.parse(fs.readFileSync('tools/wad2/code-new.json', 'utf8'));
 const { M: QM, F: FM } = JSON.parse(fs.readFileSync('tools/wad2/q-map.json', 'utf8'));
@@ -97,6 +98,7 @@ W.LESSONS = W.LESSONS.map((l) => ({ ...l, title: l.title.replace(/^wk(\d+) ex([\
 const PS = JSON.parse(fs.readFileSync('tools/wad2/practice-src-before-q.json', 'utf8'));
 PS.PRACTICE = PS.PRACTICE.map((x) => ({ ...x, html: rwHtml(x.html, /Walkthrough/.test(x.group) ? 5 : null, false) }));
 fs.writeFileSync('tools/wad2/practice-src.json', JSON.stringify(PS));
+const n0 = theory.find((t) => t.id === 'n0'); if (n0) n0.html = ABOUT_HTML;
 const i3 = theory.findIndex((t) => t.id === 'n3');
 theory.splice(i3 + 1, 0, { id: 'n3s', group: 'Start here', title: 'Lecture slides map: where each week is covered', subtitle: 'Slide pages to theory sections and Week N Qn', html: SLIDES_HTML });
 for (const e of NEWCODE) { const m = /^cq-w(\d+)-q(\d+)$/.exec(e.id); if (m) e.html = ctxHtml(+m[1], +m[2]) + e.html; }

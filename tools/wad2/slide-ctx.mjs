@@ -9,7 +9,7 @@ const OVERRIDE = {
   '10-4': 'Demo: install Playwright and the VS Code extension, host a very simple web app, record user actions on it with VS Code, then run the test and read the results.',
   '10-5': 'Host the Vue app from the component/integration exercise and replace <code>Ex2.vue</code> with the new version, which shows a form for a name and a score. Record an end-to-end test of this workflow: enter a student\'s name and score, click Submit, and check that the name and the correct letter grade are displayed.',
   '5-18': 'Set up the Blog Service server as in the "Running example: A Blog Service" slides. Complete the TODO in <code>q18.vue</code> so that it uses the POST API (<code>http://localhost:8000/posts</code>) of the Blog Service to add a new blog post.',
-  '1-5': 'The JSON Placeholder API (<code>https://jsonplaceholder.typicode.com/</code>) needs no API key. Complete the GET and POST requests in <code>q5.html</code>. Example GET: <code>/posts/1</code>. Example POST: <code>/posts</code>.',
+  '1-5': 'The JSON Placeholder API (https://jsonplaceholder.typicode.com/) needs no API key. Complete the GET and POST requests in <code>q5.html</code>. Example GET: <code>/posts/1</code>. Example POST: <code>/posts</code>.',
 };
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const codeify = (s) => s.replace(/\b((?:q\d+[\w-]*|[A-Z]\w+)\.(?:html|css|vue|js)|stores\/[\w.]+|src\/[\w./]+)\b/g, '<code>$1</code>');

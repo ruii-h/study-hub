@@ -29,7 +29,7 @@ for (const wk of [1, 2, 3, 4, 5, 6, 10, 11]) {
 // clean: drop the old "Exercise N" heading, keep prose lines for examples, keep whole text for exercises
 for (const wk of Object.keys(out)) for (const q of Object.keys(out[wk])) {
   const o = out[wk][q];
-  let paras = o.paras.map((pa) => pa.filter((l, i) => !(i === 0 && /^(\(HOMEWORK\)|\(Demo\))?\s*Ex(ercise)?\s*\d+[a-z]?\s*(\(Graded\))?:?\s*$/i.test(l))).map((l) => l.replace(/^Exercise \d+[a-z]?:\s*/i, '')));
+  let paras = o.paras.map((pa) => pa.filter((l, i) => !(i === 0 && /^(\(HOMEWORK\)|\(Demo\))?\s*Ex(ercise)?\s*\d+[a-z]?\s*(\(Graded\))?:?\s*$/i.test(l))).map((l) => l.replace(/^Exercise \d+[a-z]?\s*[-:–]\s*/i, '').replace(/in Exercise 2\b/, 'in Week 6 Q6')));
   if (o.kind === 'EXAMPLE') paras = paras.map((pa) => pa.filter((l) => !codey(l) && l.length > 3 && !/^(Browser Preview|Output of this code\.?|Example:? .*\.(html|vue|js|css)|.*\bapplied)$/i.test(l) && !/^Browser Preview/i.test(l))).filter((pa) => pa.length);
   paras = paras.filter((pa) => pa.length && (o.kind !== 'EXAMPLE' || pa.join(' ').length >= 40));
   const seen = new Set();

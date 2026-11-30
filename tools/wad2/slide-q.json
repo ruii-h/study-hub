@@ -216,7 +216,7 @@
    "kind": "EXERCISE",
    "title": "Flex and Grid dashboard (Exercise 7)",
    "page": 122,
-   "text": "Exercise 7 - Flex and Grid Box Use Flex box and Grid box to style q31.html such that it looks like the screenshot on the right. The nav bar items to be aligned in 1 line with \"Dashboard\" on the left and the nav items on the right. A sidebar containing \"Filters\" and \"Regions\" with a width of 1/3 page width. The 3 cards to be arranged in 1 line. Detailed instructions are given in the CSS file."
+   "text": "Flex and Grid Box Use Flex box and Grid box to style q31.html such that it looks like the screenshot on the right. The nav bar items to be aligned in 1 line with \"Dashboard\" on the left and the nav items on the right. A sidebar containing \"Filters\" and \"Regions\" with a width of 1/3 page width. The 3 cards to be arranged in 1 line. Detailed instructions are given in the CSS file."
   }
  },
  "3": {
@@ -608,7 +608,7 @@
    "kind": "EXERCISE",
    "title": "Delete a blog post (Exercise 3)",
    "page": 32,
-   "text": "After completing q6.vue in Exercise 2, add a `delete' button for each post such that the post can be deleted using the deletePost service given in \"blog\" application (i.e., send Asynchronous DELETE request to http://localhost:8000/posts/:id with the blog `subject' parameter) Hint:  Use slot to add the button  Use Axios delete method axios.delete(url, { data: { subject: subject } })"
+   "text": "After completing q6.vue in Week 6 Q6, add a `delete' button for each post such that the post can be deleted using the deletePost service given in \"blog\" application (i.e., send Asynchronous DELETE request to http://localhost:8000/posts/:id with the blog `subject' parameter) Hint:  Use slot to add the button  Use Axios delete method axios.delete(url, { data: { subject: subject } })"
   },
   "8": {
    "kind": "EXAMPLE",

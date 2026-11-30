@@ -297,3 +297,9 @@ select option{background:var(--surface,#161b22);color:var(--text,var(--ink));pad
 .toc .tocsel .tocstep:disabled { opacity:.35; cursor:default; }
 .toc .tocsel .toccount { flex:0 0 auto; font-size:12px; color:var(--muted); white-space:nowrap; }
 @media (hover:hover) { .toc .tocsel .tocstep:not(:disabled):hover { border-color:var(--cy,var(--accent)); } }
+
+/* Real web addresses in the text are links (open in a new tab); long ones wrap instead of spilling out */
+a.xurl { color:#6cb2ff; text-decoration:none; overflow-wrap:anywhere; word-break:break-word; }
+html[data-theme=light] a.xurl { color:#0645ad; }
+a.xurl:focus-visible { outline:2px solid currentColor; outline-offset:2px; border-radius:2px; }
+@media (hover:hover) { a.xurl:hover { text-decoration:underline; text-underline-offset:2px; } }
