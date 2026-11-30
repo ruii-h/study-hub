@@ -5,3 +5,6 @@ dist
 
 # exam cheat sheet is local only (do not commit)
 exports/bpas-exam-cheatsheet.*
+
+# TypeScript build cache
+*.tsbuildinfo

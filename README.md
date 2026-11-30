@@ -17,7 +17,7 @@ npm run build     # outputs dist/
 - `src/courses/algo/demos/` – the four ALGO demos as React + Tailwind components (mounted into each `.demo-slot` by the guide).
 - `src/styles/animations.css` – the 19 original keyframes, exposed to Tailwind as `animate-*` in `src/index.css`.
 - Mermaid is loaded on demand when a chapter contains a diagram; BPAS gets KaTeX CSS/fonts from the `katex` package.
-- `tools/` – the one-off scripts used to split the original HTML files (`tools/extract/*` then `tools/gen-courses.mjs`).
+- `tools/` – build scripts for generated content (`algo-ex`, `bpas-exam`, `bpas-modules`, `wad2`, `newcourse`), export and audit helpers, and `check-css-shared.mjs`.
 
 ## Deploy
 Static site, hash routing, relative base. Live at https://ruii-h.github.io/study-hub/, deployed from `main` of `ruii-h/study-hub` by `.github/workflows/deploy.yml` (also works on Netlify via `netlify.toml` or any static host). Pushing to `main` redeploys.
@@ -25,7 +25,7 @@ Static site, hash routing, relative base. Live at https://ruii-h.github.io/study
 ## Styling notes
 Legacy course CSS is injected inside `@layer legacy`, below Tailwind's utilities, so new React components can use Tailwind freely. Lesson, quiz and flashcard markup is stored in the JSON with the original class names, so that CSS stays as plain CSS.
 
-Behaviour lives in the shared React guide (`src/guide/*`), not per-course engines; the old `engine.js` files and `tools/gen-courses.mjs` are gone or stale, so never regenerate course files. Content fixes are applied with small one-off scripts in `tools/` that assert every replacement matched.
+Behaviour lives in the shared React guide (`src/guide/*`), not per-course engines; the old `engine.js` files and the HTML-splitting scripts are gone, so never regenerate course files from the original pages. Content fixes are applied with small one-off scripts in `tools/` that assert every replacement matched.
 
 ---
 
@@ -34,7 +34,7 @@ Behaviour lives in the shared React guide (`src/guide/*`), not per-course engine
 These are the owner's standing preferences. Follow them for every change, in all three courses, unless told otherwise.
 
 ## One system for all courses
-- Every course renders through the same guide (`src/guide/*`) and the same stylesheet (`src/course/guide-base.css` + `course-extra.css`). A course stylesheet only holds course-specific rules (accent colours, unique components). A fix made for one course must therefore land in all of them; if you find yourself editing one course's CSS to fix spacing, alignment or overflow, move the fix to the shared files. `node tools/check-css-shared.mjs` enforces this.
+- Every course renders through the same guide (`src/guide/*`) and the same stylesheet: `src/course/guide-base.css` (loaded for every course, including BPAS) + `course-extra.css`. `guide-default.css` is the default look for cf, algo, idp, ctp and wad2; BPAS keeps its own narrower look, so `src/courses/bpas/style.css` holds only where BPAS differs from it. A course stylesheet only holds course-specific rules (accent colours, unique components). A fix made for one course must therefore land in all of them; if you find yourself editing one course's CSS to fix spacing, alignment or overflow, move the fix to the shared files. `node tools/check-css-shared.mjs` enforces this.
 - Spacing, gaps, margins, alignment and overflow rules are the same everywhere: one scale, no per-course values.
 
 ## Readability and containment (most important)

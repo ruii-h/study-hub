@@ -230,14 +230,14 @@ export default function Practice() {
         {D.fill?.[l.n]?.length ? <FillQuiz key={'f' + l.n} qkey={'f' + l.n} title="Type the answer" qs={D.fill[l.n]} /> : null}
       </>;
   }
-  const item = (cls: string, key: string | number, on: boolean, onClick: () => void, children: React.ReactNode) => <button className={`pq-item ${on ? 'active' : ''}`} key={String(key)} aria-current={on ? 'true' : undefined} onClick={onClick}>{children}</button>;
+  const item = (key: string | number, on: boolean, onClick: () => void, children: React.ReactNode) => <button className={`pq-item ${on ? 'active' : ''}`} key={String(key)} aria-current={on ? 'true' : undefined} onClick={onClick}>{children}</button>;
   return (
     <div className="pq">
       <div className="pq-list" id="pql" tabIndex={0} aria-label={`${g.meta.unit || 'Chapter'} quizzes`}>
         <div className="pq-head">CHAPTER QUIZZES</div>
-        {item('', 'mx', pqSel === 'mx', () => g.setPqSel('mx'), <><span className="tn">🔁</span><span className="tt">Review my mistakes</span>{mCount ? <span className="sc lo">{mCount}</span> : null}</>)}
-        {pqg.map((grp, gi) => (<div key={gi}><div className="pq-head">{grp[0].toUpperCase()}</div>{grp[1].map((n) => { const x = (D.lessons.find((y) => y.n === n) || (D as any).qonly?.find((y: any) => y.n === n))!; const s = S[n]; return item('', n, pqSel === n, () => g.setPqSel(n), <><span className="tn">{n}</span><span className="tt">{x.title}</span>{s ? <span className={`sc ${scoreClass(s)}`}>{s.s}/{s.t}</span> : null}</>); })}</div>))}
-        {D.selfq ? item('', 'sc', pqSel === 'sc', () => g.setPqSel('sc'), <><span className="tn">📝</span><span className="tt">Self-check Q&amp;A ({D.selfn || ''})</span></>) : null}
+        {item('mx', pqSel === 'mx', () => g.setPqSel('mx'), <><span className="tn">🔁</span><span className="tt">Review my mistakes</span>{mCount ? <span className="sc lo">{mCount}</span> : null}</>)}
+        {pqg.map((grp, gi) => (<div key={gi}><div className="pq-head">{grp[0].toUpperCase()}</div>{grp[1].map((n) => { const x = (D.lessons.find((y) => y.n === n) || (D as any).qonly?.find((y: any) => y.n === n))!; const s = S[n]; return item(n, pqSel === n, () => g.setPqSel(n), <><span className="tn">{n}</span><span className="tt">{x.title}</span>{s ? <span className={`sc ${scoreClass(s)}`}>{s.s}/{s.t}</span> : null}</>); })}</div>))}
+        {D.selfq ? item('sc', pqSel === 'sc', () => g.setPqSel('sc'), <><span className="tn">📝</span><span className="tt">Self-check Q&amp;A ({D.selfn || ''})</span></>) : null}
       </div>
       <div className="pane" id="pqm" tabIndex={0}>
         <AnimatePresence mode="wait" initial={false}><motion.div key={String(pqSel) + pqMode} {...slideX}>{pqSel !== 'sc' && pane ? <SolToggle k="qsol" label="Show solutions" /> : null}{pane}</motion.div></AnimatePresence>

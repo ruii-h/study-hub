@@ -4,7 +4,6 @@ import { fade } from './motion';
 /** Shared pieces of every multiple-choice question in the guide (chapter quizzes, mixed banks, past exams, mock exams), so they look and behave the same in every course. */
 const LETTERS = 'ABCDEF';
 export const letter = (i: number) => LETTERS[i];
-export const letterIdx = (l: string) => LETTERS.indexOf(l);
 
 export const WhyRow = ({ ok, r, head }: { ok: boolean; r?: string | null; head?: string }) => (r ? <div className={`why ${ok ? 'wy' : 'wn'}`}><b>{head || (ok ? 'Why this is right' : 'Why this is wrong')}:</b> {r}</div> : null);
 

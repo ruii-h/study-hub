@@ -68,10 +68,6 @@ export const Stat = ({ k, v }: { k: string; v: ReactNode }) => (
 );
 export const Stats = ({ children }: { children: ReactNode }) => <div className="my-2 flex flex-wrap gap-2">{children}</div>;
 
-export const Panel = ({ children }: { children: ReactNode }) => (
-  <div className="my-2 overflow-hidden rounded-lg border border-line bg-bg">{children}</div>
-);
-
 export const COL = {
   accent: 'var(--accent)', ok: 'var(--green)', warn: 'var(--yellow)', bad: 'var(--red)', purple: 'var(--purple)',
   line: 'var(--border)', ink: 'var(--text)', muted: 'var(--muted)', s2: 'var(--surface2)', s3: 'var(--surface3)',

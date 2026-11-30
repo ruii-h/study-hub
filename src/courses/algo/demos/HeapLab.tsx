@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Arr, Key, Pseudo, Stat, Stats, Transport, useSteps, COL, type Tone } from './kit';
+import { Key, Pseudo, Stat, Stats, Transport, useSteps, COL, type Tone } from './kit';
 import { Btn, DemoCard, Label, Msg, NumberInput, Row } from './ui';
 
 interface St { a: number[]; hi: number[]; done: number[]; line: number; note: string }

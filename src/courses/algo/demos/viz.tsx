@@ -35,7 +35,7 @@ export function StackTower({ items, label = 'stack', min = 3, compact }: { items
 }
 
 /** A horizontal queue: leaves from the front (left), joins at the back (right). */
-export function QueuePipe({ items, label = 'queue', min = 4, priority }: { items: Item[]; label?: string; min?: number; priority?: boolean }) {
+export function QueuePipe({ items, label = 'queue', priority }: { items: Item[]; label?: string; priority?: boolean }) {
   return (
     <div>
       <div className="mb-1 text-[11.5px] uppercase tracking-wide text-muted">{label}</div>

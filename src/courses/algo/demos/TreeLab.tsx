@@ -43,12 +43,12 @@ const PRESETS: [string, number[]][] = [
 interface Pos { k: number; x: number; y: number; px?: number; py?: number }
 function layout(t: T): Pos[] {
   const out: Pos[] = []; let i = 0;
-  const go = (n: T, d: number, p?: Pos) => {
+  const go = (n: T, d: number) => {
     if (!n) return;
-    go(n.l, d + 1, undefined);
+    go(n.l, d + 1);
     const me: Pos = { k: n.k, x: i++, y: d };
     out.push(me);
-    go(n.r, d + 1, undefined);
+    go(n.r, d + 1);
   };
   go(t, 0);
   // parent links

@@ -38,7 +38,6 @@ details[open]::details-content{block-size:auto;opacity:1}
 @supports not selector(::details-content){details[open]>*:not(summary){animation:fadeIn .3s ease both}}
 details>summary{transition:background-color .2s,color .2s}
 /* past exam: title row with the solutions switch on the right */
-.pastbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);user-select:none}
 .switch input{position:absolute;opacity:0;width:0;height:0}
 .switch i{position:relative;width:44px;height:26px;border-radius:999px;background:var(--surface3);border:1px solid var(--border);transition:background .25s,border-color .25s}
@@ -194,7 +193,6 @@ pre.mermaid .swim-svg{max-width:none!important;width:auto;height:auto;margin:0;d
 .swim-svg .sw-end{stroke:#f85149;stroke-width:3}
 .swim-svg .sw-ghost{fill:none;stroke:var(--muted);stroke-dasharray:5 4}
 .swim-svg .sw-t{fill:var(--text)}
-.swim-svg .sw-gx{fill:var(--text);font-size:22px;font-weight:700}
 .swim-svg .sw-e{fill:none;stroke:var(--muted);stroke-width:1.6}
 .swim-svg .sw-dot{stroke-dasharray:5 4}
 .swim-svg .sw-ah{fill:var(--muted)}

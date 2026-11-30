@@ -34,23 +34,6 @@ export const NumberInput = (p: React.InputHTMLAttributes<HTMLInputElement>) => (
 );
 export const Select = (p: React.SelectHTMLAttributes<HTMLSelectElement>) => <select className={field} {...p} />;
 
-export const Cells = ({ children }: { children: ReactNode }) => (
-  <div role="list" className="my-2.5 flex flex-wrap gap-1.5">{children}</div>
-);
-
-export function Cell({ children, state, title }: { children: ReactNode; state?: 'on' | 'hit' | 'out'; title?: string }) {
-  const tone =
-    state === 'on' ? 'border-accent bg-accent/25 animate-chip-in'
-    : state === 'hit' ? 'border-ok bg-ok/30 animate-chip-in'
-    : state === 'out' ? 'border-line bg-surface2 opacity-35'
-    : 'border-line bg-surface2';
-  return (
-    <div role="listitem" title={title} className={`flex min-h-11 min-w-11 items-center justify-center rounded-lg border font-bold transition-colors duration-200 ${tone}`}>
-      {children}
-    </div>
-  );
-}
-
 export const Msg = ({ children, live }: { children: ReactNode; live?: boolean }) => (
   <div {...(live ? { role: 'status', 'aria-live': 'polite' as const } : {})} className="min-h-11 text-[13.5px] leading-[1.65] text-muted">
     {children}

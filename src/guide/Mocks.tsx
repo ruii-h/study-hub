@@ -23,12 +23,6 @@ function outline(html: string): Sec[] {
   return secs;
 }
 
-const goTo = (i: number) => {
-  const c = document.getElementById('theory-content'); const el = c?.querySelectorAll<HTMLElement>('.exr')[i]; if (!c || !el) return;
-  el.classList.add('in'); c.scrollTo({ top: el.offsetTop - 16, behavior: 'smooth' });
-  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
-};
-
 /** Side list for the Mock Exams tab: the three mocks, and inside the chosen one its sections and questions. */
 export function MockNav() {
   const g = useG();

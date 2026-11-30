@@ -5,7 +5,7 @@ import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-// Exercises no longer live in the theory chapters: orig.json holds the original in-class / tutorial sections (see migrate.mjs)
+// Exercises no longer live in the theory chapters: orig.json holds the original in-class / tutorial sections
 // and the result is written to data.json -> tuts[] (one entry per chapter), shown in the "Tutorials" tab.
 import { DIAGRAMS } from './diagrams.mjs';
 const ORIG = JSON.parse(fs.readFileSync(path.join(here, 'orig.json'), 'utf8'));

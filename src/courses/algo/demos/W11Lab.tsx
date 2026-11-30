@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { COL, Key, Tabs, Transport, useSteps } from './kit';
+import { COL, Tabs, Transport, useSteps } from './kit';
 import { Btn, DemoCard, Msg, Row } from './ui';
 
 /* six places, order C J N P S W (distances in km, from the exercise sheet) */
