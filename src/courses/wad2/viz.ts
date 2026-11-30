@@ -24,6 +24,7 @@ interface Demo {
 }
 
 const E = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const ln = (a: number, b: number): [number, number] => (a === b ? [a, a + 1] : a < b ? [a, b] : [b, a]); // grid lines: reversed lines swap, equal lines span 1
 const px = (v: string | number) => v + 'px';
 const SVG = (w: number, h: number, bg: string, t: string) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="${bg}"/><text x="50%" y="50%" fill="#fff" font-family="sans-serif" font-size="${h / 6 | 0}" text-anchor="middle" dominant-baseline="middle">${t}</text></svg>`);
 const sel = (id: string, label: string, opts: string[], val = opts[0]): Ctl => ({ id, label, opts, val });
@@ -36,7 +37,7 @@ const DEMOS: Demo[] = [
     ctl: [sel('pos', 'B: position', ['static', 'relative', 'absolute', 'fixed', 'sticky'], 'relative'), rng('top', 'top', -40, 120, 20, 10), rng('left', 'left', -40, 120, 30, 10), rng('z', 'B: z-index', 0, 3, 0), sel('pp', 'parent: position', ['static', 'relative'], 'relative')],
     body: () => '<div class="p"><div class="a">A · static</div><div class="b">B · the box we move</div><div class="c">C · z-index: 1</div><div class="sp">parent keeps going…<br>scroll this page ↓</div></div><div class="fill">page continues…<br>keep scrolling ↓</div>',
     css: (s) => `.p{position:${s.pp};margin:10px 0 0 4px;border:2px dashed #94a3b8;border-radius:8px;padding:10px;height:420px;background:#f1f5f9}
-.p::before{content:"parent · position: ${s.pp}";position:absolute;top:-9px;left:10px;background:#fff;padding:0 6px;font:600 11px monospace;color:#475569}
+.p::before{content:"parent · position: ${s.pp}";${s.pp === 'relative' ? 'position:absolute;top:-9px;left:10px;' : 'display:block;margin:-6px 0 6px;'}background:#fff;padding:0 6px;font:600 11px monospace;color:#475569}
 .a,.b,.c{height:44px;margin-bottom:8px;padding:10px;border-radius:6px;font-weight:600;color:#fff}
 .a{background:#64748b}.c{background:#e11d48;position:relative;z-index:1;margin:-22px 0 0 70px;width:60%}
 .b{background:#2563eb;position:${s.pos};${s.pos === 'static' ? '' : `top:${s.top}px;left:${s.left}px;`}z-index:${s.z};${s.pos === 'static' ? '' : 'box-shadow:0 4px 12px #0003;'}width:${s.pos === 'static' || s.pos === 'relative' ? 'auto' : '60%'}}
@@ -78,7 +79,7 @@ const DEMOS: Demo[] = [
     ctl: [sel('d', 'flex-direction', ['row', 'row-reverse', 'column', 'column-reverse']), sel('j', 'justify-content', ['flex-start', 'center', 'flex-end', 'space-between', 'space-around', 'space-evenly']), sel('a', 'align-items', ['stretch', 'flex-start', 'center', 'flex-end', 'baseline']), sel('w', 'flex-wrap', ['nowrap', 'wrap']), rng('g', 'gap', 0, 32, 12, 4), sel('f', 'item flex', ['(none)', 'flex: 1', 'item 2 only: flex: 2'])],
     body: () => '<div class="f">' + [1, 2, 3, 4, 5].map((n) => `<div class="i i${n}">${n}</div>`).join('') + '</div><div class="ax"></div>',
     css: (s) => `.f{display:flex;flex-direction:${s.d};justify-content:${s.j};align-items:${s.a};flex-wrap:${s.w};gap:${s.g}px;height:${s.d.startsWith('column') ? 280 : 200}px;border:2px dashed #94a3b8;border-radius:8px;background:#f8fafc;padding:6px}
-.i{min-width:56px;padding:10px;background:#2563eb;color:#fff;font-weight:700;text-align:center;border-radius:6px}.i2{padding:24px 10px;background:#7c3aed}.i3{padding:4px 10px;background:#0891b2}.i4{padding:34px 10px;background:#e11d48}.i5{background:#d97706}
+.i{${s.d.startsWith('column') ? 'min-width:56px' : 'flex:0 1 64px;min-width:0'};padding:10px;background:#2563eb;color:#fff;font-weight:700;text-align:center;border-radius:6px}.i2{padding:24px 10px;background:#7c3aed}.i3{padding:4px 10px;background:#0891b2}.i4{padding:34px 10px;background:#e11d48}.i5{background:#d97706}
 ${s.f === 'flex: 1' ? '.i{flex:1}' : s.f.startsWith('item') ? '.i2{flex:2}' : ''}
 .ax{margin-top:8px;font-size:12px;color:#475569}.ax::after{content:"main axis: ${s.d.startsWith('column') ? '↓ top to bottom' : '→ left to right'}${s.d.endsWith('reverse') ? ' (reversed)' : ''} · cross axis: ${s.d.startsWith('column') ? 'across' : 'up and down'}"}`,
     code: (s) => `.container {\n  display: flex;\n  flex-direction: ${s.d};\n  justify-content: ${s.j};   /* main axis */\n  align-items: ${s.a};   /* cross axis */\n  flex-wrap: ${s.w};\n  gap: ${s.g}px;\n}${s.f === 'flex: 1' ? '\n.item { flex: 1; }' : s.f.startsWith('item') ? '\n.item:nth-child(2) { flex: 2; }' : ''}`,
@@ -108,12 +109,12 @@ ${s.f === 'flex: 1' ? '.i{flex:1}' : s.f.startsWith('item') ? '.i2{flex:2}' : ''
   {
     id: 'span', ch: 'CSS layout', at: '.item { grid-column: 2 / 5', title: 'grid-column / grid-row: which grid lines the item spans',
     ctl: [rng('cs', 'column start', 1, 6, 2, 1, ''), rng('ce', 'column end', 2, 7, 5, 1, ''), rng('rs', 'row start', 1, 3, 1, 1, ''), rng('re', 'row end', 2, 4, 2, 1, '')],
-    body: (s) => { const cs = +s.cs, ce = Math.max(+s.ce, cs + 1), rs = +s.rs, re = Math.max(+s.re, rs + 1); let c = ''; for (let r = 1; r <= 3; r++) for (let k = 1; k <= 6; k++) c += `<div class="cell" style="grid-column:${k};grid-row:${r}">${r === 1 ? 'col ' + k : ''}</div>`; return `<div class="sg">${c}<div class="itm" style="grid-column:${cs}/${ce};grid-row:${rs}/${re}">.item<br>spans ${ce - cs} col × ${re - rs} row</div></div><div class="ln">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<b>${n}</b>`).join('')}<span>column lines</span></div>`; },
+    body: (s) => { const [cs, ce] = ln(+s.cs, +s.ce), [rs, re] = ln(+s.rs, +s.re); let c = ''; for (let r = 1; r <= 3; r++) for (let k = 1; k <= 6; k++) c += `<div class="cell" style="grid-column:${k};grid-row:${r}">${r === 1 ? 'col ' + k : ''}</div>`; return `<div class="sg">${c}<div class="itm" style="grid-column:${cs}/${ce};grid-row:${rs}/${re}">.item<br>spans ${ce - cs} col × ${re - rs} row</div></div><div class="ln">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<b>${n}</b>`).join('')}<span>column lines</span></div>`; },
     css: () => `.sg{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,52px);gap:4px;padding:4px;background:#cbd5e1;border-radius:8px}.cell{background:#f1f5f9;font-size:11px;color:#64748b;padding:2px 4px;border-radius:3px}
 .itm{background:#2563ebcc;color:#fff;font-weight:700;font-size:12px;padding:8px;border-radius:5px;z-index:1;border:2px solid #1e3a8a;overflow:hidden}
 .ln{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:#475569}.ln b{width:1.4em;text-align:center;background:#e2e8f0;border-radius:3px}.ln span{display:none}`,
-    code: (s) => { const cs = +s.cs, ce = Math.max(+s.ce, cs + 1), rs = +s.rs, re = Math.max(+s.re, rs + 1); return `.item {\n  grid-column: ${cs} / ${ce};   /* spans ${ce - cs} column${ce - cs > 1 ? 's' : ''} */\n  grid-row: ${rs} / ${re};      /* spans ${re - rs} row${re - rs > 1 ? 's' : ''} */\n}`; },
-    note: () => 'Numbers are grid LINES, not cells. There is one more line than there are columns: 6 columns have lines 1 to 7. The end line is exclusive, so 2 / 5 covers columns 2, 3 and 4.',
+    code: (s) => { const [cs, ce] = ln(+s.cs, +s.ce), [rs, re] = ln(+s.rs, +s.re); return `.item {\n  grid-column: ${+s.cs} / ${+s.ce};   /* spans ${ce - cs} column${ce - cs > 1 ? 's' : ''} */\n  grid-row: ${+s.rs} / ${+s.re};      /* spans ${re - rs} row${re - rs > 1 ? 's' : ''} */\n}`; },
+    note: (s) => (+s.ce < +s.cs || +s.re < +s.rs ? 'End line is before the start line, so the browser swaps them (5 / 2 behaves like 2 / 5). ' : +s.ce === +s.cs || +s.re === +s.rs ? 'Start and end are the same line, so the item spans just 1 track. ' : '') + 'Numbers are grid LINES, not cells. There is one more line than there are columns: 6 columns have lines 1 to 7. The end line is exclusive, so 2 / 5 covers columns 2, 3 and 4.',
   },
   /* ───────── 7 · media query ───────── */
   {
@@ -139,7 +140,7 @@ ${s.f === 'flex: 1' ? '.i{flex:1}' : s.f.startsWith('item') ? '.i2{flex:2}' : ''
   {
     id: 'table', ch: 'CSS components & extras', at: 'table, th, td { border: 1px dashed blue', title: 'Table borders, collapse and zebra stripes',
     ctl: [sel('bc', 'border-collapse', ['separate', 'collapse']), sel('bs', 'border-style', ['dashed', 'solid', 'dotted', 'double']), { id: 'z', label: 'zebra stripes (nth-child)', check: true, val: true }],
-    body: () => '<table><tr><th>Name</th><th>Role</th><th>Score</th></tr><tr><td>Amy</td><td>Dev</td><td>82</td></tr><tr><td>Ben</td><td>Design</td><td>74</td></tr><tr><td>Cat</td><td>QA</td><td>91</td></tr></table><p class="h">Hover a row to see tr:hover.</p>',
+    body: () => '<table><tr><th>Name</th><th>Role</th><th>Score</th></tr><tr><td>Amy</td><td>Dev</td><td>82</td></tr><tr><td>Ben</td><td>Design</td><td>74</td></tr><tr><td>Cat</td><td>QA</td><td>91</td></tr><tr><td>Dan</td><td>Ops</td><td>68</td></tr></table><p class="h">Hover a row to see tr:hover.</p>',
     css: (s) => `table{width:100%;border-collapse:${s.bc}}table,th,td{border:${s.bs === 'double' ? 4 : 1}px ${s.bs} blue}th,td{padding:8px;text-align:left}th{background:green;color:#fff}${s.z === '1' ? 'tr:nth-child(odd) td{background:#b9ceb9}' : ''}tr:hover td{background:#facc15!important}.h{font-size:12px;color:#64748b}`,
     code: (s) => `table, th, td { border: 1px ${s.bs} blue; }\ntable { border-collapse: ${s.bc}; width: 100%; }\nth { background-color: green; color: white; }${s.z === '1' ? '\ntr:nth-child(odd) { background-color: #b9ceb9; }' : ''}\ntr:hover { background-color: gold; }`,
     note: (s) => s.bc === 'separate' ? 'separate (default): every cell keeps its own border, so you see a double line between cells.' : 'collapse merges neighbouring borders into a single line.',
@@ -157,7 +158,7 @@ ${s.f === 'flex: 1' ? '.i{flex:1}' : s.f.startsWith('item') ? '.i2{flex:2}' : ''
   {
     id: 'keyframes', ch: 'CSS components & extras', at: '@keyframes fade-in', title: '@keyframes: press Replay',
     ctl: [sel('k', 'keyframes', ['fade-in', 'slide-up', 'grow']), rng('d', 'animation-duration', 100, 3000, 800, 100, 'ms'), sel('e', 'timing function', ['ease-out', 'linear', 'ease-in-out', 'steps(4)']), sel('n', 'iteration-count', ['1', '3', 'infinite']), sel('f', 'fill-mode', ['forwards', 'none']), { id: 'r', label: '↺ Replay', btn: true }],
-    body: () => '<div class="stg"><div class="modal">Modal box</div></div>',
+    body: (s) => `<div class="stg" data-s="${E(JSON.stringify(s))}"><div class="modal">Modal box</div></div>`, // body changes with every control, so the animation replays
     css: (s) => `.stg{height:120px;display:grid;place-items:center;background:#f1f5f9;border-radius:8px;overflow:hidden}.modal{background:#2563eb;color:#fff;padding:18px 28px;border-radius:10px;font-weight:700;animation:${s.k} ${s.d}ms ${s.e} ${s.n} ${s.f}}
 @keyframes fade-in{from{opacity:0}to{opacity:1}}@keyframes slide-up{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}@keyframes grow{from{transform:scale(.2)}to{transform:scale(1)}}`,
     code: (s) => `@keyframes ${s.k} { ${({ 'fade-in': 'from { opacity: 0; } to { opacity: 1; }', 'slide-up': 'from { transform: translateY(60px); opacity: 0; } to { transform: none; opacity: 1; }', grow: 'from { transform: scale(0.2); } to { transform: scale(1); }' } as S)[s.k]} }\n.modal { animation: ${s.k} ${s.d}ms ${s.e} ${s.n} ${s.f}; }`,
@@ -178,7 +179,7 @@ ${s.f === 'flex: 1' ? '.i{flex:1}' : s.f.startsWith('item') ? '.i2{flex:2}' : ''
     body: (s) => `<img src="${SVG(900, 260, '#0f766e', '900 × 260 image')}" ${s.c === '(none)' ? '' : `class="${s.c}"`} alt="demo">`,
     css: () => '',
     code: (s) => `<img src="a.png"${s.c === '(none)' ? '' : ` class="${s.c}"`}>`,
-    note: (s) => s.c === '(none)' ? 'A plain image keeps its real 900px width, so on Phone it overflows and the page scrolls sideways.' : s.c === 'w-100' ? 'w-100 forces 100% width, so it also stretches small images bigger than their real size.' : 'img-fluid sets max-width: 100%; height: auto, so the image shrinks to fit its container but never grows past its real size.',
+    note: (s) => s.c === 'img-fluid rounded-circle' ? 'rounded-circle only makes a true circle on a SQUARE image. This one is wide, so you get an oval: crop to 1:1 first.' : s.c === 'img-thumbnail' ? 'img-thumbnail adds a border, padding and rounded corners, and also shrinks with its container (max-width: 100%).' : s.c === '(none)' ? 'A plain image keeps its real 900px width, so on Phone it overflows and the page scrolls sideways.' : s.c === 'w-100' ? 'w-100 forces 100% width, so it also stretches small images bigger than their real size.' : 'img-fluid sets max-width: 100%; height: auto, so the image shrinks to fit its container but never grows past its real size.',
   },
   /* ───────── 10 · Bootstrap navbar ───────── */
   {
