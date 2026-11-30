@@ -275,10 +275,7 @@ select option{background:var(--surface,#161b22);color:var(--text,var(--ink));pad
   select:not([multiple]):not([size])::picker(select){
     margin-top:6px;padding:6px;border:1px solid var(--border);border-radius:14px;background:var(--surface,#161b22);color:var(--text,var(--ink));
     box-shadow:0 14px 34px rgba(0,0,0,.35);max-height:min(60vh,340px);overflow:auto;
-    opacity:0;transform:translateY(-4px);transition:opacity .15s,transform .15s,overlay .15s allow-discrete,display .15s allow-discrete;
   }
-  select:not([multiple]):not([size])::picker(select):popover-open{opacity:1;transform:none}
-  @starting-style{select:not([multiple]):not([size])::picker(select):popover-open{opacity:0;transform:translateY(-4px)}}
   select option{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 12px;border-radius:9px;background:transparent;cursor:pointer;font:inherit}
   select option::checkmark{order:1;margin-left:auto;color:var(--accent,var(--cy))}
   select option:checked{background:color-mix(in srgb,var(--accent,#58a6ff) 16%,transparent);font-weight:600}
