@@ -40,14 +40,6 @@ export function SideList() {
   const cnt: Record<number, number> = {};
   D.cards.forEach((c) => { const k = cardChap(c); cnt[k] = (cnt[k] || 0) + 1; });
   const sc = D.tabs?.find((x) => x.key === tab);
-  if (sc && sc.kind === 'play') {
-    const gs = [...new Set(D.play!.map((p: any) => p.g))] as string[];
-    return (<>
-      <div className="theory-nav-header">Live exercises</div>
-      {gs.map((gname) => (<div className="theory-group" key={gname}><div className="theory-group-title static">{gname}</div>
-        {D.play!.map((p: any, i: number) => p.g === gname ? navItem('▶', i + 1, p.title, (ST.play || D.play![0].id) === p.id, () => { g.patch('ST', (o) => ({ ...o, play: p.id })); g.setNavOpen(false); }) : null)}</div>))}
-    </>);
-  }
   if (tab === 'tut') return <TutNav />;
   if (tab === 'mock') return <MockNav />;
   if (sc && sc.groups) return (<>
@@ -197,7 +189,6 @@ function Shell({ meta }: { meta: CourseMeta }) {
         <motion.div key={tab} className="tab-view active" role="tabpanel" id={'tab-' + tab}
           {...tabSwap}>
           {(tab === 'theory' || !!D.tabs?.some((x) => x.key === tab && x.ns)) && <Theory />}
-          {tab === 'play' && g.api?.Playground && <g.api.Playground />}
           {tab === 'practice' && <Practice />}
           {tab === 'tut' && <Tutorials />}
           {tab === 'mock' && <Mocks />}

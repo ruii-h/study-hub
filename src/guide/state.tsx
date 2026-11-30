@@ -13,7 +13,7 @@ export interface Data {
   lessons: Lesson[]; groups: { t: string; ns: number[]; tag: string }[]; cards: { t: string; d: string; f: string }[];
   quiz: Record<string, any[]>; hard: Record<string, any[]>; fill?: Record<string, any[]>; exam: { mcq: any[]; wr: any[] };
   selfq?: string; selfn?: number; ice?: string; pqg?: [string, number[]][]; secs?: Record<string, [number, number, string, string?]>;
-  pastNote?: string; cmock?: any[]; pastSingle?: boolean; tabs?: TabDef[]; play?: any[];
+  pastNote?: string; cmock?: any[]; pastSingle?: boolean; tabs?: TabDef[];
   /** tutorial + in-class exercises, one entry per chapter (shown in the Tutorials tab, not in the theory chapters) */
   tuts?: { n: number; count: number; html: string }[];
   /** full mock exams (shown in the Mock Exams tab) */
@@ -79,7 +79,7 @@ export function GuideProvider({ meta, D, api, children }: { meta: CourseMeta; D:
   const setTab = useCallback((t: string) => {
     setTabRaw(t); setNavOpen(false);
     let n: number | null = null;
-    if (D.tabs?.length && t !== 'play' && (t === 'theory' || D.tabs.some((x) => x.key === t && x.ns)) && tabOf(cur) !== t) {
+    if (D.tabs?.length && (t === 'theory' || D.tabs.some((x) => x.key === t && x.ns)) && tabOf(cur) !== t) {
       const sc = D.tabs.find((x) => x.key === t);
       n = (stRef.current.ST['last_' + t] as number) || (sc?.ns ? sc.ns[0] : D.lessons.find((l) => tabOf(l.n) === 'theory')!.n);
       setCur(n);

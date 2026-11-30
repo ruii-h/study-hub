@@ -50,9 +50,9 @@ export const COURSES: CourseMeta[] = [
   },
   {
     id: 'wad2', code: 'IS216', short: 'IS216', title: 'Web Application Development 2',
-    blurb: 'HTML, JavaScript and APIs, CSS and Bootstrap, Vue, Axios, Express and MongoDB, with scenario cheat sheets, a live playground and the full course code archive.',
+    blurb: 'HTML, JavaScript and APIs, CSS and Bootstrap, Vue, Axios, Express and MongoDB, with scenario cheat sheets, and the full course code archive with every page runnable and editable.',
     chapters: 30, cards: 0, storageKey: 'wad2_', accent: ['#2ec4b6', '#0f766e'],
-    tabs: ['Theory', 'Exam Practice', 'Cheat sheets', 'Live playground', 'Code archive'],
+    tabs: ['Theory', 'Exam Practice', 'Cheat sheets', 'Code archive'],
   },
 ];
 
@@ -74,8 +74,8 @@ export const loaders: Record<CourseId, () => Promise<Loaded>> = {
   },
   idp: async () => { const [D, css] = await Promise.all([import('./idp/data.json'), import('./idp/style.css?inline')]); return { D: D.default, css: css.default }; },
   wad2: async () => {
-    const [D, css, pg, viz] = await Promise.all([import('./wad2/data.json'), import('./wad2/style.css?inline'), import('./wad2/Playground'), import('./wad2/viz')]);
-    return { D: D.default, css: css.default, api: { Playground: pg.default, mountViz: viz.mountViz, disposeViz: viz.disposeViz } }; // viz = live "see what the code looks like" cards under code blocks
+    const [D, css, viz] = await Promise.all([import('./wad2/data.json'), import('./wad2/style.css?inline'), import('./wad2/viz')]);
+    return { D: D.default, css: css.default, api: { mountViz: viz.mountViz, disposeViz: viz.disposeViz } }; // viz = live "see what the code looks like" cards under code blocks
   },
   ctp: async () => { const [D, css] = await Promise.all([import('./ctp/data.json'), import('./ctp/style.css?inline')]); return { D: D.default, css: css.default }; },
 };

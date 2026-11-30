@@ -93,7 +93,6 @@ const cheatNs = CHEAT_GROUPS.map(([g, icon, nm]) => addChap({ title: nm, icon, t
 const codeGroups = [['📂 Index', ['Code · Index']], ['📝 Weekly code', ['Code · Week 1 HTML & JS', 'Code · Week 2 CSS', 'Code · Week 3 Bootstrap', 'Code · Week 4 Vue basics', 'Code · Week 5 Lists & Axios', 'Code · Week 6 Components', 'Code · Week 10 Testing', 'Code · Week 11 Pinia & routing']], ['📎 Appendix', ['Appendix']]];
 const codeNs = [], codeGrp = [];
 for (const [t, gl] of codeGroups) { const ns = gl.map((g) => addChap({ title: g.replace(/^Code · /, ''), icon: CODE.find((c) => c[0] === g)[1], tag: 'purple', blurb: BLURB[g], secs: byGroup(W.THEORY, g).map(topicSec) }, 'code')); codeNs.push(...ns); codeGrp.push({ t, ns, tag: 'purple' }); }
-const play = W.LESSONS.map((l, i) => ({ id: 'p' + (i + 1), g: l.g, title: l.title, desc: l.desc, code: l.code }));
 
 // ---- code clean-up: tabs to two spaces, trim blank edges, collapse blank runs, drop the common indent (whitespace only)
 function tidy(escaped) {
@@ -193,14 +192,13 @@ if (fs.existsSync('tools/wad2/practice-src.json')) {
   }
 }
 
-const D = { fill: {}, ice: '', hard: {}, lessons, groups, quiz: {}, cards: [], selfq: '', exam: { mcq: [], wr: [] }, play,
+const D = { fill: {}, ice: '', hard: {}, lessons, groups, quiz: {}, cards: [], selfq: '', exam: { mcq: [], wr: [] },
   tabs: [
     { key: 'cheat', ico: '📌', label: 'Cheat', x: ' sheets', ns: cheatNs, groups: [{ t: '⚡ Scenario lookups', ns: cheatNs, tag: 'orange' }] },
-    { key: 'play', ico: '▶️', label: 'Live', x: ' playground', kind: 'play' },
     { key: 'code', ico: '📦', label: 'Code', x: ' archive', ns: codeNs, groups: codeGrp },
   ] };
 fs.mkdirSync(out, { recursive: true });
 if (fs.existsSync('tools/wad2/mocks.json')) D.mocks = [...practiceMocks, ...JSON.parse(fs.readFileSync('tools/wad2/mocks.json', 'utf8'))]; // Exam Practice tab: node tools/wad2/quizzes.mjs
 fs.writeFileSync(out + '/data.json', JSON.stringify(D));
 fs.writeFileSync(out + '/style.css', fs.readFileSync('tools/newcourse/exr.css', 'utf8') + '\n' + fs.readFileSync('tools/wad2/wad2.css', 'utf8')); // shared rules live in src/course/guide-base.css
-console.log('wad2 chapters', lessons.length, 'theory', dnCount.theory, 'cheat', dnCount.cheat, 'code', dnCount.code, 'play', play.length, 'html KB', Math.round(lessons.reduce((a, l) => a + l.html.length, 0) / 1024));
+console.log('wad2 chapters', lessons.length, 'theory', dnCount.theory, 'cheat', dnCount.cheat, 'code', dnCount.code, 'html KB', Math.round(lessons.reduce((a, l) => a + l.html.length, 0) / 1024));

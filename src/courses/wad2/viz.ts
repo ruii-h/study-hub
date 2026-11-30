@@ -4,6 +4,7 @@
  * Add a demo by adding an object to DEMOS: `ch` is the chapter title and `at` is text found in the code block it follows.
  */
 import { bundle } from './play';
+import { mountRun } from './run';
 
 type S = Record<string, string>;
 type Ctl =
@@ -260,5 +261,6 @@ export function mountViz(root: HTMLElement, chapter: string) {
     if (!host || host.nextElementSibling?.classList.contains('viz')) return;
     host.after(build(d));
   });
+  live.push(mountRun(root, chapter));
 }
 export function disposeViz() { live.splice(0).forEach((f) => f()); }
