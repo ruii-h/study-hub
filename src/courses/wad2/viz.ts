@@ -220,7 +220,7 @@ function build(d: Demo): HTMLElement {
     const avail = stage.clientWidth || 300, w = W || avail, k = Math.min(1, avail / w);
     const idoc = fr.contentDocument; let h = d.h || 0;
     if (!h && idoc?.documentElement) { fr.style.height = '10px'; h = Math.min(520, Math.max(90, idoc.documentElement.scrollHeight)); }
-    fr.style.maxWidth = 'none'; fr.style.border = '0'; fr.style.transformOrigin = '0 0'; stage.style.overflow = 'hidden'; stage.style.border = '1px solid #94a3b8'; stage.style.borderRadius = '8px'; stage.style.boxSizing = 'content-box'; fr.style.width = w + 'px'; fr.style.height = h + 'px'; fr.style.transform = k < 1 ? `scale(${k})` : ''; stage.style.height = Math.ceil(h * k) + 'px';
+    fr.style.maxWidth = 'none'; fr.style.border = '0'; fr.style.transformOrigin = '0 0'; fr.style.width = w + 'px'; fr.style.height = h + 'px'; fr.style.transform = k < 1 ? `scale(${k})` : ''; stage.style.height = Math.ceil(h * k) + 'px';
   };
   const paint = (full?: boolean) => {
     const idoc = fr.contentDocument; if (!idoc) return;

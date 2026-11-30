@@ -55,3 +55,40 @@ details.wd .t-code{margin-bottom:12px}
 .pg-pvwrap{position:relative}
 .pg-sk{position:absolute;inset:0;z-index:2;border-radius:0;pointer-events:none}
 .pgm{padding-bottom:40px}
+
+
+/* live "see what the code looks like" cards (viz.ts) */
+.viz{margin:-4px 0 18px;border:1px solid var(--accent);border-radius:12px;background:var(--surface);overflow:hidden;min-width:0}
+.viz-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:color-mix(in srgb,var(--accent) 14%,transparent);border-bottom:1px solid var(--border)}
+.viz-t{font-size:var(--fs-xs);color:var(--ink);min-width:0;flex:1 1 200px}
+.viz-t b{color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-right:6px}
+.viz-vw{display:flex;gap:4px}
+.viz-vw button{font:600 12px system-ui;padding:6px 10px;border:1px solid var(--border);border-radius:999px;background:var(--surface2);color:var(--muted);cursor:pointer;min-height:32px}
+.viz-vw button small{opacity:.7;font-weight:400}
+.viz-vw button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.viz-vw button.on small{opacity:.9}
+.viz-stage{position:relative;overflow:hidden;background:repeating-conic-gradient(#f1f5f9 0 25%,#fff 0 50%) 0 0/16px 16px;transition:height .2s ease}
+.viz-stage iframe{position:absolute;left:0;top:0;border:0;background:#fff;transform-origin:0 0;max-width:none;display:block}
+.viz-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px 14px;padding:12px;border-top:1px solid var(--border)}
+.viz-c{display:grid;gap:4px;font-size:var(--fs-xs);color:var(--muted);min-width:0}
+.viz-c>span:first-child{font-family:ui-monospace,Consolas,monospace}
+.viz-c.wide{grid-column:1/-1}
+.viz-c select{width:100%;min-height:36px;padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--ink);font:inherit;font-size:13px}
+.viz-c .rg{display:flex;align-items:center;gap:8px}.viz-c .rg input{flex:1;min-width:0;accent-color:var(--accent);height:28px}
+.viz-c output{min-width:3.8em;text-align:right;color:var(--ink);font:600 12px ui-monospace,Consolas,monospace}
+.viz-c.chk{display:flex;align-items:center;gap:8px;min-height:36px}.viz-c.chk input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.viz-code{margin:0;padding:10px 14px;border-top:1px solid var(--border);background:var(--surface2);color:var(--ink);font:12.5px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.viz-note{margin:0;padding:10px 14px;border-top:1px solid var(--border);font-size:13.5px;line-height:1.55;color:var(--ink)}
+.viz-note:empty{display:none}
+@media (pointer:coarse){.viz-vw button{min-height:44px}.viz-c select{min-height:44px}.viz-c.chk{min-height:44px}.viz-c.chk input{width:22px;height:22px}}
+
+/* playground: the page container is a flex column with auto margins (guide-base), which shrink-wrapped the editor/preview split to nothing */
+.theory-content.pgm>*{max-width:none;width:100%;margin-left:0;margin-right:0}
+.pg-seg button small{opacity:.75;font-weight:400}
+.pg-hint{font-size:var(--fs-xs);color:var(--muted)}
+@media(max-width:700px){.pg-hint{display:none}}
+
+/* Exam Practice (quizzes): code inside answer options, quoted text */
+.mcq-o .ob{display:grid;gap:4px;min-width:0}
+.mcq-o pre.oc{margin:2px 0;padding:8px 10px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);font:12.5px/1.55 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.exr-q blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--accent);background:var(--surface2);border-radius:0 8px 8px 0}
