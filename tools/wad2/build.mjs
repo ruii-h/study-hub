@@ -33,17 +33,18 @@ const BLURB = {
   'Debugging & mistakes': 'Symptom to fix tables and the traps found in the course files.',
   'Tooling & exam rules': 'Running lab projects, marking rules and the rules found in the question scripts.',
   'Code · Index': 'The syllabus code index and the shared Bootstrap shell.',
-  'Code · Week 2 CSS': 'Full source of the Week 2 examples and exercise solutions.',
-  'Code · Week 3 Bootstrap': 'Full source of the Week 3 examples and exercise solutions.',
-  'Code · Week 4 Vue basics': 'Full source of the Week 4 Vue examples and solutions.',
-  'Code · Week 5 Lists & Axios': 'Full source of the Week 5 examples and solutions.',
-  'Code · Week 6 Components': 'Full source of the Week 6 views, components and solutions.',
-  'Code · Week 10 Testing': 'Full source of the Week 10 Vitest and Playwright exercises and solutions.',
-  'Code · Week 11 Pinia & routing': 'Full source of the Week 11 composable, MiniShop backend, stores, views and exercise solutions.',
+  'Code · Week 1 HTML & JS': 'Full source of the Week 1 questions (Q1 to Q5).',
+  'Code · Week 2 CSS': 'Full source of Week 2 Q1 to Q31.',
+  'Code · Week 3 Bootstrap': 'Full source of Week 3 Q1 to Q23.',
+  'Code · Week 4 Vue basics': 'Full source of Week 4 Q1 to Q15, plus the app shell.',
+  'Code · Week 5 Lists & Axios': 'Full source of Week 5 Q1 to Q20, plus the app shell.',
+  'Code · Week 6 Components': 'Full source of Week 6 Q1 to Q14, the components they import, and the app shell.',
+  'Code · Week 10 Testing': 'Full source of Week 10 Q1 to Q5: Vitest, component, integration and Playwright tests.',
+  'Code · Week 11 Pinia & routing': 'Full source of the Week 11 composable, MiniShop backend, stores, views and Q1 to Q4 solutions.',
   'Appendix': 'Pinia, router guards, and what each file in the course archive was used for.',
 };
 // 'Start here' is folded into the first two chapters, 'Tooling & exam rules' is dropped and 'Debugging & mistakes' closes the theory
-const REGROUP = { n0: 'HTML', n2: 'HTML', n3: 'JavaScript & web APIs' };
+const REGROUP = { n0: 'HTML', n2: 'HTML', n3: 'JavaScript & web APIs', n3s: 'HTML' };
 W.THEORY.forEach((t) => { if (REGROUP[t.id]) t.group = REGROUP[t.id]; });
 const PLAN = [
   ['🌐 Web foundations', 'blue', [['HTML', '🏷️'], ['JavaScript & web APIs', '⚙️']]],
@@ -54,7 +55,7 @@ const PLAN = [
   ['🐞 Exam toolkit', 'yellow', [['Debugging & mistakes', '🐞']]],
 ];
 const CHEAT_GROUPS = [['1 · CSS', '🎨', 'CSS'], ['2 · Bootstrap', '🧱', 'Bootstrap'], ['3 · Vue', '💚', 'Vue'], ['4 · Axios & backend', '📡', 'Axios & backend'], ['5 · Debugging & exam day', '🐞', 'Debugging & exam day']];
-const CODE = [['Code · Index', '🗂️'], ['Code · Week 2 CSS', '🎨'], ['Code · Week 3 Bootstrap', '🧱'], ['Code · Week 4 Vue basics', '🌱'], ['Code · Week 5 Lists & Axios', '📡'], ['Code · Week 6 Components', '🧩'], ['Code · Week 10 Testing', '🧪'], ['Code · Week 11 Pinia & routing', '🍍'], ['Appendix', '📎']];
+const CODE = [['Code · Index', '🗂️'], ['Code · Week 1 HTML & JS', '🌐'], ['Code · Week 2 CSS', '🎨'], ['Code · Week 3 Bootstrap', '🧱'], ['Code · Week 4 Vue basics', '🌱'], ['Code · Week 5 Lists & Axios', '📡'], ['Code · Week 6 Components', '🧩'], ['Code · Week 10 Testing', '🧪'], ['Code · Week 11 Pinia & routing', '🍍'], ['Appendix', '📎']];
 
 // ---- code language detection
 function lang(t, hint) {
@@ -87,7 +88,7 @@ for (const [tt, tag, gs] of PLAN) {
   groups.push({ t: tt, ns, tag });
 }
 const cheatNs = CHEAT_GROUPS.map(([g, icon, nm]) => addChap({ title: nm, icon, tag: 'orange', blurb: 'Scenario-to-code lookups for ' + nm + '. The basics live in the theory chapters.', secs: byGroup(W.CHEAT, g).map(topicSec) }, 'cheat'));
-const codeGroups = [['📂 Index', ['Code · Index']], ['📝 Weekly code', ['Code · Week 2 CSS', 'Code · Week 3 Bootstrap', 'Code · Week 4 Vue basics', 'Code · Week 5 Lists & Axios', 'Code · Week 6 Components', 'Code · Week 10 Testing', 'Code · Week 11 Pinia & routing']], ['📎 Appendix', ['Appendix']]];
+const codeGroups = [['📂 Index', ['Code · Index']], ['📝 Weekly code', ['Code · Week 1 HTML & JS', 'Code · Week 2 CSS', 'Code · Week 3 Bootstrap', 'Code · Week 4 Vue basics', 'Code · Week 5 Lists & Axios', 'Code · Week 6 Components', 'Code · Week 10 Testing', 'Code · Week 11 Pinia & routing']], ['📎 Appendix', ['Appendix']]];
 const codeNs = [], codeGrp = [];
 for (const [t, gl] of codeGroups) { const ns = gl.map((g) => addChap({ title: g.replace(/^Code · /, ''), icon: CODE.find((c) => c[0] === g)[1], tag: 'purple', blurb: BLURB[g], secs: byGroup(W.THEORY, g).map(topicSec) }, 'code')); codeNs.push(...ns); codeGrp.push({ t, ns, tag: 'purple' }); }
 const play = W.LESSONS.map((l, i) => ({ id: 'p' + (i + 1), g: l.g, title: l.title, desc: l.desc, code: l.code }));
