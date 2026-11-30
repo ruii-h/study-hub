@@ -60,6 +60,17 @@ function mcqCard(chip, title, stem, opts, expl) {
     + `<div class="verdict mcq-verdict" hidden><div class="mcq-head"></div><div class="mcq-expl">${expl}</div><div class="row"><button type="button" class="btn ghost mcq-retry">↺ Try again</button></div></div></div>`;
   return `<div class="exr reveal"><div class="exr-head"><span class="cf-tag">${esc(chip)}</span><h4>${inl(title)}</h4></div><div class="exr-q"><div>${body}</div></div></div>`;
 }
+/** matching: items from the answer table become dropdown rows; the options come from the numbered list in the stem (or just 1..n) */
+function matchCard(chip, title, stemLines, stem, ansLines, expl0) {
+  const labels = {}; stemLines.forEach((l) => { const m = /^\s*(\d+)\.\s+(.*)$/.exec(l); if (m) labels[+m[1]] = plain(m[2]); });
+  const tb = []; let i = 0; while (i < ansLines.length && ansLines[i].trim().startsWith('|')) tb.push(ansLines[i++].trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim()));
+  const rows = tb.slice(2).map(([item, a, why]) => ({ item, n: +/\d+/.exec(a)[0], a: plain(a), why }));
+  const max = Math.max(...rows.map((r) => r.n), ...Object.keys(labels).map(Number));
+  const opts = Array.from({ length: max }, (_, k) => `<option value="${k + 1}">${k + 1}${labels[k + 1] ? ' · ' + esc(labels[k + 1]) : ''}</option>`).join('');
+  const html = rows.map((r) => `<div class="mrow"><div class="mq">${inl(r.item)}</div><select aria-label="Your match for: ${esc(plain(r.item))}"><option value="">Choose…</option>${opts}</select><div class="why wy" hidden><b>Answer: ${esc(r.a)}.</b> ${inl(r.why || '')}</div></div>`).join('');
+  const body = `<div class="match" data-ans="${rows.map((r) => r.n).join(',')}">${stem}${html}<div class="row"><button type="button" class="btn match-check" disabled>Check answers</button></div><div class="verdict match-verdict" hidden><div class="mcq-head"></div><div class="mcq-expl">${expl0}</div><div class="row"><button type="button" class="btn ghost match-retry">↺ Try again</button></div></div></div>`;
+  return `<div class="exr reveal"><div class="exr-head"><span class="cf-tag">${esc(chip)}</span><h4>${inl(title)}</h4></div><div class="exr-q"><div>${body}</div></div></div>`;
+}
 const plain = (md) => md.replace(/`/g, '').replace(/\*+/g, '').trim();
 const titleOf = (n, body) => { const t = body.find((l) => l.trim() && !l.trim().startsWith('```') && !l.trim().startsWith('|') && !l.trim().startsWith('*(') ) || ''; const s = plain(t).replace(/\s+/g, ' '); return `Q${n} · ${s.length > 62 ? s.slice(0, 60).replace(/\s+\S*$/, '') + '…' : s}`; };
 
@@ -97,6 +108,10 @@ function question(qz, q) {
   let a = body.findIndex((l, i) => !fenceAt[i] && ANS.some((r) => r.test(l.trim())));
   if (a < 0) { console.warn('no answer marker: quiz', qz.n, 'Q' + q.n); bad++; a = body.length; }
   let ans = body.slice(a); if (/^(ANSWERS?|Answers?):?\s*$/.test((ans[0] || '').trim())) ans = ans.slice(1);
+  if ((ans[0] || '').trim().startsWith('|') && /Answer/.test(ans[0])) { // matching table -> interactive dropdowns
+    let k = 0; while (k < ans.length && ans[k].trim().startsWith('|')) k++;
+    return matchCard(chip, title, body.slice(0, a), blocks(body.slice(0, a)), ans.slice(0, k), blocks(ans.slice(k)));
+  }
   return written(chip, title, blocks(body.slice(0, a)), blocks(ans));
 }
 // option body = text lines (inline) and fenced code (a <pre>)

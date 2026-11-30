@@ -1,7 +1,13 @@
-/* wad2: only what is specific to this course. Shared rules live in src/course/guide-base.css. */
+.exr{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--card,transparent)}
+.exr-q{display:flex;gap:10px;align-items:flex-start;line-height:1.65}
+.exr-n{flex:none;min-width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:rgba(103,212,245,.15);color:var(--cy)}
+.exr details.model{margin-top:8px}
+
+/* WAD2 extras: diagrams, code-file headings, details, sub-headings, live playground */
 .t-section h3{font-size:17px;font-weight:700;color:var(--ink);margin:22px 0 8px}
 .t-section h4{font-size:14.5px;font-weight:700;color:var(--cy);margin:20px 0 6px;letter-spacing:.01em}
 .t-section .sub{color:var(--muted);font-size:14px;margin:-4px 0 12px}
+/* flow diagrams: <div class="dg"><div class="row"><span class="nd">..</span><span class="ar">→</span>... */
 .dg{margin:14px 0;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;display:grid;gap:10px;overflow-x:auto}
 .dg .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .dg .nd,.t-section .nd{display:inline-block;padding:6px 12px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);color:var(--ink);font-size:13.5px;line-height:1.35}
@@ -10,21 +16,24 @@
 .dg .ar,.t-section .ar{color:var(--muted);font-size:13px;font-weight:600}
 .dg table{margin:0}
 .t-section ul > li > .nd{margin-bottom:4px}
+/* details / source lists */
 details.wd{margin:8px 0;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0 12px}
 details.wd > summary{cursor:pointer;padding:9px 0;font-size:13.5px;color:var(--ink);list-style:none}
 details.wd > summary::before{content:'▸';display:inline-block;width:1.1em;color:var(--accent);transition:transform .2s}
 details.wd[open] > summary::before{transform:rotate(90deg)}
 details.wd[open] > summary{border-bottom:1px solid var(--border);margin-bottom:10px}
 details.wd .t-code{margin-bottom:12px}
+/* code archive: one compact card per file (title and path live in the code header) */
 .t-code.filecode{margin:18px 0 0;border-left:3px solid var(--accent)}
 .t-code.filecode .t-code-header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:8px 14px}
-.t-code.filecode .t-code-header span{order:3;margin-left:auto;font-size:var(--fs-xs);letter-spacing:.08em;text-transform:uppercase}
+.t-code.filecode .t-code-header span{order:3;margin-left:auto;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 .t-code.filecode .ft{order:1;color:var(--ink);font-size:13.5px;font-weight:700;font-family:inherit}
 .t-code.filecode .fp{order:2;color:var(--muted);background:none;padding:0;font-size:12px}
 .t-code.filecode .t-code-body{padding:10px 14px 12px;font-size:13px;line-height:1.5}
 .t-section .t-code{margin-top:12px}
 .t-section .t-code-body{line-height:1.55}
 .t-section .t-code.filecode + .t-code.filecode{margin-top:14px}
+/* live playground */
 .pgm{display:flex;flex-direction:column;gap:12px}
 .pg-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
 .pg-sp{flex:1}
@@ -51,39 +60,3 @@ details.wd .t-code{margin-bottom:12px}
 .pg-pvwrap{position:relative}
 .pg-sk{position:absolute;inset:0;z-index:2;border-radius:0;pointer-events:none}
 .pgm{padding-bottom:40px}
-
-/* live "see what the code looks like" cards (viz.ts) */
-.viz{margin:-4px 0 18px;border:1px solid var(--accent);border-radius:12px;background:var(--surface);overflow:hidden;min-width:0}
-.viz-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:color-mix(in srgb,var(--accent) 14%,transparent);border-bottom:1px solid var(--border)}
-.viz-t{font-size:var(--fs-xs);color:var(--ink);min-width:0;flex:1 1 200px}
-.viz-t b{color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-right:6px}
-.viz-vw{display:flex;gap:4px}
-.viz-vw button{font:600 12px system-ui;padding:6px 10px;border:1px solid var(--border);border-radius:999px;background:var(--surface2);color:var(--muted);cursor:pointer;min-height:32px}
-.viz-vw button small{opacity:.7;font-weight:400}
-.viz-vw button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.viz-vw button.on small{opacity:.9}
-.viz-stage{position:relative;overflow:hidden;background:repeating-conic-gradient(#f1f5f9 0 25%,#fff 0 50%) 0 0/16px 16px;transition:height .2s ease}
-.viz-stage iframe{position:absolute;left:0;top:0;border:0;background:#fff;transform-origin:0 0;max-width:none;display:block}
-.viz-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px 14px;padding:12px;border-top:1px solid var(--border)}
-.viz-c{display:grid;gap:4px;font-size:var(--fs-xs);color:var(--muted);min-width:0}
-.viz-c>span:first-child{font-family:ui-monospace,Consolas,monospace}
-.viz-c.wide{grid-column:1/-1}
-.viz-c select{width:100%;min-height:36px;padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--ink);font:inherit;font-size:13px}
-.viz-c .rg{display:flex;align-items:center;gap:8px}.viz-c .rg input{flex:1;min-width:0;accent-color:var(--accent);height:28px}
-.viz-c output{min-width:3.8em;text-align:right;color:var(--ink);font:600 12px ui-monospace,Consolas,monospace}
-.viz-c.chk{display:flex;align-items:center;gap:8px;min-height:36px}.viz-c.chk input{width:18px;height:18px;accent-color:var(--accent);flex:none}
-.viz-code{margin:0;padding:10px 14px;border-top:1px solid var(--border);background:var(--surface2);color:var(--ink);font:12.5px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.viz-note{margin:0;padding:10px 14px;border-top:1px solid var(--border);font-size:13.5px;line-height:1.55;color:var(--ink)}
-.viz-note:empty{display:none}
-@media (pointer:coarse){.viz-vw button{min-height:44px}.viz-c select{min-height:44px}.viz-c.chk{min-height:44px}.viz-c.chk input{width:22px;height:22px}}
-
-/* playground: the page container is a flex column with auto margins (guide-base), which shrink-wrapped the editor/preview split to nothing */
-.theory-content.pgm>*{max-width:none;width:100%;margin-left:0;margin-right:0}
-.pg-seg button small{opacity:.75;font-weight:400}
-.pg-hint{font-size:var(--fs-xs);color:var(--muted)}
-@media(max-width:700px){.pg-hint{display:none}}
-
-/* Exam Practice (quizzes): code inside answer options, quoted text */
-.mcq-o .ob{display:grid;gap:4px;min-width:0}
-.mcq-o pre.oc{margin:2px 0;padding:8px 10px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);font:12.5px/1.55 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
-.exr-q blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--accent);background:var(--surface2);border-radius:0 8px 8px 0}

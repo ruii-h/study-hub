@@ -705,3 +705,13 @@ dialog#help[open]::backdrop { animation:fadeIn .24s ease-out; }
 .exq { animation:scrIn .3s ease-out backwards; }
 .fcard,.bp-card { touch-action:manipulation; }
 .theory-content { scroll-behavior:auto!important; }
+/* matching cards (src/guide/mcq.ts paintMatch): scenario on the left, dropdown on the right, stacked on phones */
+.match{display:grid;gap:10px;margin:10px 0}
+.match .mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,15rem);gap:6px 12px;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.match .mq{min-width:0;overflow-wrap:anywhere}
+.match select{width:100%;min-height:40px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text,var(--ink));font:inherit;font-size:14px}
+.match .mrow .why{grid-column:1/-1;margin:0}
+.match .mrow.sel{border-color:var(--accent,var(--cy))}
+.match .mrow.right{border-color:var(--gr,var(--green));background:color-mix(in srgb,var(--gr,var(--green)) 10%,var(--surface))}
+.match .mrow.wrong{border-color:var(--re,var(--red));background:color-mix(in srgb,var(--re,var(--red)) 10%,var(--surface))}
+@media(max-width:560px){.match .mrow{grid-template-columns:minmax(0,1fr)}}

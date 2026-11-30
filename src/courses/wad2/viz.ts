@@ -1,7 +1,7 @@
 /**
  * Live visuals for IS216 (WAD2): a card that sits under a code block and shows what that code looks like.
  * Each demo is a small sandboxed page; the controls rewrite its CSS/HTML live, and a readout shows the exact code.
- * Add a demo by adding an object to DEMOS: `n` is the lesson number and `at` is text found in the code block it follows.
+ * Add a demo by adding an object to DEMOS: `ch` is the chapter title and `at` is text found in the code block it follows.
  */
 import { bundle } from './play';
 
@@ -12,7 +12,7 @@ type Ctl =
   | { id: string; label: string; check: true; val: boolean }
   | { id: string; label: string; btn: true };
 interface Demo {
-  id: string; n: number; at: string; title: string;
+  id: string; ch: string; at: string; title: string;
   body: (s: S) => string;       // HTML inside #root
   css: (s: S) => string;        // CSS for the page
   code: (s: S) => string;       // the CSS/HTML that is applied right now (shown under the page)
@@ -32,7 +32,7 @@ const rng = (id: string, label: string, min: number, max: number, val: number, s
 const DEMOS: Demo[] = [
   /* ───────── 7 · position ───────── */
   {
-    id: 'position', n: 7, at: '.relative { position: relative', title: 'position: static, relative, absolute, fixed, sticky', h: 300,
+    id: 'position', ch: 'CSS layout', at: '.relative { position: relative', title: 'position: static, relative, absolute, fixed, sticky', h: 300,
     ctl: [sel('pos', 'B: position', ['static', 'relative', 'absolute', 'fixed', 'sticky'], 'relative'), rng('top', 'top', -40, 120, 20, 10), rng('left', 'left', -40, 120, 30, 10), rng('z', 'B: z-index', 0, 3, 0), sel('pp', 'parent: position', ['static', 'relative'], 'relative')],
     body: () => '<div class="p"><div class="a">A · static</div><div class="b">B · the box we move</div><div class="c">C · z-index: 1</div><div class="sp">parent keeps going…<br>scroll this page ↓</div></div><div class="fill">page continues…<br>keep scrolling ↓</div>',
     css: (s) => `.p{position:${s.pp};margin:10px 0 0 4px;border:2px dashed #94a3b8;border-radius:8px;padding:10px;height:420px;background:#f1f5f9}
@@ -52,7 +52,7 @@ const DEMOS: Demo[] = [
   },
   /* ───────── 6 · box model ───────── */
   {
-    id: 'box', n: 6, at: 'border-radius: 10%', title: 'The box model: content, padding, border, margin',
+    id: 'box', ch: 'CSS core', at: 'border-radius: 10%', title: 'The box model: content, padding, border, margin',
     ctl: [rng('w', 'width', 60, 160, 120, 10), rng('p', 'padding', 0, 30, 16, 2), rng('b', 'border', 0, 12, 4, 1), rng('m', 'margin', 0, 30, 16, 2), sel('bs', 'box-sizing', ['content-box', 'border-box'])],
     body: () => '<div class="m"><div class="box"><div class="c">content</div></div></div><div class="lg"><i class="x1"></i>margin <i class="x2"></i>border <i class="x3"></i>padding <i class="x4"></i>content</div>',
     css: (s) => `.m{display:flow-root;width:max-content;max-width:100%;background:#fed7aa;outline:1px dashed #f97316}
@@ -65,7 +65,7 @@ const DEMOS: Demo[] = [
   },
   /* ───────── 6 · centring ───────── */
   {
-    id: 'center', n: 6, at: '.centerdiv1', title: 'Centring with margin: auto, fixed vs flexible width', vw: true,
+    id: 'center', ch: 'CSS core', at: '.centerdiv1', title: 'Centring with margin: auto, fixed vs flexible width', vw: true,
     ctl: [sel('r', 'width rule', ['width: 800px', 'max-width: 800px', 'width: 50%'])],
     body: () => '<div class="c">margin: auto<br><small>box</small></div>',
     css: (s) => `.c{margin:auto;${s.r};background:#c7d2fe;border:2px solid #6366f1;padding:14px;text-align:center;font-weight:600}`,
@@ -74,7 +74,7 @@ const DEMOS: Demo[] = [
   },
   /* ───────── 7 · flexbox ───────── */
   {
-    id: 'flex', n: 7, at: 'flex-wrap: wrap;', title: 'Flexbox: direction, alignment, wrapping',
+    id: 'flex', ch: 'CSS layout', at: 'flex-wrap: wrap;', title: 'Flexbox: direction, alignment, wrapping',
     ctl: [sel('d', 'flex-direction', ['row', 'row-reverse', 'column', 'column-reverse']), sel('j', 'justify-content', ['flex-start', 'center', 'flex-end', 'space-between', 'space-around', 'space-evenly']), sel('a', 'align-items', ['stretch', 'flex-start', 'center', 'flex-end', 'baseline']), sel('w', 'flex-wrap', ['nowrap', 'wrap']), rng('g', 'gap', 0, 32, 12, 4), sel('f', 'item flex', ['(none)', 'flex: 1', 'item 2 only: flex: 2'])],
     body: () => '<div class="f">' + [1, 2, 3, 4, 5].map((n) => `<div class="i i${n}">${n}</div>`).join('') + '</div><div class="ax"></div>',
     css: (s) => `.f{display:flex;flex-direction:${s.d};justify-content:${s.j};align-items:${s.a};flex-wrap:${s.w};gap:${s.g}px;height:${s.d.startsWith('column') ? 280 : 200}px;border:2px dashed #94a3b8;border-radius:8px;background:#f8fafc;padding:6px}
@@ -86,7 +86,7 @@ ${s.f === 'flex: 1' ? '.i{flex:1}' : s.f.startsWith('item') ? '.i2{flex:2}' : ''
   },
   /* ───────── 7 · grid ───────── */
   {
-    id: 'grid', n: 7, at: 'grid-template-columns: 200px 1fr 200px', title: 'Grid: columns, rows, gap',
+    id: 'grid', ch: 'CSS layout', at: 'grid-template-columns: 200px 1fr 200px', title: 'Grid: columns, rows, gap',
     ctl: [sel('c', 'grid-template-columns', ['200px 1fr 200px', '1fr 1fr 1fr', 'repeat(3, 1fr)', '1fr 2fr', 'repeat(auto-fit, minmax(110px, 1fr))']), rng('g', 'gap', 0, 24, 12, 4), sel('s', 'header/footer', ['grid-column: 1 / -1', 'none'])],
     body: () => '<div class="gr"><div class="h">header</div>' + [1, 2, 3, 4, 5, 6].map((n) => `<div class="it">${n}</div>`).join('') + '<div class="ft">footer</div></div>',
     css: (s) => `.gr{display:grid;grid-template-columns:${s.c};gap:${s.g}px;background:#e2e8f0;padding:8px;border-radius:8px}.gr>div{background:#2563eb;color:#fff;font-weight:700;padding:14px 8px;text-align:center;border-radius:6px;min-width:0}
@@ -96,7 +96,7 @@ ${s.f === 'flex: 1' ? '.i{flex:1}' : s.f.startsWith('item') ? '.i2{flex:2}' : ''
   },
   /* ───────── 7 · grid areas ───────── */
   {
-    id: 'areas', n: 7, at: 'grid-template-areas: "header header"', title: 'grid-template-areas: name the regions, then move them',
+    id: 'areas', ch: 'CSS layout', at: 'grid-template-areas: "header header"', title: 'grid-template-areas: name the regions, then move them',
     ctl: [sel('l', 'layout', ['sidebar left', 'sidebar right', 'stacked (mobile)']), rng('g', 'gap', 0, 24, 10, 2)],
     body: () => '<div class="pg"><header>header</header><aside>sidebar</aside><main>main</main><footer>footer</footer></div>',
     css: (s) => { const L = s.l.startsWith('sidebar l'); const R = s.l.startsWith('sidebar r'); return `.pg{display:grid;gap:${s.g}px;min-height:230px;grid-template-columns:${L ? '1fr 3fr' : R ? '3fr 1fr' : '1fr'};grid-template-rows:auto 1fr auto;grid-template-areas:${L ? '"header header" "sidebar main" "footer footer"' : R ? '"header header" "main sidebar" "footer footer"' : '"header" "main" "sidebar" "footer"'}}
@@ -106,7 +106,7 @@ ${s.f === 'flex: 1' ? '.i{flex:1}' : s.f.startsWith('item') ? '.i2{flex:2}' : ''
   },
   /* ───────── 7 · grid span ───────── */
   {
-    id: 'span', n: 7, at: '.item { grid-column: 2 / 5', title: 'grid-column / grid-row: which grid lines the item spans',
+    id: 'span', ch: 'CSS layout', at: '.item { grid-column: 2 / 5', title: 'grid-column / grid-row: which grid lines the item spans',
     ctl: [rng('cs', 'column start', 1, 6, 2, 1, ''), rng('ce', 'column end', 2, 7, 5, 1, ''), rng('rs', 'row start', 1, 3, 1, 1, ''), rng('re', 'row end', 2, 4, 2, 1, '')],
     body: (s) => { const cs = +s.cs, ce = Math.max(+s.ce, cs + 1), rs = +s.rs, re = Math.max(+s.re, rs + 1); let c = ''; for (let r = 1; r <= 3; r++) for (let k = 1; k <= 6; k++) c += `<div class="cell" style="grid-column:${k};grid-row:${r}">${r === 1 ? 'col ' + k : ''}</div>`; return `<div class="sg">${c}<div class="itm" style="grid-column:${cs}/${ce};grid-row:${rs}/${re}">.item<br>spans ${ce - cs} col × ${re - rs} row</div></div><div class="ln">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<b>${n}</b>`).join('')}<span>column lines</span></div>`; },
     css: () => `.sg{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,52px);gap:4px;padding:4px;background:#cbd5e1;border-radius:8px}.cell{background:#f1f5f9;font-size:11px;color:#64748b;padding:2px 4px;border-radius:3px}
@@ -117,7 +117,7 @@ ${s.f === 'flex: 1' ? '.i{flex:1}' : s.f.startsWith('item') ? '.i2{flex:2}' : ''
   },
   /* ───────── 7 · media query ───────── */
   {
-    id: 'media', n: 7, at: '@media (min-width: 768px)', title: 'Media query: the layout reacts to the screen width', vw: true,
+    id: 'media', ch: 'CSS layout', at: '@media (min-width: 768px)', title: 'Media query: the layout reacts to the screen width', vw: true,
     ctl: [sel('bp', 'min-width breakpoint', ['768px', '600px', '992px'])],
     body: () => '<div class="container"><div class="bx">Box 1</div><div class="bx">Box 2</div><div class="bx">Box 3</div></div>',
     css: (s) => `.container{padding:1rem;background:#e0e7ff;border-radius:8px;position:relative;padding-top:2.2rem}.container::before{content:"below ${s.bp}: padding 1rem, boxes stacked";position:absolute;top:8px;left:12px;font:600 12px monospace;color:#3730a3}
@@ -128,16 +128,16 @@ ${s.f === 'flex: 1' ? '.i{flex:1}' : s.f.startsWith('item') ? '.i2{flex:2}' : ''
   },
   /* ───────── 6 · cascade ───────── */
   {
-    id: 'cascade', n: 6, at: '<!-- 1. INLINE', title: 'Which rule wins? Specificity and the cascade',
+    id: 'cascade', ch: 'CSS core', at: '<!-- 1. INLINE', title: 'Which rule wins? Specificity and the cascade',
     ctl: [{ id: 'tag', label: 'h2 { color: green }  (tag)', check: true, val: true }, { id: 'cls', label: '.alert { color: blue }  (class)', check: true, val: false }, { id: 'idr', label: '#main { color: orange }  (id)', check: true, val: false }, { id: 'inl', label: 'style="color: red"  (inline)', check: true, val: false }, { id: 'imp', label: 'h2 { color: purple !important }', check: true, val: false }],
-    body: () => '<h2 id="main" class="alert" style="margin:0">CAUTION: Icy Road Conditions</h2>',
+    body: (s) => `<h2 id="main" class="alert" style="margin:0${s.inl === '1' ? ';color:red' : ''}">CAUTION: Icy Road Conditions</h2>`,
     css: (s) => `${s.tag === '1' ? 'h2{color:green}' : ''}${s.cls === '1' ? '.alert{color:blue}' : ''}${s.idr === '1' ? '#main{color:orange}' : ''}${s.imp === '1' ? 'h2{color:purple!important}' : ''}h2{font-size:20px}`,
-    code: (s) => [s.tag === '1' && 'h2 { color: green; }              /* 0-0-1 */', s.cls === '1' && '.alert { color: blue; }          /* 0-1-0 */', s.idr === '1' && '#main { color: orange; }         /* 1-0-0 */', s.imp === '1' && 'h2 { color: purple !important; }  /* beats everything */', s.inl === '1' && '<h2 style="color: red;">         /* inline: 1-0-0-0 */'].filter(Boolean).join('\n') || '(no rule: browser default, black)',
+    code: (s) => [s.tag === '1' && 'h2 { color: green; }              /* tag: 0-0-1 */', s.cls === '1' && '.alert { color: blue; }          /* class: 0-1-0 */', s.idr === '1' && '#main { color: orange; }         /* id: 1-0-0 */', s.imp === '1' && 'h2 { color: purple !important; }  /* !important beats all */', s.inl === '1' && '<h2 style="color: red;">         /* inline: beats id, class, tag */'].filter(Boolean).join('\n') || '(no rule: browser default, black)',
     note: (s) => { const w = s.imp === '1' ? 'purple (!important)' : s.inl === '1' ? 'red (inline style)' : s.idr === '1' ? 'orange (id)' : s.cls === '1' ? 'blue (class)' : s.tag === '1' ? 'green (tag)' : 'black (default)'; return `Winner: ${w}. Order of strength: !important › inline › id › class › tag. When two rules tie, the one written later wins.`; },
   },
   /* ───────── 8 · tables ───────── */
   {
-    id: 'table', n: 8, at: 'table, th, td { border: 1px dashed blue', title: 'Table borders, collapse and zebra stripes',
+    id: 'table', ch: 'CSS components & extras', at: 'table, th, td { border: 1px dashed blue', title: 'Table borders, collapse and zebra stripes',
     ctl: [sel('bc', 'border-collapse', ['separate', 'collapse']), sel('bs', 'border-style', ['dashed', 'solid', 'dotted', 'double']), { id: 'z', label: 'zebra stripes (nth-child)', check: true, val: true }],
     body: () => '<table><tr><th>Name</th><th>Role</th><th>Score</th></tr><tr><td>Amy</td><td>Dev</td><td>82</td></tr><tr><td>Ben</td><td>Design</td><td>74</td></tr><tr><td>Cat</td><td>QA</td><td>91</td></tr></table><p class="h">Hover a row to see tr:hover.</p>',
     css: (s) => `table{width:100%;border-collapse:${s.bc}}table,th,td{border:${s.bs === 'double' ? 4 : 1}px ${s.bs} blue}th,td{padding:8px;text-align:left}th{background:green;color:#fff}${s.z === '1' ? 'tr:nth-child(odd) td{background:#b9ceb9}' : ''}tr:hover td{background:#facc15!important}.h{font-size:12px;color:#64748b}`,
@@ -146,7 +146,7 @@ ${s.f === 'flex: 1' ? '.i{flex:1}' : s.f.startsWith('item') ? '.i2{flex:2}' : ''
   },
   /* ───────── 8 · transition ───────── */
   {
-    id: 'transition', n: 8, at: '.btn { transition: background-color', title: 'transition: hover the button',
+    id: 'transition', ch: 'CSS components & extras', at: '.btn { transition: background-color', title: 'transition: hover the button',
     ctl: [rng('d', 'duration', 0, 1500, 200, 100, 'ms'), sel('e', 'timing function', ['ease', 'linear', 'ease-in', 'ease-out', 'ease-in-out']), rng('y', 'lift (translateY)', 0, 24, 2, 2), sel('p', 'transition-property', ['background-color, transform', 'all', 'none'])],
     body: () => '<p class="h">Hover (or tap) the button ↓</p><button class="btn">Hover me</button>',
     css: (s) => `.btn{background:#14b8a6;color:#fff;border:0;border-radius:8px;padding:12px 24px;font:700 15px system-ui;cursor:pointer;transition:${s.p === 'none' ? 'none' : s.p === 'all' ? `all ${s.d}ms ${s.e}` : `background-color ${s.d}ms ${s.e}, transform ${s.d}ms ${s.e}`}}.btn:hover{background:#0f766e;transform:translateY(-${s.y}px)}.h{margin:0 0 12px;font-size:12px;color:#64748b}`,
@@ -155,7 +155,7 @@ ${s.f === 'flex: 1' ? '.i{flex:1}' : s.f.startsWith('item') ? '.i2{flex:2}' : ''
   },
   /* ───────── 8 · keyframes ───────── */
   {
-    id: 'keyframes', n: 8, at: '@keyframes fade-in', title: '@keyframes: press Replay',
+    id: 'keyframes', ch: 'CSS components & extras', at: '@keyframes fade-in', title: '@keyframes: press Replay',
     ctl: [sel('k', 'keyframes', ['fade-in', 'slide-up', 'grow']), rng('d', 'animation-duration', 100, 3000, 800, 100, 'ms'), sel('e', 'timing function', ['ease-out', 'linear', 'ease-in-out', 'steps(4)']), sel('n', 'iteration-count', ['1', '3', 'infinite']), sel('f', 'fill-mode', ['forwards', 'none']), { id: 'r', label: '↺ Replay', btn: true }],
     body: () => '<div class="stg"><div class="modal">Modal box</div></div>',
     css: (s) => `.stg{height:120px;display:grid;place-items:center;background:#f1f5f9;border-radius:8px;overflow:hidden}.modal{background:#2563eb;color:#fff;padding:18px 28px;border-radius:10px;font-weight:700;animation:${s.k} ${s.d}ms ${s.e} ${s.n} ${s.f}}
@@ -165,7 +165,7 @@ ${s.f === 'flex: 1' ? '.i{flex:1}' : s.f.startsWith('item') ? '.i2{flex:2}' : ''
   },
   /* ───────── 9 · Bootstrap grid ───────── */
   {
-    id: 'bsgrid', n: 9, at: 'class="col-sm-8"', title: 'Bootstrap grid: columns stack, then sit side by side', bs: true, vw: true,
+    id: 'bsgrid', ch: 'Bootstrap: grid & utilities', at: 'class="col-sm-8"', title: 'Bootstrap grid: columns stack, then sit side by side', bs: true, vw: true,
     ctl: [sel('p', 'column classes', ['col  |  col  |  col', 'col-sm-8  |  col-sm-4', 'col-12 col-md-8  |  col-12 col-md-4', 'col-6 col-md-3  |  col-6 col-md-3  |  col-12 col-md-6', 'col-12 col-md-8 col-lg-6  |  col-6 col-lg-3  |  col-6 col-lg-3']), sel('g', 'gutter', ['g-2', 'g-0', 'g-4'])],
     body: (s) => `<div class="mb-2"><span class="badge text-bg-dark"><span class="d-sm-none">xs · below 576px</span><span class="d-none d-sm-inline d-md-none">sm · 576px and up</span><span class="d-none d-md-inline d-lg-none">md · 768px and up</span><span class="d-none d-lg-inline">lg · 992px and up</span></span></div><div class="container"><div class="row ${s.g}">${s.p.split('|').map((c) => c.trim()).map((c, i) => `<div class="${c}"><div class="p-2 text-white rounded" style="background:${['#2563eb', '#7c3aed', '#0891b2'][i]};font:600 12px monospace">${c}</div></div>`).join('')}</div></div>`,
     css: () => '.container{padding:6px;background:#f1f5f9;border-radius:6px}',
@@ -173,7 +173,7 @@ ${s.f === 'flex: 1' ? '.i{flex:1}' : s.f.startsWith('item') ? '.i2{flex:2}' : ''
     note: () => 'The row has 12 units per line. A column class like col-md-8 means "take 8 of 12 from the md breakpoint up"; below it, the column is full width and stacks. Try Phone, Tablet and Desktop.',
   },
   {
-    id: 'imgfluid', n: 9, at: 'class="img-fluid"', title: 'img-fluid: images that shrink with the screen', bs: true, vw: true,
+    id: 'imgfluid', ch: 'Bootstrap: grid & utilities', at: 'class="img-fluid"', title: 'img-fluid: images that shrink with the screen', bs: true, vw: true,
     ctl: [sel('c', 'image class', ['(none)', 'img-fluid', 'w-100', 'img-fluid rounded-circle', 'img-thumbnail'])],
     body: (s) => `<img src="${SVG(900, 260, '#0f766e', '900 × 260 image')}" ${s.c === '(none)' ? '' : `class="${s.c}"`} alt="demo">`,
     css: () => '',
@@ -182,7 +182,7 @@ ${s.f === 'flex: 1' ? '.i{flex:1}' : s.f.startsWith('item') ? '.i2{flex:2}' : ''
   },
   /* ───────── 10 · Bootstrap navbar ───────── */
   {
-    id: 'navbar', n: 10, at: 'navbar-expand-md navbar-light', title: 'Navbar: collapses into a hamburger below the breakpoint', bs: true, vw: true, h: 230,
+    id: 'navbar', ch: 'Bootstrap: components & workflow', at: 'navbar-expand-md navbar-light', title: 'Navbar: collapses into a hamburger below the breakpoint', bs: true, vw: true, h: 230,
     ctl: [sel('x', 'expand class', ['navbar-expand-md', 'navbar-expand-sm', 'navbar-expand-lg', '(no expand class)'])],
     body: (s) => `<nav class="navbar ${s.x === '(no expand class)' ? '' : s.x} navbar-light bg-light rounded"><div class="container-fluid"><a class="navbar-brand" href="#">Navbar</a><button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nv" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button><div class="collapse navbar-collapse" id="nv"><ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link active" href="#">Home</a></li><li class="nav-item"><a class="nav-link" href="#">Pricing</a></li><li class="nav-item"><a class="nav-link" href="#">About</a></li></ul></div></div></nav><p class="small text-muted mt-2">Tap the hamburger to open the collapsed menu.</p>`,
     css: () => '',
@@ -190,7 +190,7 @@ ${s.f === 'flex: 1' ? '.i{flex:1}' : s.f.startsWith('item') ? '.i2{flex:2}' : ''
     note: (s) => s.x === '(no expand class)' ? 'Without an expand class the navbar is always collapsed behind the hamburger.' : `${s.x} keeps the links in a row from that width up; below it they hide behind the hamburger button. Switch Phone, Tablet and Desktop.`,
   },
   {
-    id: 'btn', n: 10, at: 'class="btn btn-primary"', title: 'Buttons: variants and sizes', bs: true,
+    id: 'btn', ch: 'Bootstrap: components & workflow', at: 'class="btn btn-primary"', title: 'Buttons: variants and sizes', bs: true,
     ctl: [sel('v', 'variant', ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'light', 'dark', 'link']), sel('s', 'size', ['(default)', 'btn-sm', 'btn-lg']), { id: 'o', label: 'outline', check: true, val: false }],
     body: (s) => { const c = `btn ${s.o === '1' && s.v !== 'link' ? 'btn-outline-' : 'btn-'}${s.v}${s.s === '(default)' ? '' : ' ' + s.s}`; return `<button type="button" class="${c}">Button</button> <button type="button" class="${c}" disabled>Disabled</button>`; },
     css: () => '', code: (s) => `<button class="btn ${s.o === '1' && s.v !== 'link' ? 'btn-outline-' : 'btn-'}${s.v}${s.s === '(default)' ? '' : ' ' + s.s}">Button</button>`,
@@ -251,10 +251,10 @@ function build(d: Demo): HTMLElement {
 }
 
 /** Puts a live visual under every matching code block of the open lesson. */
-export function mountViz(root: HTMLElement, n: number) {
+export function mountViz(root: HTMLElement, chapter: string) {
   disposeViz();
   const codes = [...root.querySelectorAll<HTMLElement>('.t-code')];
-  DEMOS.filter((d) => d.n === n).forEach((d) => {
+  DEMOS.filter((d) => d.ch === chapter).forEach((d) => {
     const host = codes.find((c) => !c.classList.contains('filecode') && (c.querySelector('.t-code-body')?.textContent || '').includes(d.at));
     if (!host || host.nextElementSibling?.classList.contains('viz')) return;
     host.after(build(d));

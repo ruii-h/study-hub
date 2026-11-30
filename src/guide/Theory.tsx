@@ -147,7 +147,7 @@ export default function Theory() {
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); }), { root: sc, rootMargin: '-10% 0px -75% 0px' });
     if (list.length >= 2) b.querySelectorAll('.t-section[id]').forEach((s) => io.observe(s));
     g.api?.mountDemos?.([...b.querySelectorAll('.demo-slot')]);
-    g.api?.mountViz?.(b, cur);
+    g.api?.mountViz?.(b, lesson.title);
     if (p?.sec) pend.current = { sec: p.sec, q: p.q }; else if (p?.y) setTimeout(() => { sc.scrollTop = p.y!; }, 30);
     else if (ST.yn === cur && ST.y > 50) setTimeout(() => { sc.scrollTop = ST.y; }, 350);
     (window as any).loadTheory = (n: number) => {

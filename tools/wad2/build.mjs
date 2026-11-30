@@ -9,8 +9,8 @@ const dec = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;
 // ---- chapter plan: [track title, [[group, icon, tag, blurb], ...]]
 const BLURB = {
   'Start here': 'Scope, exam format and how the four layers fit together.',
-  'HTML': 'Tags, inputs, semantic elements and meta tags.',
-  'JavaScript & web APIs': 'Events, promises, async/await, fetch and what an API is.',
+  'HTML': 'Start here: scope, exam format and the big picture, then tags, inputs, semantic elements and meta tags.',
+  'JavaScript & web APIs': 'The full stack from HTML to database, then events, promises, async/await, fetch and what an API is.',
   'CSS core': 'Attaching CSS, selectors, specificity, the box model, units, text and display.',
   'CSS layout': 'Positioning, flexbox, grid and responsive design.',
   'CSS components & extras': 'Tables, links, lists, forms, variables, animations and pseudo-selectors.',
@@ -42,13 +42,16 @@ const BLURB = {
   'Code · Week 11 Pinia & routing': 'Full source of the Week 11 composable, MiniShop backend, stores, views and exercise solutions.',
   'Appendix': 'Pinia, router guards, and what each file in the course archive was used for.',
 };
+// 'Start here' is folded into the first two chapters, 'Tooling & exam rules' is dropped and 'Debugging & mistakes' closes the theory
+const REGROUP = { n0: 'HTML', n2: 'HTML', n3: 'JavaScript & web APIs' };
+W.THEORY.forEach((t) => { if (REGROUP[t.id]) t.group = REGROUP[t.id]; });
 const PLAN = [
-  ['🧭 Start & exam toolkit', 'yellow', [['Start here', '🧭'], ['Debugging & mistakes', '🐞'], ['Tooling & exam rules', '📋']]],
   ['🌐 Web foundations', 'blue', [['HTML', '🏷️'], ['JavaScript & web APIs', '⚙️']]],
   ['🎨 Styling', 'orange', [['CSS core', '🎯'], ['CSS layout', '📐'], ['CSS components & extras', '🧩'], ['Bootstrap: grid & utilities', '🧱'], ['Bootstrap: components & workflow', '🪟']]],
   ['💚 Vue', 'green', [['Vue basics', '🌱'], ['Vue directives', '🔀'], ['Vue logic & state', '🧠'], ['Vue components & routing', '🧭'], ['Vue composables & Pinia', '🍍'], ['Vue routing & guards', '🚦']]],
   ['🗄️ Data & servers', 'purple', [['Axios concepts', '📡'], ['Axios CRUD', '🔁'], ['Axios patterns', '🧰'], ['Express & MongoDB', '🍃']]],
   ['🧪 Testing', 'red', [['Testing concepts', '📖'], ['Unit testing with Vitest', '🔬'], ['Component & integration testing', '🧩'], ['E2E testing with Playwright', '🎭']]],
+  ['🐞 Exam toolkit', 'yellow', [['Debugging & mistakes', '🐞']]],
 ];
 const CHEAT_GROUPS = [['1 · CSS', '🎨', 'CSS'], ['2 · Bootstrap', '🧱', 'Bootstrap'], ['3 · Vue', '💚', 'Vue'], ['4 · Axios & backend', '📡', 'Axios & backend'], ['5 · Debugging & exam day', '🐞', 'Debugging & exam day']];
 const CODE = [['Code · Index', '🗂️'], ['Code · Week 2 CSS', '🎨'], ['Code · Week 3 Bootstrap', '🧱'], ['Code · Week 4 Vue basics', '🌱'], ['Code · Week 5 Lists & Axios', '📡'], ['Code · Week 6 Components', '🧩'], ['Code · Week 10 Testing', '🧪'], ['Code · Week 11 Pinia & routing', '🍍'], ['Appendix', '📎']];

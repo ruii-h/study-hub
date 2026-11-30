@@ -23,9 +23,30 @@ export function paintMcq(m: HTMLElement, sol: boolean) {
   const r = v.querySelector<HTMLElement>('.row'); if (r) r.hidden = sol;
 }
 
+/** Matching cards ("match each scenario to ..."): one dropdown per row, one "Check answers" for the card. data-ans = the right option number of each row. */
+export function paintMatch(m: HTMLElement, sol: boolean) {
+  const A = nums(m.dataset.ans), checked = m.dataset.checked === '1', done = checked || sol;
+  const rows = [...m.querySelectorAll<HTMLElement>('.mrow')]; let right = 0, any = false;
+  rows.forEach((r, i) => {
+    const s = r.querySelector('select')!; if (sol) s.value = String(A[i]);
+    const ok = +s.value === A[i]; if (ok) right++; if (s.value) any = true;
+    s.disabled = done; r.className = 'mrow ' + (sol ? 'right' : checked ? (ok ? 'right' : 'wrong') : s.value ? 'sel' : '');
+    const w = r.querySelector<HTMLElement>('.why'); if (w) w.hidden = !done;
+  });
+  const btn = m.querySelector<HTMLButtonElement>('.match-check'); if (btn) { btn.disabled = checked || !any; (btn.parentElement as HTMLElement).hidden = sol; }
+  const v = m.querySelector<HTMLElement>('.match-verdict'); if (!v) return;
+  v.hidden = !done; if (!done) return;
+  const all = right === rows.length;
+  v.className = 'verdict match-verdict ' + (sol || all ? 'ok' : 'no');
+  v.querySelector('.mcq-head')!.innerHTML = sol ? '<b>Solution:</b> every row is filled in.' : `<b>${all ? '✅ All correct.' : '❌ ' + right + ' of ' + rows.length + ' correct.'}</b> ${all ? '' : 'Wrong rows show the right answer.'}`;
+  const r = v.querySelector<HTMLElement>('.row'); if (r) r.hidden = sol;
+}
+
 /** One listener on the page body handles every card in it. Returns a cleanup function. */
 export function wireMcq(root: HTMLElement, isSol: () => boolean) {
   const onChange = (e: Event) => {
+    const sl = (e.target as HTMLElement).closest<HTMLSelectElement>('.mrow select');
+    if (sl) { const mm = sl.closest<HTMLElement>('.match')!; paintMatch(mm, isSol()); return; }
     const inp = e.target as HTMLInputElement; const m = inp.closest<HTMLElement>('.mcq'); if (!m || !inp.matches('.mcq-o input')) return;
     const i = [...m.querySelectorAll('.mcq-o')].indexOf(inp.closest('.mcq-o')!);
     let sel = nums(m.dataset.sel);
@@ -33,6 +54,8 @@ export function wireMcq(root: HTMLElement, isSol: () => boolean) {
     m.dataset.sel = sel.join(','); paintMcq(m, isSol());
   };
   const onClick = (e: Event) => {
+    const mb = (e.target as HTMLElement).closest<HTMLElement>('.match-check, .match-retry');
+    if (mb) { const mm = mb.closest<HTMLElement>('.match')!; if (mb.classList.contains('match-check')) mm.dataset.checked = '1'; else { mm.dataset.checked = ''; mm.querySelectorAll('select').forEach((s) => { s.value = ''; }); } paintMatch(mm, isSol()); return; }
     const b = (e.target as HTMLElement).closest<HTMLElement>('.mcq-check, .mcq-retry'); if (!b) return;
     const m = b.closest<HTMLElement>('.mcq')!;
     if (b.classList.contains('mcq-check')) m.dataset.checked = '1'; else { m.dataset.checked = ''; m.dataset.sel = ''; }
@@ -42,4 +65,4 @@ export function wireMcq(root: HTMLElement, isSol: () => boolean) {
   return () => { root.removeEventListener('change', onChange); root.removeEventListener('click', onClick); };
 }
 
-export const paintAll = (root: HTMLElement, sol: boolean) => root.querySelectorAll<HTMLElement>('.mcq').forEach((m) => paintMcq(m, sol));
+export const paintAll = (root: HTMLElement, sol: boolean) => { root.querySelectorAll<HTMLElement>('.mcq').forEach((m) => paintMcq(m, sol)); root.querySelectorAll<HTMLElement>('.match').forEach((m) => paintMatch(m, sol)); };
