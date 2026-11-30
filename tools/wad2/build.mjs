@@ -144,10 +144,21 @@ function fix(html) {
 }
 
 // ---- assemble lessons
+// short overview shown at the top of each code archive chapter (replaces the "In this chapter" tiles)
+const OVERVIEW = {
+  'Week 1 HTML & JS': 'Five small pages: HTML tags and forms, semantic tags, a default select option, debugging with DevTools and a fetch() GET and POST. Each Q shows the question from the slides above its code.',
+  'Week 2 CSS': 'Thirty-one pages in the order of the lecture: the three ways to attach CSS, selectors and the cascade, text, colours and the box model, then tables, links, positioning, Flexbox and Grid. Use the dropdown to jump to a Q, and the arrows to step through them.',
+  'Week 3 Bootstrap': 'Twenty-three pages, from the starter template and the 12-column grid to utilities, buttons, dropdowns, cards, carousels, forms, navs and navbars. The last few Qs combine them into a full page.',
+  'Week 4 Vue basics': 'The first Vue Qs: components, data binding, v-if, v-bind, v-model, class and style binding, then routing with a parameter and a redirect. The app shell at the end holds the menu, router and main files that every Q plugs into.',
+  'Week 5 Lists & Axios': 'Event handling, computed properties and form binding, then v-for for lists and tables, and finally async/await with Axios GET, POST, PUT and DELETE against the Blog Service. The app shell at the end is shared by all of them.',
+  'Week 6 Components': 'Splitting a page into components: props, slots, emitting events, global registration, localStorage and watchers, with the Blog Service reused in the exercises. The app shell at the end holds the menu, router and main files.',
+  'Week 10 Testing': 'Five test projects: Vitest unit tests, component and integration tests for the student components, a test of emitted events, and two Playwright end-to-end tests. Each Q lists the source files next to their test files.',
+  'Week 11 Pinia & routing': 'The MiniShop app built up in layers: a composable, the Express mock API, the Pinia stores, the app shell and views, then the exercise solutions. The last section extends it with an admin-only route.',
+};
 const lessons = chapters.map((c) => {
   const sec = (x) => `<div class="t-section reveal" id="${x.id}"><div aria-level="2" class="t-h2" role="heading"><span class="t-num">${c.dn}.${x.m}</span>${x.title}</div>${x.sub ? `<div class="sub">${x.sub}</div>` : ''}${fix(x.html)}</div>`;
   const plain = (t) => t.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
-  const road = c.secs.length >= 3 ? `<div class="road"><div class="road-t">🗺️ In this chapter</div><div class="flow">${c.secs.map((x, i) => `${i ? '<i>→</i>' : ''}<span><b>${i + 1}</b>${plain(x.title).length > 46 ? esc(plain(x.title).slice(0, 44)) + '…' : x.title.replace(/<[^>]+>/g, '')}</span>`).join('')}</div></div>` : '';
+  const road = c.scope === 'code' ? (OVERVIEW[c.title] ? `<div class="t-callout info"><p>${OVERVIEW[c.title]}</p></div>` : '') : c.secs.length >= 3 ? `<div class="road"><div class="road-t">🗺️ In this chapter</div><div class="flow">${c.secs.map((x, i) => `${i ? '<i>→</i>' : ''}<span><b>${i + 1}</b>${plain(x.title).length > 46 ? esc(plain(x.title).slice(0, 44)) + '…' : x.title.replace(/<[^>]+>/g, '')}</span>`).join('')}</div></div>` : '';
   return { n: c.n, dn: c.dn, pick: c.scope === 'code' || undefined, title: c.title, tag: c.tag, icon: c.icon, goal: c.blurb, subtitle: c.blurb, html: `${road}${c.secs.map(sec).join('')}` };
 });
 
