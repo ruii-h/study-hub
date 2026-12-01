@@ -142,6 +142,7 @@ function fix(html) {
   h = h.replace(/<details>/g, '<details class="wd">');
   h = mapText(h, (t) => t.replace(/Ex4.vue-style exercises/g, 'Week 4 Q13-style exercises').replace(/\bWk(\d+)\b/g, 'Week $1').replace(/Wk10a, 10b and 10c slides/g, 'Week 10 Slides').replace(/Wk10a slides/g, 'Week 10 Slides').replace(/^wk5 example$/g, 'Week 5 Q1–Q20 files'));
   h = linkUrls(h);
+  h = mapText(h, (t) => t.replace(/\[(CSS Quiz[^\]<]*)\]/g, (m, tag) => '[<a class="ml" href="#mock5" data-mock="5">' + tag + '</a>]')); // CSS Quiz tags open Quiz 5
   const MOCK = { 26: 11, 24: 13 }; // lab-test file tags open that paper in Exam Practice
   h = mapText(h, (t) => t.replace(/\[(LT(26|24)[^\]<]*)\]/g, (m, tag, y) => '[<a class="ml" href="#mock' + MOCK[y] + '" data-mock="' + MOCK[y] + '">' + tag + '</a>]'));
   h = h.replace(/ chapter \(§8\)/g, ' chapters').replace(/§(\d+)(?:\.\d+)?/g, (m, n) => CHAP_OF[n] || m);

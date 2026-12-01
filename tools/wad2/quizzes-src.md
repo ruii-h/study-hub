@@ -2325,3 +2325,211 @@ Match the responsibility to the correct feature:
 | API communication | **7 (Axios)** | HTTP client for calling APIs |
 | Test complete user workflows | **5 (Playwright)** | End-to-end browser testing |
 | Child component → Parent component communication | **4 (Emits)** | Events emitted upward from child to parent |
+
+---
+
+# QUIZ 5 – CSS Quiz (Kahoot, Week 2)
+
+## Q1
+Which CSS selector has the highest specificity priority when styling an element?
+
+- ❌ Universal selector `*`
+  **Wrong.** The universal selector has a score of (0,0,0): the easiest to override.
+- ❌ Element selector e.g. `p`
+  **Wrong.** An element (or pseudo-element) scores (0,0,1), the lowest non-zero weight.
+- ✅ Id selector e.g. `#id`
+  **Right.** An id scores (1,0,0), more than any number of classes or elements.
+- ❌ Class selector e.g. `.cls`
+  **Wrong.** A class, attribute selector or pseudo-class scores (0,1,0), lower than an id.
+
+**Lesson (specificity):**
+
+| Selector type | Example | Score (ID, Class, Element) | Rank |
+|---|---|---|---|
+| ID | `#header` | (1, 0, 0) | 1 (highest) |
+| Class / attribute / pseudo-class | `.btn`, `[type="text"]`, `:hover` | (0, 1, 0) | 2 |
+| Element / pseudo-element | `p`, `div`, `::before` | (0, 0, 1) | 3 |
+| Universal | `*` | (0, 0, 0) | 4 (lowest) |
+
+**Exam traps:** an inline `style="…"` beats an id. `!important` overrides every score (it is a declaration flag, not a selector score). Combinators (` `, `>`, `+`, `~`) add nothing. On a tie, the **later rule** wins.
+
+---
+
+## Q2
+How does `box-sizing: border-box` alter an element's dimensional calculations?
+
+- ❌ Adds padding outside the specified width
+  **Wrong.** That is `content-box` (the default).
+- ✅ Includes padding and border inside the specified width and height
+  **Right.** With `border-box` the width you set is the final rendered width; the content area shrinks to make room.
+- ❌ Removes borders from total element dimensions
+  **Wrong.** Borders are still drawn; they are just counted inside the width.
+- ❌ Converts margin spacing into padding automatically
+  **Wrong.** Margin is always outside the box and is never converted.
+
+**Lesson (`width: 200px`, `padding: 20px`, `border: 5px`):**
+
+| | `content-box` (default) | `border-box` (recommended) |
+|---|---|---|
+| Width applies to | content only | content + padding + border |
+| Content width | 200px | 150px (adjusted) |
+| Total rendered width | 200 + 40 + 10 = **250px** | **200px** |
+| Effect | element becomes larger than specified | element stays the size you set |
+
+---
+
+## Q3
+In `grid-template-columns: 200px 1fr 3fr;`, what does `1fr` represent?
+
+- ❌ 1 fixed resolution pixel
+  **Wrong.** `fr` is not a pixel; it stands for "fractional unit".
+- ❌ 1 unit relative to font size
+  **Wrong.** That describes `em` / `rem`.
+- ❌ 1 percent of screen height
+  **Wrong.** That would be `1vh`.
+- ✅ 1 fraction of available container space
+  **Right.** `fr` divides only the **remaining** free space after fixed tracks and gaps.
+
+**Lesson (container 1200px, gap 20px):** fixed 200px first, then free space = 1200 − 200 − (20 + 20) = 960px. Total fractions = 1 + 3 = 4, so `1fr` = ¼ × 960 = **240px** and `3fr` = ¾ × 960 = **720px**.
+
+| | `fr` | `%` |
+|---|---|---|
+| Calculation base | remaining space after fixed tracks and gaps | total container width |
+| With a px column | adjusts around it | ignores it, so it can overflow |
+| Example | `200px 1fr 3fr` fits | `200px 25% 75%` = 200 + 100% → overflow |
+
+**Trap:** a column will not shrink below its content width by default; use `minmax(0, 1fr)` to allow it.
+
+---
+
+## Q4
+An element with `position: absolute` is removed from the normal document flow.
+
+- ✅ True
+  **Right.** It no longer takes up space; its neighbours close up as if it were not there. It is placed relative to its nearest positioned (non-`static`) ancestor.
+- ❌ False
+  **Wrong.** Only `static` and `relative` stay in the normal flow.
+
+**Lesson (positioning keywords):**
+
+| Value | Positioned relative to | In normal flow? | Takes up space? |
+|---|---|---|---|
+| `static` (default) | n/a | yes | yes |
+| `relative` | its own normal position | yes | yes (original space kept) |
+| `absolute` | nearest positioned ancestor | **no** | **no** |
+| `fixed` | the viewport | **no** | **no** (stays on scroll) |
+| `sticky` | nearest scrolling ancestor | yes, until it sticks | yes, before sticking |
+
+**Traps:** `z-index` only works on positioned elements; `sticky` needs an offset such as `top: 0`.
+
+---
+
+## Q5
+Based on the CSS box model, order the following from the outermost (1) to the innermost (4); i.e. 1 contains 2, which contains 3, which contains 4.
+
+| Item | Answer | Why |
+|---|---|---|
+| Content | **4** | The text or image itself: innermost |
+| Padding | **3** | Space between the content and the border |
+| Border | **2** | Wraps the padding and content |
+| Margin | **1** | Outermost space, outside the border |
+
+**Order:** Margin → Border → Padding → Content.
+
+---
+
+## Q6
+Which property must be set on a `<table>` for text truncation (`text-overflow: ellipsis`) to work in cells?
+
+- ✅ `table-layout: fixed;`
+  **Right.** With `fixed`, column widths come from the table width and first row, so cells can be narrower than their text and the ellipsis can appear.
+- ❌ `border-collapse: collapse;`
+  **Wrong.** It only merges cell borders into one line.
+- ❌ `display: inline-table;`
+  **Wrong.** It changes how the table sits in the line, not how cells are sized.
+- ❌ `box-sizing: border-box;`
+  **Wrong.** It changes how width is counted, not table layout.
+
+**Lesson:** the cell also needs all of these together: `max-width` (or a fixed width), `white-space: nowrap`, `overflow: hidden` and `text-overflow: ellipsis`. Setting only `text-overflow: ellipsis` does nothing. Other table basics: `border-collapse: collapse` avoids double borders, `tr:hover` highlights a row, `tr:nth-child(even)` gives stripes.
+
+---
+
+## Q7
+If a flex container is set to `flex-direction: column`, which property controls the HORIZONTAL alignment of the flex items?
+
+- ✅ `align-items`
+  **Right.** With `column` the main axis is vertical, so the cross axis is horizontal, and `align-items` works on the cross axis.
+- ❌ `justify-content`
+  **Wrong.** It aligns along the main axis, which is now vertical.
+- ❌ `text-align`
+  **Wrong.** It aligns text inside each item, not the items in the container.
+- ❌ `flex-wrap`
+  **Wrong.** It only decides whether items wrap onto new lines.
+
+**Lesson:** do not memorise "horizontal vs vertical", memorise **main vs cross**.
+
+| `flex-direction` | Main axis | `justify-content` aligns | `align-items` aligns |
+|---|---|---|---|
+| `row` (default) | horizontal | horizontally | vertically |
+| `column` | vertical | vertically | **horizontally** |
+
+---
+
+## Q8
+In `grid-template-columns: repeat(4, 1fr);`, which rule spans an element across the FULL grid width?
+
+- ❌ `grid-column: 1 / 4;`
+  **Wrong.** Line 4 is the start of the last column, so this spans only 3 columns.
+- ✅ `grid-column: 1 / -1;`
+  **Right.** `-1` means the last grid line, so the item spans from the first line to the last, however many columns there are.
+- ❌ `grid-column: span 4 / 0;`
+  **Wrong.** Not a valid line pair; there is no line 0.
+- ❌ `grid-column: 1 / max;`
+  **Wrong.** `max` is not a valid grid line value.
+
+**Lesson:** N columns have **N + 1** vertical lines, numbered from 1 (not 0). The end line is exclusive (the item stops before it). With 4 columns the lines are 1 2 3 4 5, so `1 / 5` and `1 / -1` both span everything.
+
+---
+
+## Q9
+Which classes make a column take 50% width on tablets (768px and up) but stack full-width on mobile?
+
+- ❌ `col-sm-6`
+  **Wrong.** `sm` starts at 576px, so it is already 50% on large phones.
+- ✅ `col-md-6`
+  **Right.** `md` starts at 768px: 6 of 12 columns = 50%. Below 768px no rule applies, so the column stacks at 100%.
+- ❌ `col-lg-6`
+  **Wrong.** `lg` starts at 992px, so tablets would still be stacked.
+- ❌ `col-6`
+  **Wrong.** With no breakpoint it is 50% at every width, including mobile.
+
+**Lesson (Bootstrap breakpoints, mobile-first, 12 columns per row):**
+
+| Class | Extra small | Small | Medium | Large | Extra large | XXL |
+|---|---|---|---|---|---|---|
+| Prefix | `col-*` | `col-sm-*` | `col-md-*` | `col-lg-*` | `col-xl-*` | `col-xxl-*` |
+| From | < 576px | 576px | 768px | 992px | 1200px | 1400px |
+
+---
+
+## Q10
+Given the code below, what do you expect to see when the screen is 700px wide?
+
+```html
+<div class="container border border-dark p-3">
+  <div class="row g-2">
+    <div class="col-12 col-md-8 col-lg-6 bg-primary text-white p-3">Box A</div>
+    <div class="col-6 col-md-4 col-lg-3 bg-secondary text-white p-3">Box B</div>
+    <div class="col-6 col-md-12 col-lg-3 bg-success text-white p-3">Box C</div>
+  </div>
+</div>
+```
+
+- ❌ Boxes A, B and C are all on the same row.
+  **Wrong.** Box A is 12 of 12 columns, so it fills a row alone.
+- ❌ Boxes A, B and C are all on different rows.
+  **Wrong.** B and C are 6 + 6 = 12, so they fit side by side.
+- ❌ Boxes A and B on first row, box C on second row
+  **Wrong.** A takes the whole first row, so B cannot join it.
+- ✅ Box A on first row, boxes B and C on second row.
+  **Right.** 700px is below `md` (768px), so the `col-md-*` and `col-lg-*` classes do not apply. Only the base classes count: A is `col-12`, B and C are `col-6` each.
