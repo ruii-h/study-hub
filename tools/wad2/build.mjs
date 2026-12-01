@@ -29,6 +29,7 @@ const BLURB = {
   'Axios concepts': 'Promises, the four methods, the response object and JSON shape.',
   'Axios CRUD': 'GET, POST, PUT and DELETE with worked code.',
   'Axios patterns': 'Headers, .env keys, CORS, the full CRUD skeleton and a mini project.',
+  'Finals': 'The exam format and marks, what to do first, and the CSS and testing topics the briefing named.',
   'Debugging & mistakes': 'Symptom to fix tables and the traps found in the course files.',
   'Tooling & exam rules': 'Running lab projects, marking rules and the rules found in the question scripts.',
   'Code · Index': 'The syllabus code index and the shared Bootstrap shell.',
@@ -52,7 +53,7 @@ const PLAN = [
   ['🗄️ Data & servers', 'purple', [['Axios concepts', '📡'], ['Axios CRUD', '🔁'], ['Axios patterns', '🧰']]],
   ['🧪 Testing', 'red', [['Unit testing with Vitest', '🔬'], ['Component & integration testing', '🧩'], ['E2E testing with Playwright', '🎭']]],
   ['🍍 Vue II: state & routing', 'green', [['Vue composables & Pinia', '🍍'], ['Vue routing & guards', '🚦']]],
-  ['🐞 Exam toolkit', 'yellow', [['Debugging & mistakes', '🐞']]],
+  ['🐞 Exam toolkit', 'yellow', [['Debugging & mistakes', '🐞'], ['Finals', '🏁']]],
 ];
 const CHEAT_GROUPS = [['1 · CSS', '🎨', 'CSS'], ['2 · Bootstrap', '🧱', 'Bootstrap'], ['3 · Vue', '💚', 'Vue'], ['4 · Axios & backend', '📡', 'Axios & backend'], ['5 · Debugging & exam day', '🐞', 'Debugging & exam day']];
 const CODE = [['Code · Index', '🗂️'], ['Code · Week 1 HTML & JS', '🌐'], ['Code · Week 2 CSS', '🎨'], ['Code · Week 3 Bootstrap', '🧱'], ['Code · Week 4 Vue basics', '🌱'], ['Code · Week 5 Lists & Axios', '📡'], ['Code · Week 6 Components', '🧩'], ['Code · Week 10 Testing', '🧪'], ['Code · Week 11 Pinia & routing', '🍍'], ['Appendix', '📎']];
