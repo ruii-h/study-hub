@@ -23,10 +23,9 @@ const BLURB = {
   'Vue components & routing': 'Props, slots, emits, Vue Router and the Options API.',
   'Vue composables & Pinia': 'Week 11: composables, why a store, Pinia state/getters/actions, the MiniShop example and persistence.',
   'Vue routing & guards': 'Week 11: route params, redirects, router.push, navigation guards, the exercises and a recap.',
-  'Testing concepts': 'Week 10: verification vs validation, regression, TDD, load testing and the three test types.',
-  'Unit testing with Vitest': 'describe, it, expect, running Vitest, matchers and choosing test cases.',
-  'Component & integration testing': 'Vue component tests, stubs, fragile vs robust tests, integration tests and emitted events.',
-  'E2E testing with Playwright': 'The tool landscape, installing and recording tests, reading a test and testing a Vue form.',
+  'Unit testing with Vitest': 'Verification vs validation, regression and TDD, then describe, it, expect, running Vitest, matchers and choosing test cases.',
+  'Component & integration testing': 'The three test types compared, then Vue component tests, stubs, fragile vs robust tests, integration tests and emitted events.',
+  'E2E testing with Playwright': 'Load testing, then the tool landscape, installing and recording tests, reading a test and testing a Vue form.',
   'Axios concepts': 'Promises, the four methods, the response object and JSON shape.',
   'Axios CRUD': 'GET, POST, PUT and DELETE with worked code.',
   'Axios patterns': 'Headers, .env keys, CORS, the full CRUD skeleton and a mini project.',
@@ -44,14 +43,14 @@ const BLURB = {
   'Appendix': 'Pinia, router guards, and what each file in the course archive was used for.',
 };
 // 'Start here' is folded into the first two chapters, 'Tooling & exam rules' is dropped and 'Debugging & mistakes' closes the theory
-const REGROUP = { n0: 'HTML', n2: 'HTML', n3: 'HTML', n3s: 'HTML', n3g: 'HTML' };
+const REGROUP = { n0: 'HTML', n2: 'HTML', n3: 'HTML', n3s: 'HTML', n3g: 'HTML', w10a: 'Unit testing with Vitest', w10b: 'Unit testing with Vitest', w10d: 'Component & integration testing', w10c: 'E2E testing with Playwright' };
 W.THEORY.forEach((t) => { if (REGROUP[t.id]) t.group = REGROUP[t.id]; });
 const PLAN = [
   ['🌐 Web foundations', 'blue', [['HTML', '🏷️'], ['JavaScript & web APIs', '⚙️']]],
   ['🎨 Styling', 'orange', [['CSS core', '🎯'], ['CSS layout', '📐'], ['CSS components & extras', '🧩'], ['Bootstrap: grid & utilities', '🧱'], ['Bootstrap: components & workflow', '🪟']]],
   ['💚 Vue', 'green', [['Vue basics', '🌱'], ['Vue directives', '🔀'], ['Vue logic & state', '🧠'], ['Vue components & routing', '🧭']]],
   ['🗄️ Data & servers', 'purple', [['Axios concepts', '📡'], ['Axios CRUD', '🔁'], ['Axios patterns', '🧰']]],
-  ['🧪 Testing', 'red', [['Testing concepts', '📖'], ['Unit testing with Vitest', '🔬'], ['Component & integration testing', '🧩'], ['E2E testing with Playwright', '🎭']]],
+  ['🧪 Testing', 'red', [['Unit testing with Vitest', '🔬'], ['Component & integration testing', '🧩'], ['E2E testing with Playwright', '🎭']]],
   ['🍍 Vue II: state & routing', 'green', [['Vue composables & Pinia', '🍍'], ['Vue routing & guards', '🚦']]],
   ['🐞 Exam toolkit', 'yellow', [['Debugging & mistakes', '🐞']]],
 ];
