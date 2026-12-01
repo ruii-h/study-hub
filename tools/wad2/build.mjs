@@ -45,7 +45,7 @@ const BLURB = {
   'Appendix': 'Pinia, router guards, and what each file in the course archive was used for.',
 };
 // 'Start here' is folded into the first two chapters, 'Tooling & exam rules' is dropped and 'Debugging & mistakes' closes the theory
-const REGROUP = { n0: 'HTML', n2: 'HTML', n3: 'HTML', n3s: 'HTML' };
+const REGROUP = { n0: 'HTML', n2: 'HTML', n3: 'HTML', n3s: 'HTML', n3g: 'HTML' };
 W.THEORY.forEach((t) => { if (REGROUP[t.id]) t.group = REGROUP[t.id]; });
 const PLAN = [
   ['🌐 Web foundations', 'blue', [['HTML', '🏷️'], ['JavaScript & web APIs', '⚙️']]],
