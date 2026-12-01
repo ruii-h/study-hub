@@ -30,7 +30,6 @@ const BLURB = {
   'Axios concepts': 'Promises, the four methods, the response object and JSON shape.',
   'Axios CRUD': 'GET, POST, PUT and DELETE with worked code.',
   'Axios patterns': 'Headers, .env keys, CORS, the full CRUD skeleton and a mini project.',
-  'Beyond the syllabus': 'Optional and not examined: Express structure, MongoDB with Mongoose, EJS.',
   'Debugging & mistakes': 'Symptom to fix tables and the traps found in the course files.',
   'Tooling & exam rules': 'Running lab projects, marking rules and the rules found in the question scripts.',
   'Code · Index': 'The syllabus code index and the shared Bootstrap shell.',
@@ -55,7 +54,6 @@ const PLAN = [
   ['🧪 Testing', 'red', [['Testing concepts', '📖'], ['Unit testing with Vitest', '🔬'], ['Component & integration testing', '🧩'], ['E2E testing with Playwright', '🎭']]],
   ['🍍 Vue II: state & routing', 'green', [['Vue composables & Pinia', '🍍'], ['Vue routing & guards', '🚦']]],
   ['🐞 Exam toolkit', 'yellow', [['Debugging & mistakes', '🐞']]],
-  ['📎 Optional', 'purple', [['Beyond the syllabus', '📎']]],
 ];
 const CHEAT_GROUPS = [['1 · CSS', '🎨', 'CSS'], ['2 · Bootstrap', '🧱', 'Bootstrap'], ['3 · Vue', '💚', 'Vue'], ['4 · Axios & backend', '📡', 'Axios & backend'], ['5 · Debugging & exam day', '🐞', 'Debugging & exam day']];
 const CODE = [['Code · Index', '🗂️'], ['Code · Week 1 HTML & JS', '🌐'], ['Code · Week 2 CSS', '🎨'], ['Code · Week 3 Bootstrap', '🧱'], ['Code · Week 4 Vue basics', '🌱'], ['Code · Week 5 Lists & Axios', '📡'], ['Code · Week 6 Components', '🧩'], ['Code · Week 10 Testing', '🧪'], ['Code · Week 11 Pinia & routing', '🍍'], ['Appendix', '📎']];
@@ -110,7 +108,7 @@ const codeBox = (l, body, head) => '<div class="t-code' + (head ? ' filecode' : 
 const CALLOUT = { tip: 'success', warning: 'warn', mistake: 'danger', gap: 'info', fix: 'info' };
 // "§7.3" style numbers belong to the old standalone page: say the topic instead (README: write the title, never a number)
 const TITLE_OF = {}; W.THEORY.forEach((t) => { TITLE_OF[t.id] = t.title; });
-const CHAP_OF = { 3: 'JavaScript', 5: 'CSS', 6: 'Bootstrap', 7: 'Vue', 8: 'Axios', 9: 'Exam Practice', 10: 'Beyond the syllabus', 13: 'Setup', 14: 'Common Mistakes and Debugging', 15: 'Exam Practice' };
+const CHAP_OF = { 3: 'JavaScript', 5: 'CSS', 6: 'Bootstrap', 7: 'Vue', 8: 'Axios', 9: 'Exam Practice', 10: 'Axios', 13: 'Setup', 14: 'Common Mistakes and Debugging', 15: 'Exam Practice' };
 function fix(html) {
   let h = html;
   h = h.replace(/\bWk(\d+[a-c]?) slides\b/g, 'Week $1 Slides');

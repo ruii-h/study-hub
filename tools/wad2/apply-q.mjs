@@ -17,7 +17,7 @@ const linkable = new Set(NEWCODE.map((e) => e.id));
 const log = { unresolved: new Map(), changed: 0 };
 const bad = (k) => log.unresolved.set(k, (log.unresolved.get(k) || 0) + 1);
 
-const CTX = { 'Start here': null, HTML: 1, 'JavaScript & web APIs': 1, 'CSS core': 2, 'CSS layout': 2, 'CSS components & extras': 2, 'Bootstrap: grid & utilities': 3, 'Bootstrap: components & workflow': 3, 'Vue basics': 4, 'Vue directives': 4, 'Vue logic & state': 5, 'Vue components & routing': 6, 'Axios concepts': 5, 'Axios CRUD': 5, 'Axios patterns': 5, 'Beyond the syllabus': 5, 'Debugging & mistakes': null, 'Tooling & exam rules': null, 'Testing concepts': 10, 'Unit testing with Vitest': 10, 'Component & integration testing': 10, 'E2E testing with Playwright': 10, 'Vue composables & Pinia': 11, 'Vue routing & guards': 11 };
+const CTX = { 'Start here': null, HTML: 1, 'JavaScript & web APIs': 1, 'CSS core': 2, 'CSS layout': 2, 'CSS components & extras': 2, 'Bootstrap: grid & utilities': 3, 'Bootstrap: components & workflow': 3, 'Vue basics': 4, 'Vue directives': 4, 'Vue logic & state': 5, 'Vue components & routing': 6, 'Axios concepts': 5, 'Axios CRUD': 5, 'Axios patterns': 5, 'Debugging & mistakes': null, 'Tooling & exam rules': null, 'Testing concepts': 10, 'Unit testing with Vitest': 10, 'Component & integration testing': 10, 'E2E testing with Playwright': 10, 'Vue composables & Pinia': 11, 'Vue routing & guards': 11 };
 const ctxOf = (g) => { if (g in CTX) return CTX[g]; const m = /Week (\d+)/.exec(g); return m ? +m[1] : null; };
 
 const qlabel = (wk, q) => 'Week ' + wk + ' Q' + q;
