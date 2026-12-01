@@ -20,7 +20,7 @@ function outline(html: string): Sec[] {
     const h = /class="t-h2">([\s\S]*?)<\/div>/.exec(part);
     const items: Item[] = [];
     for (const m of part.matchAll(/<span class="cf-tag">([\s\S]*?)<\/span><h4>([\s\S]*?)<\/h4>/g)) items.push({ i: i++, chip: text(m[1]).replace(/^MOCK \d+ · /, ''), title: text(m[2]) });
-    secs.push({ id: 'msec' + k, title: h ? text(h[1]) : '', items });
+    secs.push({ id: 'msec' + k, title: h ? text(h[1].replace(/<span class="t-num">.*?<\/span>/, '')) : '', items });
   });
   return secs;
 }

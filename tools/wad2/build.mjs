@@ -143,7 +143,7 @@ function fix(html) {
   h = mapText(h, (t) => t.replace(/Ex4.vue-style exercises/g, 'Week 4 Q13-style exercises').replace(/\bWk(\d+)\b/g, 'Week $1').replace(/Wk10a, 10b and 10c slides/g, 'Week 10 Slides').replace(/Wk10a slides/g, 'Week 10 Slides').replace(/^wk5 example$/g, 'Week 5 Q1–Q20 files'));
   h = linkUrls(h);
   h = mapText(h, (t) => t.replace(/\[(CSS Quiz[^\]<]*)\]/g, (m, tag) => '[<a class="ml" href="#mock5" data-mock="5">' + tag + '</a>]')); // CSS Quiz tags open Quiz 5
-  const MOCK = { 26: 11, 24: 13 }; // lab-test file tags open that paper in Exam Practice
+  const MOCK = { 26: 12, 24: 14 }; // lab-test file tags open that paper in Exam Practice
   h = mapText(h, (t) => t.replace(/\[(LT(26|24)[^\]<]*)\]/g, (m, tag, y) => '[<a class="ml" href="#mock' + MOCK[y] + '" data-mock="' + MOCK[y] + '">' + tag + '</a>]'));
   h = h.replace(/ chapter \(§8\)/g, ' chapters').replace(/§(\d+)(?:\.\d+)?/g, (m, n) => CHAP_OF[n] || m);
   return h;
@@ -189,7 +189,7 @@ if (fs.existsSync('tools/wad2/practice-src.json')) {
     const names = [...new Set(PS.PRACTICE.map((x) => x.group).filter((g) => re.test(g)))];
     for (const g of names) {
       const items = PS.PRACTICE.filter((x) => x.group === g);
-      const html = items.map((x, i) => '<div class="t-section reveal"><div class="t-h2"><span class="t-num">' + (i + 1) + '</span>' + x.title + '</div>' + (x.subtitle ? '<div class="sub">' + x.subtitle + '</div>' : '') + fix(x.html) + relOf(x.id) + '</div>').join('');
+      const html = items.map((x, i) => '<div class="t-section reveal"><div class="t-h2">' + (/^Q\d/.test(x.title) ? '' : '<span class="t-num">' + (i + 1) + '</span>') + x.title + '</div>' + (x.subtitle ? '<div class="sub">' + x.subtitle + '</div>' : '') + fix(x.html) + relOf(x.id) + '</div>').join('');
       practiceMocks.push({ n: ++pn, title: short(g), grp, ico, sub, count: items.length, meta: '📚 ' + items.length + (items.length === 1 ? ' part' : ' parts') + (grp === 'Self-check questions' ? ' · open each answer after you have tried it' : ' · model answers are shown, so cover them and try first'), html });
     }
   }
