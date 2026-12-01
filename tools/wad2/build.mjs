@@ -29,7 +29,7 @@ const BLURB = {
   'Axios concepts': 'Promises, the four methods, the response object and JSON shape.',
   'Axios CRUD': 'GET, POST, PUT and DELETE with worked code.',
   'Axios patterns': 'Headers, .env keys, CORS, the full CRUD skeleton and a mini project.',
-  'Finals': 'Exam format and marks, what to write in full (Vue, Axios, CSS), short Bootstrap, no-code testing and an exam-day plan.',
+  'Finals': 'Exam format and marks, what to write in full (Vue, Axios, CSS), short Bootstrap, no-code testing worked open-ended and close-ended practice, and an exam-day plan.',
   'Debugging & mistakes': 'Symptom to fix tables and the traps found in the course files.',
   'Tooling & exam rules': 'Running lab projects, marking rules and the rules found in the question scripts.',
   'Code · Index': 'The syllabus code index and the shared Bootstrap shell.',
