@@ -134,6 +134,8 @@ function fix(html) {
   });
   h = h.replace(/<pre class="code"><code>([\s\S]*?)<\/code><\/pre>/g, (m, code) => `<div class="t-code"><div class="t-code-header"><span>${lang(code, '')}</span></div><div class="t-code-body" tabindex="0">${code.replace(/\n+$/, '')}</div></div>`);
   h = h.replace(/<pre>([\s\S]*?)<\/pre>/g, (m, code) => codeBox(lang(code, ''), code.replace(/^<code>|<\/code>$/g, '')));
+  // plain lists get the shared bulleted list style (a bare <ul> has no visible bullets in the guide)
+  h = h.replace(/<ul>/g, '<ul class="t-rule-list">');
   // callouts and quotes
   h = h.replace(/<div class="callout ([a-z]+)">([\s\S]*?)<\/div>/g, (m, c, b) => `<div class="t-callout ${CALLOUT[c] || 'info'}">${b}</div>`);
   h = h.replace(/<blockquote>([\s\S]*?)<\/blockquote>/g, (m, b) => `<div class="t-callout ${/^\s*(<p>)?\s*💡/.test(b) ? 'success' : 'info'}">${b}</div>`);

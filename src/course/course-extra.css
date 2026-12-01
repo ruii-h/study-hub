@@ -311,6 +311,3 @@ a.ml { color:#6cb2ff; text-decoration:none; cursor:pointer; }
 html[data-theme=light] a.ml { color:#0645ad; }
 a.ml:focus-visible { outline:2px solid currentColor; outline-offset:2px; border-radius:2px; }
 @media (hover:hover) { a.ml:hover { text-decoration:underline; text-underline-offset:2px; } }
-/* bullet lists inside callouts keep their bullets (li is flow-root, so the marker needs room) */
-.t-callout ul,.t-callout ol{padding-left:1.4em;margin:6px 0}
-.t-callout li{margin-bottom:6px}
