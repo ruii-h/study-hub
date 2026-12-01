@@ -1,5 +1,5 @@
 // Hand-written "About these notes" section (replaces the generated meta text, which referred to old chapter numbers and a Pinia appendix)
-export const ABOUT_HTML = `<p><strong>What is covered.</strong> Week 1 (HTML, JavaScript recap, web APIs), Week 2 (CSS), Week 3 (Bootstrap), Weeks 4 to 6 (Vue, events, lists, Axios, components), the Express and MongoDB backend, Week 10 (testing) and Week 11 (composables, Pinia, routing and guards).</p>
+export const ABOUT_HTML = `<p><strong>What is covered.</strong> Week 1 (HTML, JavaScript recap, web APIs), Week 2 (CSS), Week 3 (Bootstrap), Weeks 4 to 6 (Vue, events, lists, Axios, components), an optional chapter on the Express and MongoDB backend that is not examined, Week 10 (testing) and Week 11 (composables, Pinia, routing and guards).</p>
 <p><strong>How the four tabs fit together.</strong></p>
 <ul>
 <li><strong>Theory</strong> teaches each topic: what it is, when to use it, the syntax, then a gotcha box.</li>
