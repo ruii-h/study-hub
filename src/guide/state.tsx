@@ -108,11 +108,11 @@ export function GuideProvider({ meta, D, api, children }: { meta: CourseMeta; D:
     const b = back; if (!b) return;
     if (b.tab === 'cheat' || b.tab === 'cards') { setBack(null); setTab(b.tab); return; }
     if (b.tab === 'tut') { setBack(null); openTut(+b.sel); setTimeout(() => document.getElementById('theory-content')?.scrollTo({ top: b.y }), 80); return; }
-    if (b.tab === 'theory') { if (+b.sel === cur) { setBack(b.up); pendingScroll.current = { y: b.y }; setCur((c) => c); document.getElementById('theory-content')?.scrollTo({ top: b.y, behavior: 'smooth' }); } else openChapter(+b.sel, { back: b.up ?? undefined, y: b.y }); return; }
+    if (b.tab === 'theory') { if (+b.sel === cur && tab === tabOf(cur)) { setBack(b.up); pendingScroll.current = { y: b.y }; setCur((c) => c); document.getElementById('theory-content')?.scrollTo({ top: b.y, behavior: 'smooth' }); } else openChapter(+b.sel, { back: b.up ?? undefined, y: b.y }); return; }
     setBack(null);
     if (b.tab === 'practice') { setPqSelRaw(b.sel === 'mx' ? 'mx' : b.sel); setTabRaw('practice'); }
     else if (b.tab === 'past') { if (b.sec) setPastSecRaw(b.sec); setTabRaw('past'); setTimeout(() => document.getElementById('pq' + b.q)?.scrollIntoView({ block: 'start' }), 80); }
-  }, [back, cur, openChapter, setTab, openTut]);
+  }, [back, cur, tab, tabOf, openChapter, setTab, openTut]);
   const resetAll = useCallback(() => {
     setSt((s) => { const next = { S: {}, V: {}, K: {}, P: {}, M: {}, QP: {}, PS: {}, PW: {}, ST: { theme: s.ST.theme, fs: s.ST.fs } }; stRef.current = next; persist(next); return next; });
   }, [persist]);

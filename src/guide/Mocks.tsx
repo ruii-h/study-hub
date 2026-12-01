@@ -1,3 +1,5 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import { floatUp } from './motion';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { SideList } from './Guide';
 import { useG } from './state';
@@ -91,6 +93,13 @@ export default function Mocks() {
             {nx ? <button className="t-nav-btn next" onClick={() => g.setMockSel(nx.n)}><small>Next</small>{(nx as any).title} →</button> : <div />}
           </div>
         </div>
+        <AnimatePresence>
+          {g.back && (
+            <motion.div className="backbar" key="bb" {...floatUp}>
+              <button className="bb-go" onClick={g.goBack}>↩ {g.back.label}</button>
+              <button className="bb-x" title="Dismiss" aria-label="Dismiss" onClick={() => g.setBack(null)}>×</button>
+            </motion.div>)}
+        </AnimatePresence>
       </div>
     </>
   );

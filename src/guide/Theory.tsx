@@ -78,14 +78,16 @@ export function WikiLayer() {
     const hide = () => ref.current.wiki.wlHide();
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') hide(); };
     const click = (e: MouseEvent) => {
-      const a = (e.target as HTMLElement).closest?.('a.wl') as HTMLElement | null; if (!a) return;
+      const a = (e.target as HTMLElement).closest?.('a.wl, a.ml') as HTMLElement | null; if (!a) return;
       e.preventDefault(); hide();
-      const G = ref.current; const n = +a.dataset.n!, id = a.dataset.id || ''; const c = document.getElementById('theory-content');
+      const G = ref.current; const c = document.getElementById('theory-content');
       const l = G.D.lessons.find((x) => x.n === G.cur);
       const back = G.tab === 'tut' ? { tab: 'tut', sel: G.tutSel, y: c?.scrollTop || 0, label: 'Back to the tutorial', up: null }
         : !(G.tab === 'theory' || G.D.tabs?.some((x) => x.key === G.tab && x.ns))
         ? { tab: G.tab, sel: G.cur, y: 0, label: 'Back to the ' + (G.tab === 'cheat' ? 'cheat-sheet' : G.tab === 'mock' ? 'exam practice' : 'flashcards'), up: null }
         : { tab: 'theory', sel: G.cur, y: c?.scrollTop || 0, label: 'Back to ' + (l ? G.wiki.wlChap(l) : 'the previous page'), up: G.back };
+      if (a.classList.contains('ml')) { G.setTab('mock'); G.setMockSel(+a.dataset.mock!); setTimeout(() => G.setBack(back), 0); return; } // a lab-test file tag opens that paper in Exam Practice
+      const n = +a.dataset.n!, id = a.dataset.id || '';
       if (n === G.cur && G.tab === G.tabOf(n)) { G.setBack(back); if (id) scrollToId(id, false, a.textContent || ''); else c?.scrollTo({ top: 0, behavior: 'smooth' }); }
       else G.openChapter(n, { back, sec: id || undefined, q: a.textContent || '' });
     };

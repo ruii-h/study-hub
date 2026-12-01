@@ -306,3 +306,8 @@ a.xurl:focus-visible { outline:2px solid currentColor; outline-offset:2px; borde
 /* the section dropdown bar breathes: space above and below the controls instead of sitting flush under the tab bar */
 .toc:has(.tocsel) { padding-top:12px; padding-bottom:12px; }
 .toc .tocsel { gap:10px; }
+/* lab-test file tags ([LT26 q1.css]) link to that paper in Exam Practice, same look as the wiki links */
+a.ml { color:#6cb2ff; text-decoration:none; cursor:pointer; }
+html[data-theme=light] a.ml { color:#0645ad; }
+a.ml:focus-visible { outline:2px solid currentColor; outline-offset:2px; border-radius:2px; }
+@media (hover:hover) { a.ml:hover { text-decoration:underline; text-underline-offset:2px; } }
