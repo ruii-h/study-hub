@@ -98,7 +98,7 @@ function question(qz, q) {
       if (wi >= 0) { why = ls.slice(wi).join(' ').replace(/^\*\*(Right|Wrong|Valid)\.?\*\*\s*/, '').trim(); ls = ls.slice(0, wi); }
       else if (!first.includes('```') && /^\*\*(Right|Wrong|Valid)/.test(ls.at(-1)?.trim() || '')) { /* unreachable */ }
       // single-line options: inline text; options with code: text + code blocks
-      const h = ls.some((l) => l.trim().startsWith('```')) || ls.length > 1 ? optBlocks(ls) : inl(ls[0]);
+      const h = ls.some((l) => l.trim().startsWith('```')) || ls.length > 1 ? optBlocks(ls) : `<span class="ol">${inl(ls[0])}</span>`;
       opts.push({ html: h, ok, why });
     });
     const expl = blocks(tail).replace(/<p><b>Explanation:<\/b>\s*/, '<p>').replace(/<p><b>Feedback \(from quiz\):<\/b>\s*/, '<p><b>Feedback:</b> ');
