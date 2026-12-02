@@ -23,10 +23,20 @@ defineProps(['name', 'price'])
 <Card name="Pen" :price="2" />
 <Card v-for="p in products" :key="p.id" :name="p.name" :price="p.price" />`) +
   ul([
-    `${c('name="Pen"')} passes a <strong>string</strong>. ${c(':price="2"')} passes a <strong>number</strong> or any variable or expression.`,
+    `<strong>No colon = a fixed piece of text.</strong> ${c('name="Pen"')} hands over the characters P-e-n, always a string.`,
+    `<strong>Colon = JavaScript.</strong> The quotes then hold an expression, not text: a variable (${c(':name="p.name"')}), a number (${c(':price="2"')}), true/false, an array or an object.`,
+    `So why was ${c('name')} written without a colon? Because "Pen" is just text I typed. ${c(":name=\"'Pen'\"")} gives the same result with extra typing. Use the colon only when the value is <strong>not</strong> plain text.`,
+    `<strong>The number trap:</strong> ${c('price="2"')} passes the string "2", so ${c('price + 1')} gives "21". ${c(':price="2"')} passes the number 2. Same for ${c('disabled="false"')} (a non-empty string, so truthy) vs ${c(':disabled="false"')}.`,
     `Left of ${c('=')} is the prop name the child declared. Right of ${c('=')} is the parent's value.`,
     `Pass a whole object with one prop: ${c(':product="p"')} and use ${c('product.name')} in the child.`,
     `Add types only if asked: ${c('defineProps({ price: Number })')}.`,
+  ]) +
+  tbl(['Written in the parent', 'Child receives', 'Why'], [
+    [c('name="Pen"'), 'the string "Pen"', 'fixed text, no colon needed'],
+    [c(':name="p.name"'), 'whatever p.name holds', 'a variable, so colon'],
+    [c(':price="2"'), 'the number 2', 'not text, so colon'],
+    [c('price="2"'), 'the string "2"', 'no colon: always text'],
+    [c(":tags=\"['a', 'b']\""), 'an array', 'any JS value needs the colon'],
   ]) +
   use(`the parent owns the data and the child only displays it. The child must never change a prop.`) +
 
