@@ -44,6 +44,11 @@ These are the owner's standing preferences. Follow them for every change, in all
 - **Highlight keywords, not whole sentences.** Key terms are bold and coloured (cyan for names and keywords, yellow for table headers, muted italics for caveats) so the eye finds them. Body text stays the normal colour. Do not colour or bold more than a few words per sentence, or nothing stands out.
 - Every new or edited section is checked at phone width for all three: no spill, enough air, keywords visible.
 
+## Vue code in examples (WAD2)
+- Write the short forms: `:attr` (not `v-bind:attr`), `@event` (not `v-on:event`), `#slot` (not `v-slot:slot`). The long form is used only where no short form exists: `v-bind="obj"`, `v-on="{...}"`, and always shown with a reason. Slide code that uses the long form is still recognised in the text.
+- Keep snippets as short as possible: no `id`, `name` or `placeholder` on an input that has `v-model`, no wrapper markup the point does not need.
+- `tools/wad2/shorten-vue.mjs` enforces this on the theory code blocks (not the archived course files, `sx*`). Exam-practice patterns live in the Finals topic `f9` (`tools/wad2/finals-patterns.mjs`).
+
 ## Targets
 - **Phone first, desktop too.** Priority device: Samsung S24 Ultra in Chrome (about 412 × 915 CSS px; also check 360 × 780). No horizontal scrolling, nothing hidden under the bottom tab bar, tap targets at least 44px on touch.
 - Light and dark themes both work. Default look is the GitHub-dark style with a per-course accent: ALGO blue, BPAS green, IDP purple.

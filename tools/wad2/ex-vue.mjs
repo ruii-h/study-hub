@@ -66,7 +66,7 @@ function add() { items.value.push(name.value); name.value = '' }
 </script>
 
 <template>
-  <input v-model="name" placeholder="Drink">            <!-- two-way: typing changes name -->
+  <input v-model="name">            <!-- two-way: typing changes name -->
   <button :disabled="!name" @click="add">Add</button>   <!-- :disabled = v-bind, @click = v-on -->
   <p v-if="loading">Loading...</p>                      <!-- inserted only when true -->
   <p v-else>{{ shout }}</p>                             <!-- computed value in {{ }} -->

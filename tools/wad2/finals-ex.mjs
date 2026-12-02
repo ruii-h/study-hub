@@ -30,7 +30,7 @@ function addTask() {
 </script>
 
 <template>
-  <input v-model="text" placeholder="New task" @keyup.enter="addTask">
+  <input v-model="text" @keyup.enter="addTask">
   <button @click="addTask">Add</button>
   <ul>
     <li v-for="t in tasks" :key="t.id">
@@ -137,8 +137,8 @@ onMounted(load)
 <template>
   <p v-if="error">{{ error }}</p>
   <form @submit.prevent="addPost">
-    <input v-model="subject" placeholder="Subject">
-    <input v-model="entry" placeholder="Entry">
+    <input v-model="subject">
+    <input v-model="entry">
     <button>Add</button>
   </form>
   <ul>
