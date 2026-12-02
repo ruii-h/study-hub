@@ -47,7 +47,7 @@ These are the owner's standing preferences. Follow them for every change, in all
 ## Vue code in examples (WAD2)
 - Write the short forms: `:attr` (not `v-bind:attr`), `@event` (not `v-on:event`), `#slot` (not `v-slot:slot`). The long form is used only where no short form exists: `v-bind="obj"`, `v-on="{...}"`, and always shown with a reason. Slide code that uses the long form is still recognised in the text.
 - Keep snippets as short as possible: no `id`, `name` or `placeholder` on an input that has `v-model`, no wrapper markup the point does not need.
-- `tools/wad2/shorten-vue.mjs` enforces this on the theory code blocks (not the archived course files, `sx*`). Exam-practice patterns live in the Finals topic `f9` (`tools/wad2/finals-patterns.mjs`).
+- `tools/wad2/shorten-vue.mjs` enforces this on the theory code blocks (not the code archive, which mirrors the course files: after they change, run `code-archive.mjs`, `roles-archive.mjs` and `sync-wk11.mjs`). Exam-practice patterns live in the Finals topic `f9` (`tools/wad2/finals-patterns.mjs`).
 
 ## Targets
 - **Phone first, desktop too.** Priority device: Samsung S24 Ultra in Chrome (about 412 × 915 CSS px; also check 360 × 780). No horizontal scrolling, nothing hidden under the bottom tab bar, tap targets at least 44px on touch.

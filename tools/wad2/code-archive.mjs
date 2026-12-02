@@ -97,6 +97,8 @@ for (const wk of [1, 2, 3, 4, 5, 6, 10]) {
     if (wk >= 4 && wk <= 6) {
       const extra = [];
       for (const r of files) { const src = fs.readFileSync(ROOT + '/wk' + wk + '/' + r, 'utf8'); for (const m of src.matchAll(/from '\.\.\/components\/([A-Za-z0-9]+\.vue)'/g)) { const rel = 'app/src/components/' + m[1]; if (!used.has(rel) && fs.existsSync(ROOT + '/wk' + wk + '/' + rel) && !by[q].includes(rel)) { used.add(rel); extra.push(rel); } } }
+      // globally registered components are used by tag without an import (e.g. <TheWelcome />)
+      for (const r of files) { const src = fs.readFileSync(ROOT + '/wk' + wk + '/' + r, 'utf8'); for (const m of src.matchAll(/<([A-Z][A-Za-z0-9]+)\s*\/?>/g)) { const rel = 'app/src/components/' + m[1] + '.vue'; if (!used.has(rel) && fs.existsSync(ROOT + '/wk' + wk + '/' + rel) && !by[q].includes(rel)) { used.add(rel); extra.push(rel); } } }
       files = [...files, ...extra];
     }
     const recs = files.map((r) => titleOf(wk, r));
