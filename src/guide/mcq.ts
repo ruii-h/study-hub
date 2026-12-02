@@ -43,26 +43,58 @@ export function paintMatch(m: HTMLElement, sol: boolean) {
 }
 
 /** One listener on the page body handles every card in it. Returns a cleanup function. */
-export function wireMcq(root: HTMLElement, isSol: () => boolean) {
+export function wireMcq(root: HTMLElement, isSol: () => boolean, onSave?: (i: number, a: Answer) => void) {
+  const save = (el: HTMLElement) => onSave?.(cardsOf(root).indexOf(el), answerOf(el));
+  const onInput = (e: Event) => { const t = e.target as HTMLElement; if (t.matches('textarea.myans')) save(t); };
   const onChange = (e: Event) => {
     const sl = (e.target as HTMLElement).closest<HTMLSelectElement>('.mrow select');
-    if (sl) { const mm = sl.closest<HTMLElement>('.match')!; paintMatch(mm, isSol()); return; }
+    if (sl) { const mm = sl.closest<HTMLElement>('.match')!; paintMatch(mm, isSol()); save(mm); return; }
     const inp = e.target as HTMLInputElement; const m = inp.closest<HTMLElement>('.mcq'); if (!m || !inp.matches('.mcq-o input')) return;
     const i = [...m.querySelectorAll('.mcq-o')].indexOf(inp.closest('.mcq-o')!);
     let sel = nums(m.dataset.sel);
     if (m.dataset.multi === '1') sel = inp.checked ? [...sel, i] : sel.filter((x) => x !== i); else sel = inp.checked ? [i] : [];
-    m.dataset.sel = sel.join(','); paintMcq(m, isSol());
+    m.dataset.sel = sel.join(','); paintMcq(m, isSol()); save(m);
   };
   const onClick = (e: Event) => {
     const mb = (e.target as HTMLElement).closest<HTMLElement>('.match-check, .match-retry');
-    if (mb) { const mm = mb.closest<HTMLElement>('.match')!; if (mb.classList.contains('match-check')) mm.dataset.checked = '1'; else { mm.dataset.checked = ''; mm.querySelectorAll('select').forEach((s) => { s.value = ''; }); } paintMatch(mm, isSol()); return; }
+    if (mb) { const mm = mb.closest<HTMLElement>('.match')!; if (mb.classList.contains('match-check')) mm.dataset.checked = '1'; else { mm.dataset.checked = ''; mm.querySelectorAll('select').forEach((s) => { s.value = ''; }); } paintMatch(mm, isSol()); save(mm); return; }
     const b = (e.target as HTMLElement).closest<HTMLElement>('.mcq-check, .mcq-retry'); if (!b) return;
     const m = b.closest<HTMLElement>('.mcq')!;
     if (b.classList.contains('mcq-check')) m.dataset.checked = '1'; else { m.dataset.checked = ''; m.dataset.sel = ''; }
-    paintMcq(m, isSol());
+    paintMcq(m, isSol()); save(m);
   };
-  root.addEventListener('change', onChange); root.addEventListener('click', onClick);
-  return () => { root.removeEventListener('change', onChange); root.removeEventListener('click', onClick); };
+  root.addEventListener('change', onChange); root.addEventListener('click', onClick); root.addEventListener('input', onInput);
+  return () => { root.removeEventListener('change', onChange); root.removeEventListener('click', onClick); root.removeEventListener('input', onInput); };
 }
 
 export const paintAll = (root: HTMLElement, sol: boolean) => { root.querySelectorAll<HTMLElement>('.mcq').forEach((m) => paintMcq(m, sol)); root.querySelectorAll<HTMLElement>('.match').forEach((m) => paintMatch(m, sol)); };
+
+/** What the reader has done on one card: ticked options (sel), dropdown rows (v), typed text (t). */
+export type Answer = { sel?: string; v?: string[]; checked?: boolean; t?: string };
+const cardsOf = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('.mcq, .match, textarea.myans')];
+const answerOf = (el: HTMLElement): Answer => el instanceof HTMLTextAreaElement ? { t: el.value }
+  : el.classList.contains('match') ? { v: [...el.querySelectorAll('select')].map((s) => s.value), checked: el.dataset.checked === '1' }
+  : { sel: el.dataset.sel || '', checked: el.dataset.checked === '1' };
+
+/** Written questions ("Show answer" cards) get a box to type your own answer before opening the model one. */
+export function addAnswerBoxes(root: HTMLElement) {
+  root.querySelectorAll<HTMLElement>('.exr').forEach((card) => {
+    const model = card.querySelector(':scope > details.model');
+    if (!model || card.querySelector('textarea, .mcq, .match')) return;
+    const box = document.createElement('textarea');
+    box.className = 'myans'; box.rows = 3; box.spellcheck = false; box.autocapitalize = 'off';
+    box.placeholder = 'Type your answer, then compare'; box.setAttribute('aria-label', 'Your answer');
+    card.insertBefore(box, model);
+  });
+}
+
+/** Puts the saved answers back on the page (call before paintAll). */
+export function restoreAnswers(root: HTMLElement, saved: Record<number, Answer> = {}) {
+  cardsOf(root).forEach((el, i) => {
+    const a = saved[i] || {};
+    if (el instanceof HTMLTextAreaElement) { if (el.value !== (a.t || '')) el.value = a.t || ''; return; }
+    el.dataset.checked = a.checked ? '1' : '';
+    if (el.classList.contains('match')) el.querySelectorAll('select').forEach((s, k) => { s.value = a.v?.[k] || ''; });
+    else el.dataset.sel = a.sel || '';
+  });
+}

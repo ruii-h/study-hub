@@ -5,7 +5,7 @@ import { SideList } from './Guide';
 import { useG } from './state';
 import { breakText } from './paragraphs';
 import { reveal, runMermaid, stackTables, transposeTables } from './enhance';
-import { paintAll, wireMcq } from './mcq';
+import { addAnswerBoxes, paintAll, restoreAnswers, wireMcq } from './mcq';
 import SolToggle, { useSolutions } from './SolToggle';
 
 type Item = { i: number; chip: string; title: string };
@@ -52,13 +52,15 @@ export default function Mocks() {
   const mock = mocks[idx];
   const pv = mocks[idx - 1], nx = mocks[idx + 1];
   const body = useRef<HTMLDivElement>(null), scroller = useRef<HTMLDivElement>(null);
-  const htmlStr = useMemo(() => breakText(mock.html), [mock]);
+  // same object between renders, so saving an answer never rewrites the page
+  const markup = useMemo(() => ({ __html: breakText(mock.html) }), [mock]);
   const outl = useMemo(() => outline(mock.html), [mock]);
   const [active, setActive] = useState('');
   useSolutions(body, mock.n);
   const sol = !!ST.tsol; const solRef = useRef(sol); solRef.current = sol;
-  useLayoutEffect(() => { const b = body.current; if (!b) return; return wireMcq(b, () => solRef.current); }, [mock.n]);
-  useLayoutEffect(() => { if (body.current) paintAll(body.current, sol); }, [sol, mock.n]);
+  useLayoutEffect(() => { const b = body.current; if (!b) return; addAnswerBoxes(b); return wireMcq(b, () => solRef.current, (i, a) => g.patch('MA', (o) => ({ ...o, [mock.n]: { ...o[mock.n], [i]: a } }))); }, [mock.n]); // eslint-disable-line
+  const saved = g.MA[mock.n];
+  useLayoutEffect(() => { const b = body.current; if (!b) return; restoreAnswers(b, saved); paintAll(b, sol); }, [sol, mock.n, saved]);
   const dir = useRef(0); const prev = useRef(mock.n);
   if (prev.current !== mock.n) { dir.current = mocks.findIndex((m) => m.n === mock.n) > mocks.findIndex((m) => m.n === prev.current) ? 1 : -1; prev.current = mock.n; }
   const theme: string = ST.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
@@ -87,7 +89,7 @@ export default function Mocks() {
             <div className="meta">{(mock as any).meta || `🎯 ${mock.count} questions · chips show the question number and its marks`}</div></div>
           {outl.length > 1 && (
             <nav className="toc" aria-label="Sections in this mock exam"><div className="tocs">{outl.map((s) => <a key={s.id} href={'#' + s.id} className={active === s.id ? 'on' : ''} onClick={(e) => { e.preventDefault(); const c = document.getElementById('theory-content'), t = document.getElementById(s.id); if (c && t) { t.classList.add('in'); c.scrollTo({ top: t.offsetTop - 70, behavior: 'smooth' }); } }}>{s.title}</a>)}</div></nav>)}
-          <div ref={body} dangerouslySetInnerHTML={{ __html: htmlStr }} />
+          <div ref={body} dangerouslySetInnerHTML={markup} />
           <div className="t-nav-footer">
             {pv ? <button className="t-nav-btn" onClick={() => g.setMockSel(pv.n)}><small>Previous</small>← {(pv as any).title}</button> : <div />}
             {nx ? <button className="t-nav-btn next" onClick={() => g.setMockSel(nx.n)}><small>Next</small>{(nx as any).title} →</button> : <div />}

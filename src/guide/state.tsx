@@ -26,8 +26,8 @@ const read = (k: string, d: any) => { try { return JSON.parse(localStorage.getIt
 
 export interface Ctx {
   D: Data; meta: CourseMeta; wiki: ReturnType<typeof makeWiki>; api?: Record<string, any>;
-  S: Json; V: Json; K: Json; P: Json; ST: Json; M: Json; QP: Json; PS: Json; PW: Json;
-  patch: (name: 'S' | 'V' | 'K' | 'P' | 'ST' | 'M' | 'QP' | 'PS' | 'PW', fn: (o: Json) => Json) => void;
+  S: Json; V: Json; K: Json; P: Json; ST: Json; M: Json; QP: Json; PS: Json; PW: Json; MA: Json;
+  patch: (name: 'S' | 'V' | 'K' | 'P' | 'ST' | 'M' | 'QP' | 'PS' | 'PW' | 'MA', fn: (o: Json) => Json) => void;
   resetAll: () => void;
   tab: string; setTab: (t: string) => void; tabOf: (n: number) => string; cur: number; back: Back; setBack: (b: Back) => void;
   openChapter: (n: number, o?: { back?: Back; sec?: string; y?: number; q?: string }) => void;
@@ -45,8 +45,8 @@ export const useG = () => useContext(C);
 
 export function GuideProvider({ meta, D, api, children }: { meta: CourseMeta; D: Data; api?: Record<string, any>; children: ReactNode }) {
   const KEY = meta.storageKey;
-  const names = ['scores', 'visited', 'known', 'past', 'settings', 'mistakes', 'qstate', 'pastsel', 'pastwrite'] as const;
-  const map = { S: 'scores', V: 'visited', K: 'known', P: 'past', ST: 'settings', M: 'mistakes', QP: 'qstate', PS: 'pastsel', PW: 'pastwrite' } as const;
+  const names = ['scores', 'visited', 'known', 'past', 'settings', 'mistakes', 'qstate', 'pastsel', 'pastwrite', 'mockans'] as const;
+  const map = { S: 'scores', V: 'visited', K: 'known', P: 'past', ST: 'settings', M: 'mistakes', QP: 'qstate', PS: 'pastsel', PW: 'pastwrite', MA: 'mockans' } as const;
   const [st, setSt] = useState<Record<string, Json>>(() => Object.fromEntries(Object.entries(map).map(([k, n]) => [k, read(KEY + n, {})])));
   const stRef = useRef(st); stRef.current = st;
   const timer = useRef<number>(0);
@@ -114,7 +114,7 @@ export function GuideProvider({ meta, D, api, children }: { meta: CourseMeta; D:
     else if (b.tab === 'past') { if (b.sec) setPastSecRaw(b.sec); setTabRaw('past'); setTimeout(() => document.getElementById('pq' + b.q)?.scrollIntoView({ block: 'start' }), 80); }
   }, [back, cur, tab, tabOf, openChapter, setTab, openTut]);
   const resetAll = useCallback(() => {
-    setSt((s) => { const next = { S: {}, V: {}, K: {}, P: {}, M: {}, QP: {}, PS: {}, PW: {}, ST: { theme: s.ST.theme, fs: s.ST.fs } }; stRef.current = next; persist(next); return next; });
+    setSt((s) => { const next = { S: {}, V: {}, K: {}, P: {}, M: {}, QP: {}, PS: {}, PW: {}, MA: {}, ST: { theme: s.ST.theme, fs: s.ST.fs } }; stRef.current = next; persist(next); return next; });
   }, [persist]);
 
   const value: Ctx = { D, meta, wiki, api, ...(st as any), patch, resetAll, tab, setTab, tabOf, cur, back, setBack, openChapter, jumpTo, pendingScroll, pqSel, setPqSel, pqMode, setPqMode, tutSel, setTutSel, openTut, mockSel, setMockSel, pastSec, setPastSec, cch, setCch, goQuiz, goBack, navOpen, setNavOpen };
