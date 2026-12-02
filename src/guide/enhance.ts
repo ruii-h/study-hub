@@ -251,3 +251,19 @@ export function transposeTables(root: HTMLElement) {
     tb.innerHTML = h + '</tbody>'; tb.dataset.flipped = '1';
   });
 }
+
+/** House rule: never show the same words twice in a row. Drops a card heading that is only the start of its question,
+    and a lead-in paragraph that only repeats the heading above it. (Side lists read titles from the HTML, so they keep them.) */
+export function dedupeHeadings(root: HTMLElement) {
+  const norm = (s?: string | null) => (s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+  const bare = (s?: string | null) => norm((s || '').trim().replace(/^(?:q(?:uestion)?\s*)?\d+[a-z]?\s*[·.):–—-]\s*/i, ''));
+  root.querySelectorAll('.exr').forEach((card) => {
+    const h = card.querySelector('.exr-head h4'), first = card.querySelector('.exr-q p, .exr-q li, .exr-q blockquote');
+    const t = bare(h?.textContent);
+    if (h && t && first && (bare(first.textContent) === t || (t.length >= 12 && bare(first.textContent).startsWith(t)))) h.remove();
+  });
+  root.querySelectorAll('h3, h4, h5').forEach((h) => {
+    const next = h.nextElementSibling;
+    if (next?.tagName === 'P' && !next.querySelector('a, code, img') && norm(h.textContent) && norm(next.textContent) === norm(h.textContent)) next.remove();
+  });
+}

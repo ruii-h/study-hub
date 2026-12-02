@@ -131,6 +131,7 @@ These are the owner's standing preferences. Follow them for every change, in all
 - New questions go in `tools/qs/*.mjs` and are merged with `node tools/add-questions.mjs` (it skips questions already present, so never edit a stem there after merging; edit `data.json` instead).
 
 ## Repetition
+- **Never show the same words twice in a row.** A question card gets no heading when the heading would only be the start of the question itself (the chip already gives the number), and no lead-in line repeats the heading above it. All courses; `dedupeHeadings` in `src/guide/enhance.ts` enforces it, so any new tab that renders card HTML must call it.
 - Say each thing once, in the section where it belongs. Better one longer section than three sections each saying part of the same thing.
 - A story or case is told in one place. Its extra tellings are folded into that case card under "More from the lecture"; the end-of-chapter "Real-life case files" list holds only cases that are not told in the lesson text.
 - The study-aid layers (at a glance, exact names, quick examples, 30-second summary, flashcards) are deliberate summaries, but they must not retell stories or introduce different wording for the same definition.

@@ -7,7 +7,7 @@ import { ChapterLoader } from './Loader';
 import { highlightChunked } from '../course/highlight';
 import { useG } from './state';
 import { breakText } from './paragraphs';
-import { balanceUnits, tagLeads, transposeTables, reveal, runMermaid, snakeChains, stackTables, treeChains } from './enhance';
+import { dedupeHeadings, balanceUnits, tagLeads, transposeTables, reveal, runMermaid, snakeChains, stackTables, treeChains } from './enhance';
 import { chapterSlide, ease, flipTiming, floatUp } from './motion';
 
 const FOCUS_STOP = new Set('the and for with that this these those from not are was were which what how why when where than then into out has have had its their there about each only also does being between should would could will can all any one two use used using more most other such like they them you your our but'.split(' '));
@@ -121,6 +121,8 @@ export default function Theory() {
   const [doneFor, setDoneFor] = useState(0);
   const [shownFor, setShownFor] = useState(0);
   const ready = !heavy || doneFor === cur;
+  // same object between renders, so React never rewrites the page and undoes the DOM tidy-ups
+  const markup = useMemo(() => ({ __html: ready ? htmlStr : '' }), [ready, htmlStr]);
   const finished = !heavy || shownFor === cur; // true once everything is in: html, enhancements, code colours, fonts, images
   useEffect(() => { if (ready) return; let a = requestAnimationFrame(() => { a = requestAnimationFrame(() => setDoneFor(cur)); }); return () => cancelAnimationFrame(a); }, [cur, ready]);
 
@@ -142,7 +144,7 @@ export default function Theory() {
     const b = body.current, sc = scroller.current; if (!b || !sc || !ready) return;
     const p = g.pendingScroll.current; g.pendingScroll.current = null;
     sc.scrollTop = 0;
-    tagLeads(b); transposeTables(b); stackTables(b); snakeChains(b); treeChains(b); g.wiki.autolink(sc, cur); balanceUnits(b); g.wiki.fillRows(sc);
+    tagLeads(b); dedupeHeadings(b); transposeTables(b); stackTables(b); snakeChains(b); treeChains(b); g.wiki.autolink(sc, cur); balanceUnits(b); g.wiki.fillRows(sc);
     const stop = reveal(b, sc);
     const list = [...b.querySelectorAll<HTMLElement>('.t-section[id]')].map((s) => { const n = s.querySelector('.t-num'); const t = s.querySelector('.t-h2')!.textContent!.replace(n ? n.textContent! : '', '').trim(); return { id: s.id, num: n ? n.textContent! : '', t }; });
     setToc(list.length >= 2 ? list : []); setActive(''); setSlot(b.querySelector<HTMLElement>('#cmock-slot'));
@@ -201,7 +203,7 @@ export default function Theory() {
               <i className="rp" ref={rp} />
             </nav>)}
           {!finished && <ChapterLoader />}
-          <div ref={body} className={finished ? '' : 'defer-hl'} onClick={onBodyClick} dangerouslySetInnerHTML={{ __html: ready ? htmlStr : '' }} />
+          <div ref={body} className={finished ? '' : 'defer-hl'} onClick={onBodyClick} dangerouslySetInnerHTML={markup} />
           {slot && D.cmock ? createPortal(<MockExam qs={D.cmock} />, slot) : null}
           {meta.tabs.includes('Practice') && (D.hard[cur]?.length || D.quiz[cur]?.length) ? <div className="endrow"><div className="endmsg">You have reached the end of {meta.unit ? (lesson.dn ? `${meta.unit} ${lesson.dn}` : 'the course review') : `Chapter ${lesson.dn ?? cur}`}. <b>Next step:</b> test yourself while it is fresh.</div><div className="row"><button className="btn" onClick={() => g.goQuiz(cur)}>🧠 Take the {meta.unit ? (lesson.dn ? `${meta.unit} ${lesson.dn}` : 'review') : `Chapter ${cur}`} quiz</button>{D.tuts?.some((t) => t.n === cur) ? <button className="btn ghost" onClick={() => g.openTut(cur)}>✏️ Tutorials &amp; exercises</button> : null}</div></div> : null}
           {!(meta.tabs.includes('Practice') && (D.hard[cur]?.length || D.quiz[cur]?.length)) && D.tuts?.some((t) => t.n === cur) ? <div className="endrow"><div className="endmsg">Ready to apply it? Work through the tutorial and in-class exercises for this chapter.</div><button className="btn" onClick={() => g.openTut(cur)}>✏️ Tutorials &amp; exercises</button></div> : null}
