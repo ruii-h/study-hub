@@ -601,6 +601,8 @@ html[data-theme=light] .btn.go { color:#fff; }
 .t-table-wrap.stack thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
 .t-table-wrap.stack tr { display:block; padding:8px 10px; border-top:1px solid var(--border); }
 .t-table-wrap.stack tr:first-child { border-top:0; }
+/* a header row written without <thead> (all th): the cells already carry their labels */
+.t-table-wrap.stack tbody tr:first-child:not(:has(> td)) { display:none; }
 .t-table-wrap.stack td { display:block; border:0!important; padding:3px 0!important; background:none!important; }
 .t-table-wrap.stack td:first-child { font-size:14.5px; padding-bottom:5px!important; }
 .t-table-wrap.stack td[data-l]::before { content:attr(data-l); display:block; font-size:var(--fs-xs); letter-spacing:.08em; text-transform:uppercase; color:var(--ye); font-weight:700; }
