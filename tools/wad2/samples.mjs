@@ -28,13 +28,16 @@ function card(set, q) {
   return `<div class="exr reveal"><div class="exr-head"><span class="cf-tag">${esc(chip)}</span><h4>${inl(q.t)}</h4></div><div class="exr-q"><div>${body}</div></div></div>`;
 }
 
+const brief = ([t, body]) => `<div class="exr reveal"><div class="exr-head"><span class="cf-tag">Read first</span><h4>${inl(t)}</h4></div><div class="exr-q"><div>${body}</div></div></div>`;
+
 let sec = 0;
 const section = (title, cards) => `<div class="t-section" id="sx${sec++}" data-gen="1"><div role="heading" aria-level="2" class="t-h2">${inl(title)}</div>${cards.join('')}</div>`;
 
 const h = { p, code, fig };
 const mocks = [setA(h), setB(h), setP(h)].map((s, i) => {
   const closed = s.closed.map((q, k) => card(s.chip, { n: k + 1, ...q }));
-  const open = s.open.map((q) => written(`${s.chip} · ${q.chip}`, q.t, q.q, q.a));
+  // q.ctx = [heading, html]: the section brief (app, files, shared code), shown once before its first part
+  const open = s.open.map((q) => (q.ctx ? brief(q.ctx) : '') + written(`${s.chip} · ${q.chip}`, q.t, q.q, q.a));
   const html = (s.intro ? `<div class="warnbox">${inl(s.intro)}</div>` : '')
     + section('Close-ended (2 marks each)', closed) + section('Open-ended (type your answer, then compare)', open);
   return { n: 31 + i, title: s.title, grp: 'Sample finals', ico: '🎓', sub: s.sub, count: closed.length + open.length, meta: s.meta, html };
