@@ -82,7 +82,11 @@ import { ref, computed } from 'vue'
 
 export const useCart = defineStore('cart', () => {
   const items = ref([])
-  const total = computed(() => items.value.reduce((s, i) => s + i.price, 0))
+  const total = computed(() => {
+    let sum = 0
+    for (const i of items.value) sum += i.price
+    return sum
+  })
   function add(item) { items.value.push(item) }
   return { items, total, add }
 })
