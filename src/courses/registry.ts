@@ -6,8 +6,6 @@ export interface CourseMeta {
   short: string;
   title: string;
   blurb: string;
-  chapters: number;
-  cards: number;
   /** localStorage prefix used by that course's engine (kept identical to the original guides so existing progress survives) */
   storageKey: string;
   /** For a course that records chapters read per version of its content: versions in one list share chapters, lists add up. */
@@ -23,49 +21,49 @@ export const COURSES: CourseMeta[] = [
   {
     id: 'dbm', code: 'IS112', short: 'IS112', title: 'Data Management',
     blurb: 'Relational databases and MySQL: queries, joins, subqueries, DDL, stored procedures and triggers, with a SQL playground over two databases you can swap between (AdSphere and University), plus non-SQL design and storage theory.',
-    chapters: 38, cards: 0, storageKey: 'dbm_', readSets: [['_theory'], ['_adsphere', '_uni']], accent: ['#a5b4fc', '#4f46e5'],
+    storageKey: 'dbm_', readSets: [['_theory'], ['_adsphere', '_uni']], accent: ['#a5b4fc', '#4f46e5'],
     tabs: ['Theory', 'Browse Data', 'Schema', 'Practice Questions', 'Best Practices', 'Playground'],
   },
   {
     id: 'wad1', code: 'IS113', short: 'IS113', title: 'Web Application Development 1',
     blurb: 'HTML and forms, JavaScript, Node and Express, EJS, files and MVC, MongoDB with Mongoose, sessions and authentication, with the weekly examples and exercise code.',
-    chapters: 12, cards: 96, storageKey: 'wad1_', accent: ['#ff7b9c', '#bf3f66'],
+    storageKey: 'wad1_', accent: ['#ff7b9c', '#bf3f66'],
     tabs: ['Theory', 'Practice', 'Flashcards', 'Code Archive'],
   },
   {
     id: 'cf', code: 'IS114', short: 'IS114', title: 'Computing Fundamentals',
     blurb: 'Hardware, operating systems, Linux pipelines, file systems, networks, the Web, LANs and NAT, cloud computing and information security.',
-    chapters: 10, cards: 140, storageKey: 'cf1_', accent: ['#f0883e', '#bc4c00'],
+    storageKey: 'cf1_', accent: ['#f0883e', '#bc4c00'],
     tabs: ['Theory', 'Practice', 'Flashcards', 'Cheat-sheet'],
   },
   {
     id: 'algo', code: 'IS115', short: 'IS115', title: 'Algorithms & Programming',
     blurb: 'Counting, Big-O, sorting, recursion, trees, heaps, graphs and the limits of computation, with four live demos.',
-    chapters: 12, cards: 122, storageKey: 'algo1_', accent: ['#58a6ff', '#0969da'],
+    storageKey: 'algo1_', accent: ['#58a6ff', '#0969da'],
     tabs: ['Theory', 'Practice', 'Flashcards', 'Cheat-sheet'],
   },
   {
     id: 'bpas', code: 'IS210', short: 'IS210', title: 'Business Process Analysis & Solutioning',
     blurb: 'Business-IT alignment, BPMN, static and dynamic analysis, requirements, blueprints and process innovation.',
-    chapters: 13, cards: 92, storageKey: 'bpas4_', unit: 'Module', accent: ['#3fb950', '#1a7f37'],
+    storageKey: 'bpas4_', unit: 'Module', accent: ['#3fb950', '#1a7f37'],
     tabs: ['Theory', 'Practice', 'Flashcards', 'Cheat-sheet'],
   },
   {
     id: 'idp', code: 'IS211', short: 'IS211', title: 'Interaction Design & Prototyping',
     blurb: 'Design thinking, prototyping, interaction models, evaluation, experiments and human-AI interaction.',
-    chapters: 23, cards: 111, storageKey: 'idp6_', accent: ['#bc8cff', '#8250df'],
+    storageKey: 'idp6_', accent: ['#bc8cff', '#8250df'],
     tabs: ['Theory', 'Practice', 'Flashcards', 'Cheat-sheet', 'Past Exam'],
   },
   {
     id: 'ctp', code: 'IS1704', short: 'IS1704', title: 'Computational Thinking & Programming',
     blurb: 'Python from variables to dictionaries: functions, loops, lists, tuples, files, scope and computational efficiency, with past exam papers.',
-    chapters: 12, cards: 120, storageKey: 'ctp1_', accent: ['#e3b341', '#9a6700'],
+    storageKey: 'ctp1_', accent: ['#e3b341', '#9a6700'],
     tabs: ['Theory', 'Practice', 'Flashcards', 'ICE', 'Past Year Papers'],
   },
   {
     id: 'wad2', code: 'IS216', short: 'IS216', title: 'Web Application Development 2',
     blurb: 'HTML, JavaScript and APIs, CSS and Bootstrap, Vue, Axios and testing, with scenario cheat sheets, and the full course Code Archive with every page runnable and editable.',
-    chapters: 30, cards: 0, storageKey: 'wad2_', accent: ['#2ec4b6', '#0f766e'],
+    storageKey: 'wad2_', accent: ['#2ec4b6', '#0f766e'],
     tabs: ['Theory', 'Exam Practice', 'Cheat sheets', 'Code Archive'],
   },
 ];

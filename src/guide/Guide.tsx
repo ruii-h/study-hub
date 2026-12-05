@@ -180,7 +180,7 @@ function Shell({ meta }: { meta: CourseMeta }) {
     [list, ...list.querySelectorAll('.tab')].forEach((e) => o.observe(e));
     return () => o.disconnect();
   }, [tab, tabs]);
-  const nRead = Object.keys(V).length;
+  const nRead = D.lessons.filter((l) => V[l.n]).length; // never counts chapters that no longer exist
   const toggleTheme = () => g.patch('ST', (o) => ({ ...o, theme: theme === 'light' ? 'dark' : 'light' }));
   useEffect(() => {
     const fit = () => document.documentElement.style.setProperty('--app-h', Math.round(window.visualViewport ? window.visualViewport.height * window.visualViewport.scale : innerHeight) + 'px');
