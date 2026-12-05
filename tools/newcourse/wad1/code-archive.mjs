@@ -91,7 +91,7 @@ export function addArchive(D) {
       const ctx = ex ? CTX[wk].example?.[x.n - 1] : CTX[wk].exercise[x.n];
       if (!title || !ctx) throw new Error(`no title or context for week ${wk} ${x.kind} ${x.n}`);
       const [page, text, ...points] = ctx;
-      const box = `<div class="t-callout info"><p><strong>${ex ? 'What it shows' : 'The task'}</strong> · <em>Week ${wk} Slides, page ${page}</em></p><p>${text}</p>${points.length ? `<ul>${points.map((p) => `<li>${p}</li>`).join('')}</ul>` : ''}</div>`;
+      const box = `<div class="t-callout info ${ex ? 'about' : 'task'}"><p><em>Week ${wk} Slides, page ${page}</em></p><p>${text}</p>${points.length ? `<ul>${points.map((p) => `<li>${p}</li>`).join('')}</ul>` : ''}</div>`;
       const note = wk === 2 && !ex && x.n === 6 ? 'The file shows two ways of writing each function side by side. Keep only one of each when you run it: declaring the same name twice is an error.' : '';
       const name = `Week ${wk} ${x.kind === 'example' ? 'Example' : 'Ex'} ${x.n}`;
       const id = `c-w${wk}-${x.kind}${x.n}`;

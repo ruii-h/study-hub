@@ -313,6 +313,8 @@ body { font-family:'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif; lette
 .t-callout.danger::before { content:'⛔ WATCH OUT — COMMON MISTAKE'; color:var(--rd); }
 .t-callout.warn::before { content:'⚠️ GOTCHA'; color:var(--ye); }
 .t-callout.info::before { content:'ℹ️ GOOD TO KNOW'; color:var(--cy); }
+.t-callout.info.task::before { content:'📝 YOUR TASK'; }
+.t-callout.info.about::before { content:'🔎 WHAT IT SHOWS'; }
 .t-callout.case::before { content:'📍 REAL-LIFE CASE'; color:var(--pk); }
 .t-rule-list>li:nth-child(4n+3)::before { background:var(--gr); }
 .case-file { margin:18px 0; border:1px solid rgba(255,138,208,.4); border-radius:14px; overflow:hidden; background:var(--surface); }
