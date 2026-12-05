@@ -17,7 +17,7 @@ const TAB_DEF: Record<string, [string, string, string]> = {
   cheat: ['📌', 'Cheat', '-sheet'], tut: ['✏️', 'Tutorials', ' & Exercises'], mock: ['🎯', 'Exam', ' Practice'], ice: ['✏️', 'ICE', ' Exercises'], past: ['📝', 'Past', ' Exam'],
 };
 
-const tabDef = (D: Data, t: string): [string, string, string] => { const x = D.tabs?.find((y) => y.key === t); return x ? [x.ico, x.label, x.x] : TAB_DEF[t]; };
+const tabDef = (D: Data, t: string): [string, string, string] => { const x = D.tabs?.find((y) => y.key === t); if (t === 'past' && D.pastTitle) return ['📝', 'Past', ' Papers']; return x ? [x.ico, x.label, x.x] : TAB_DEF[t]; };
 
 function navItem(ico: string, num: string | number, title: string, on: boolean, act: () => void, badge?: React.ReactNode) {
   return (
@@ -59,7 +59,7 @@ export function SideList() {
       return navItem(l.icon, lessonNo(g.meta, l), l.title, cch === n, () => g.setCch(n), tab === 'cards' ? <span className={`tq sc ${kn === cnt[n] ? 'ok' : 'mid'}`}>{kn}/{cnt[n]}</span> : <span className="tq sc mid">{cnt[n]}</span>); })}
   </>);
   if (tab === 'past' && D.secs) return (<>
-    <div className="theory-nav-header">Past exam sections</div>
+    <div className="theory-nav-header">{D.pastTitle || 'Past exam sections'}</div>
     {Object.keys(D.secs).map((k) => { const [a, b, label] = D.secs![k]; const mc = D.exam.mcq.filter((q) => q.n >= a && q.n <= b); const ans = mc.filter((q) => g.P[q.n] !== undefined).length;
       return navItem('📝', k.length > 2 ? '' : k, label.replace(/^Section [A-E] · /, ''), pastSec === k, () => g.setPastSec(k), mc.length ? <span className={`tq sc ${ans === mc.length ? 'ok' : 'mid'}`}>{ans}/{mc.length}</span> : null); })}
   </>);

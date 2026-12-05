@@ -207,6 +207,30 @@ function openDiagram(el: HTMLElement) {
   ov.append(bar, view); document.body.appendChild(ov); apply();
 }
 
+/** Paper screenshots (img.paper) open in the same full-screen viewer, wide enough to read on a phone. */
+function openImage(img: HTMLImageElement) {
+  const ov = document.createElement('div'); ov.className = 'dg-ov'; ov.setAttribute('role', 'dialog');
+  const bar = document.createElement('div'); bar.className = 'dg-bar';
+  const view = document.createElement('div'); view.className = 'dg-view';
+  const c = img.cloneNode() as HTMLImageElement; c.className = 'dg-svg'; c.removeAttribute('loading'); c.alt = img.alt;
+  view.appendChild(c);
+  const W = img.naturalWidth, fit = () => Math.min(1.2, (innerWidth - 24) / W);
+  let z = Math.max(fit(), 0.65);
+  const label = document.createElement('span');
+  const apply = () => { c.style.width = Math.round(W * z) + 'px'; label.textContent = Math.round(z * 100) + '%'; };
+  const mk = (t: string, f: () => void, cls = '') => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.className = cls; b.onclick = f; bar.appendChild(b); };
+  mk('−', () => { z = Math.max(0.2, z / 1.25); apply(); });
+  bar.appendChild(label);
+  mk('+', () => { z = Math.min(3, z * 1.25); apply(); });
+  mk('Fit', () => { z = fit(); apply(); });
+  const close = () => { ov.remove(); removeEventListener('keydown', key); };
+  const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+  mk('✕ Close', close, 'dg-x');
+  addEventListener('keydown', key);
+  ov.append(bar, view); document.body.appendChild(ov); apply();
+}
+if (typeof document !== 'undefined') document.addEventListener('click', (e) => { const i = (e.target as HTMLElement).closest?.('img.paper') as HTMLImageElement | null; if (i && i.naturalWidth) openImage(i); });
+
 /** Adds `.in` to `.reveal` blocks as they scroll into view (the CSS animates the rest). */
 export function reveal(root: HTMLElement, scroller: HTMLElement) {
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { root: scroller, threshold: 0, rootMargin: '0px 0px -5% 0px' });

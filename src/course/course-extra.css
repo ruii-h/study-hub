@@ -314,3 +314,9 @@ a.ml:focus-visible { outline:2px solid currentColor; outline-offset:2px; border-
 
 /* your own answer to a written Exam Practice question */
 .exr textarea.myans { display:block; width:100%; box-sizing:border-box; min-height:84px; resize:vertical; background:var(--surface2); border:1px solid var(--border); color:var(--ink); padding:10px; margin:8px 0; font:16px/1.5 ui-monospace, Consolas, monospace; }
+
+/* past-paper screenshots (tap to enlarge) */
+img.paper{display:block;max-width:100%;height:auto;margin:8px 0;padding:6px;box-sizing:border-box;background:#fff;border:1px solid #c9d1d9;border-radius:6px;cursor:zoom-in}
+/* long one-line code in a quiz option wraps instead of pushing the page sideways */
+.exq span[style*="pre-wrap"]{overflow-wrap:anywhere;word-break:break-word;min-width:0}
+.exq label.eo > span:has(span[style*="pre-wrap"]){min-width:0;flex:1}

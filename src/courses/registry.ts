@@ -46,7 +46,7 @@ export const COURSES: CourseMeta[] = [
     id: 'ctp', code: 'IS1704', short: 'IS1704', title: 'Computational Thinking & Programming',
     blurb: 'Python from variables to dictionaries: functions, loops, lists, tuples, files, scope and computational efficiency, with past exam papers.',
     chapters: 12, cards: 120, storageKey: 'ctp1_', accent: ['#e3b341', '#9a6700'],
-    tabs: ['Theory', 'Practice', 'Flashcards', 'ICE', 'Past Exam'],
+    tabs: ['Theory', 'Practice', 'Flashcards', 'ICE', 'Past Year Papers'],
   },
   {
     id: 'wad2', code: 'IS216', short: 'IS216', title: 'Web Application Development 2',

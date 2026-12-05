@@ -32,10 +32,10 @@ function Mcq({ q, sec }: { q: any; sec: string }) {
       <div className="qt" dangerouslySetInnerHTML={{ __html: breakAny(q.q) }} />
       <Options o={q.o} a={ans.map((l: string) => L5.indexOf(l))} sel={sel.map((l) => L5.indexOf(l))} w={q.w} mode={sol ? 'sol' : checked ? 'checked' : 'open'} label={`Options for question ${label}`} onChange={(j, on) => setSel((c) => (on ? [...c, L5[j]] : c.filter((x) => x !== L5[j])))} />
       {!sol && <div className="row"><button className="btn" disabled={checked || !sel.length} onClick={check}>Check answer</button>
-        <button className="btn ghost" onClick={() => g.jumpTo(q.ch, q.q + ' ' + (q.e || ''), { tab: 'past', sel: sec, sec, q: q.n, y: 0, label: 'Back to Past Exam Q' + label, up: null })}>📖 Revise this topic</button></div>}
+        <button className="btn ghost" onClick={() => g.jumpTo(q.ch, q.q + ' ' + (q.e || ''), { tab: 'past', sel: sec, sec, q: q.n, y: 0, label: 'Back to past paper Q' + label, up: null })}>📖 Revise this topic</button></div>}
       <AnimatePresence>{done && (
         <motion.div {...fade}><div className={`verdict ${sol || ok ? 'ok' : 'no'}`}><b>{sol ? 'Solution:' : ok ? '✅ Correct.' : '❌ Not quite.'}</b> {sol ? '' : 'Answer: '}<b>{ans.join(', ')}</b>. <span dangerouslySetInnerHTML={{ __html: breakAny(q.e) }} />
-          {!sol && <div className="row">{ok ? null : <JumpBtn ch={q.ch} text={q.q + ' ' + q.e} back={{ tab: 'past', sel: sec, sec, q: q.n, y: 0, label: 'Back to Past Exam Q' + label, up: null }} />}<RetryBtn onClick={retry} /></div>}
+          {!sol && <div className="row">{ok ? null : <JumpBtn ch={q.ch} text={q.q + ' ' + q.e} back={{ tab: 'past', sel: sec, sec, q: q.n, y: 0, label: 'Back to past paper Q' + label, up: null }} />}<RetryBtn onClick={retry} /></div>}
         </div></motion.div>)}</AnimatePresence>
     </div>
   );
@@ -49,7 +49,7 @@ function Written({ q, sec }: { q: any; sec: string }) {
       <div className="qt" dangerouslySetInnerHTML={{ __html: breakAny(q.q) }} />
       <label className="sr" htmlFor={'ta' + q.n}>Your answer</label>
       <textarea id={'ta' + q.n} placeholder="Write your own answer first (saved on this device)…" value={g.PW[q.n] || ''} onChange={(e) => g.patch('PW', (o) => ({ ...o, [q.n]: e.target.value }))} />
-      <div className="row"><button className="btn ghost" onClick={() => g.jumpTo(q.ch, q.q + ' ' + (q.a || ''), { tab: 'past', sel: sec, sec, q: 0, y: 0, label: 'Back to Past Exam', up: null })}>📖 Revise this topic</button></div>
+      <div className="row"><button className="btn ghost" onClick={() => g.jumpTo(q.ch, q.q + ' ' + (q.a || ''), { tab: 'past', sel: sec, sec, q: 0, y: 0, label: 'Back to past paper', up: null })}>📖 Revise this topic</button></div>
       <AnimatePresence initial={false}>{sol && <motion.details className="model" open {...fade}><summary>Model answer</summary><div className="ma" dangerouslySetInnerHTML={{ __html: breakText(q.a) }} /></motion.details>}</AnimatePresence>
     </div>
   );
@@ -64,7 +64,7 @@ export default function Past() {
   const a1 = Object.keys(P).length, c1 = Object.values(P).filter((v: any) => v).length;
   return (
     <div className="pane" id="pastm" tabIndex={0}>
-      <h1 className="t-h1" style={{ margin: '0 0 6px' }}>Past exam questions</h1>
+      <h1 className="t-h1" style={{ margin: '0 0 6px' }}>{D.pastTitle || 'Past exam questions'}</h1>
       <SolToggle k="psol" label="Show solutions" />
       <div className="warnbox"><b>{ex?.pastLabel || 'Important:'}</b> <span dangerouslySetInnerHTML={{ __html: D.pastNote || '' }} /></div>
       <div className="pills" role="group" aria-label="Exam sections">
