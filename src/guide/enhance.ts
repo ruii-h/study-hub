@@ -160,9 +160,21 @@ export function runMermaid(root: HTMLElement, load: () => Promise<MermaidLike>, 
   }).catch((err) => console.warn('mermaid load failed', err));
 }
 
+/** Crow's feet drawn as straight prongs (Mermaid draws them as two arcs), keyed by marker name. */
+const FEET: Record<string, string> = {
+  oneOrMoreStart: 'M36,18 L18,9 M36,18 L18,27 M42,9 L42,27',
+  oneOrMoreEnd: 'M9,18 L27,9 M9,18 L27,27 M3,9 L3,27',
+  zeroOrMoreStart: 'M36,18 L18,9 M36,18 L18,27',
+  zeroOrMoreEnd: 'M21,18 L39,9 M21,18 L39,27',
+};
+
 /** Mermaid always curves the lines of an ER diagram: redraw each one as straight segments through the same points.
  *  The "_" that stands in for "plain attribute" is hidden too. */
 function straightLines(root: HTMLElement) {
+  root.querySelectorAll('marker').forEach((m) => {
+    const name = Object.keys(FEET).find((k) => m.id.endsWith(k));
+    if (name) m.querySelector('path')?.setAttribute('d', FEET[name]);
+  });
   root.querySelectorAll<SVGPathElement>('path.relationshipLine[data-points]').forEach((path) => {
     try {
       const pts = JSON.parse(atob(path.getAttribute('data-points')!)) as { x: number; y: number }[];

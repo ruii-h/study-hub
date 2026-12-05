@@ -63,7 +63,7 @@ export function Cheat() {
   const cs = g.D.cards.filter((c) => !g.cch || cardChap(c) === g.cch);
   return (
     <div className="pane" id="cheatm" tabIndex={0}>
-      <h1 className="t-h1">Cheat-sheet</h1>
+      <h1 className="t-h1">Definitions</h1>
       <div className="sub">{cs.length} key terms{g.cch ? ` from ${(g.meta.unit || 'chapter').toLowerCase()} ` + g.cch : ''} with the section where each lives.</div>
       <div className="fc-filter"><ChapterSelect /></div>
       <div className="t-table-wrap" tabIndex={0}><table className="ch"><thead><tr><th>Term</th><th>Definition</th><th>From</th></tr></thead><tbody>

@@ -137,7 +137,7 @@ These are the owner's standing preferences. Follow them for every change, in all
 - Every option has its own explanation, prefixed "True:" or "False:" by script from the answer key so it cannot contradict the key.
 - Scenario-style stems modelled on the IS211 exam review (a short situation, then "which statements are justified?"). Options are shuffled per attempt.
 - Results show score, then the buttons described under Buttons; missed questions go to "Review my mistakes".
-- Final exam draws 40 from all chapters. Self-check Q&A and warm-up quizzes stay as they are.
+- Final exam draws 40 from all chapters. Self-check Q&A stays as it is. Practice Questions shows exam-style questions only (no warm-up set).
 - New questions go in `tools/qs/*.mjs` and are merged with `node tools/add-questions.mjs` (it skips questions already present, so never edit a stem there after merging; edit `data.json` instead).
 
 ## Repetition
@@ -158,7 +158,7 @@ These are the owner's standing preferences. Follow them for every change, in all
 - **One place for everything shared.** Shared UI behaviour lives in `src/guide/*`; shared look and utility classes live in `src/course/course-extra.css`. Build reusable pieces ("our own bootstrap") instead of repeating markup or CSS.
 - Side lists never rebuild on click (stable React nodes); only highlights change.
 - Each module has its own teaching format; do not copy IS211's "why it matters / memory hook" template onto other modules. IS1704 teaches like the author's Python notes: explanation first, then code.
-- Tabs: no Final Exam tab for IS114, IS1704 or IS216; no cheat-sheet for IS1704. Type-the-answer questions belong inside the Exam-style quiz. (The IS115, IS210 and IS211 guides keep their Final Exam.)
+- Tabs: no Final Exam tab for IS114, IS1704 or IS216; the key-terms tab is called Definitions; flashcards only for IS211. Type-the-answer questions belong inside the Exam-style quiz. (The IS115, IS210 and IS211 guides keep their Final Exam.)
 - No empty containers, no content landing in the wrong grid column, rounded corners everywhere.
 
 ## How to work on this repo

@@ -113,7 +113,7 @@ function MultiBody({ title, qs, qkey, pills, ch }: MQ) {
 }
 
 /* ---------- warm-up (single answer) ---------- */
-type SQ = { title: string; qs: any[]; n: number; pills: React.ReactNode };
+type SQ = { title: string; qs: any[]; n: number; pills?: React.ReactNode };
 function SingleQuiz(props: SQ) {
   const { qs, n } = props; const { QP, patch } = useG(); const key = 'w' + n;
   const items = qs.map((q, i) => ({ ...q, id: key + '-' + i }));
@@ -199,19 +199,9 @@ function FillQuiz({ qs, qkey, title }: { qs: any[]; qkey: string; title: string 
   </>);
 }
 
-function Pills({ sel }: { sel: number }) {
-  const g = useG();
-  const nh = (g.D.hard[sel]?.length || 0) + (g.D.fill?.[sel]?.length || 0), nw = g.D.quiz[sel]?.length || 0;
-  return (
-    <div className="pills" role="group" aria-label="Question style">
-      <button className={g.pqMode === 'hard' ? 'on' : ''} aria-pressed={g.pqMode === 'hard'} onClick={() => g.setPqMode('hard')}>Exam-style (harder) · {nh}</button>
-      {nw ? <button className={g.pqMode === 'warm' ? 'on' : ''} aria-pressed={g.pqMode === 'warm'} onClick={() => g.setPqMode('warm')}>Warm-up (easier) · {nw}</button> : null}
-    </div>);
-}
-
 export default function Practice() {
   const g = useG();
-  const { D, S, M, pqSel, pqMode } = g;
+  const { D, S, M, pqSel } = g;
   const pqg = EXTRA[g.meta.id]?.pqg || D.pqg || D.groups.map((x) => [x.t, x.ns] as [string, number[]]);
   const mCount = Object.keys(M).length;
   const mxSnap = useRef<any[]>([]); const mxKey = useRef(0);
@@ -224,12 +214,11 @@ export default function Practice() {
     ? <><h1 className="t-h1">Review my mistakes</h1><div className="exq"><div className="qt">🎉 No mistakes saved.</div><div className="sub">Questions you get wrong in the exam-style quizzes or the past-year questions are collected here and stay until you answer them correctly. This is spaced practice: retrieving what you missed is what moves it into long-term memory.</div></div></>
     : <MultiQuiz key={'mx' + mxSnap.current.length} title={`Review my mistakes (${mxSnap.current.length})`} qs={mxSnap.current} qkey="mx" />;
   else if (l) {
-    const pills = <Pills sel={l.n} />;
     pane = (D as any).mixed ? <MixedQuiz key={'x' + l.n} n={l.n} title={`${g.meta.unit || 'Chapter'} ${l.n} — ${l.title}`} />
-      : pqMode === 'warm' || !(D.hard[l.n] || []).length
-      ? <SingleQuiz key={'w' + l.n} title={`${g.meta.unit || 'Chapter'} ${l.n} — ${l.title} (warm-up)`} qs={D.quiz[l.n] || []} n={l.n} pills={pills} />
+      : !(D.hard[l.n] || []).length
+      ? <SingleQuiz key={'w' + l.n} title={`${g.meta.unit || 'Chapter'} ${l.n} — ${l.title}`} qs={D.quiz[l.n] || []} n={l.n} />
       : <>
-        <MultiQuiz key={'h' + l.n} title={D.lessons.some((x) => x.n === l.n) ? `${g.meta.unit || 'Chapter'} ${l.n} — ${l.title}` : l.title} qkey={String(l.n)} pills={pills} qs={(D.hard[l.n] || []).map((q: any, i: number) => ({ ...q, id: 'h' + l.n + '-' + i, ch: D.lessons.some((x) => x.n === l.n) ? l.n : undefined }))} />
+        <MultiQuiz key={'h' + l.n} title={D.lessons.some((x) => x.n === l.n) ? `${g.meta.unit || 'Chapter'} ${l.n} — ${l.title}` : l.title} qkey={String(l.n)} qs={(D.hard[l.n] || []).map((q: any, i: number) => ({ ...q, id: 'h' + l.n + '-' + i, ch: D.lessons.some((x) => x.n === l.n) ? l.n : undefined }))} />
         {D.fill?.[l.n]?.length ? <FillQuiz key={'f' + l.n} qkey={'f' + l.n} title="Type the answer" qs={D.fill[l.n]} /> : null}
       </>;
   }
@@ -243,7 +232,7 @@ export default function Practice() {
         {D.selfq ? item('sc', pqSel === 'sc', () => g.setPqSel('sc'), <><span className="tn">📝</span><span className="tt">Self-check Q&amp;A ({D.selfn || ''})</span></>) : null}
       </div>
       <div className="pane" id="pqm" tabIndex={0}>
-        <AnimatePresence mode="wait" initial={false}><motion.div key={String(pqSel) + pqMode} {...slideX}>{pqSel !== 'sc' && pane ? <SolToggle k="qsol" label="Show solutions" /> : null}{pane}</motion.div></AnimatePresence>
+        <AnimatePresence mode="wait" initial={false}><motion.div key={String(pqSel)} {...slideX}>{pqSel !== 'sc' && pane ? <SolToggle k="qsol" label="Show solutions" /> : null}{pane}</motion.div></AnimatePresence>
       </div>
     </div>
   );

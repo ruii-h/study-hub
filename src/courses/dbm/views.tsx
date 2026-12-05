@@ -32,13 +32,28 @@ export function mountTheory(root: HTMLElement) {
   });
 }
 
-/** Swaps the whole course between the two schemas and the Non-SQL theory, cross-fading old into new. */
+/** A plain cover with a spinner while the whole page is rebuilt behind it. It sits on <body>, so the rebuild cannot remove it. */
+function cover() {
+  const el = document.createElement('div');
+  el.className = 'fixed inset-0 z-[999] grid place-items-center bg-bg transition-opacity duration-200 opacity-0';
+  el.setAttribute('role', 'status');
+  el.innerHTML = '<span class="size-10 animate-spin rounded-full border-4 border-solid border-line border-t-accent"></span><span class="sr-only">Loading…</span>';
+  document.body.appendChild(el);
+  void el.offsetWidth; // so the fade in runs
+  el.classList.remove('opacity-0');
+  return el;
+}
+
+/** Swaps the whole course between the two schemas and the Non-SQL theory, behind a loading cover. */
 export function SchemaSwitch() {
   const swap = (key: string) => {
     if (key === ACTIVE.key) return;
-    const apply = () => flushSync(() => chooseSchema(key));
-    // wait until the open tab has been saved (150ms delay)
-    setTimeout(() => { if (document.startViewTransition) document.startViewTransition(apply); else apply(); }, 170);
+    const el = cover();
+    // the cover is solid after 200ms, by which time the open tab has also been saved (150ms delay)
+    setTimeout(() => {
+      flushSync(() => chooseSchema(key));
+      setTimeout(() => { el.classList.add('opacity-0'); setTimeout(() => el.remove(), 220); }, 350);
+    }, 220);
   };
   return (
     <div className="sq-schemas" role="group" aria-label="Database schema">

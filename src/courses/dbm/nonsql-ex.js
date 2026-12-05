@@ -78,7 +78,7 @@ const ex1 = set(1, 'E-R modelling', p('If a question does not state a minimum ca
     'Stock: StockID (identifier) and name. Trader: TraderID (identifier) and name.',
     'Stock prices change over time and must be kept. A price is identified by its effective date together with the StockID, and holds until the next one.',
     'A trader can buy any quantity of a stock at varying prices. For each purchase, record the date, price and quantity.']),
-    er(['STOCK: *StockID, StockName', 'STOCK_PRICE(w): ~EffectiveDate, Price', 'TRADER: *TraderID, Name'], ['STOCK 1 = + STOCK_PRICE', 'STOCK_PRICE * - * TRADER Purchase: Quantity, PurchaseDate'])
+    er(['STOCK: *StockID, StockName', 'STOCK_PRICE(w): ~EffectiveDate, Price', 'TRADER: *TraderID, Name'], ['STOCK 1 = + STOCK_PRICE', 'STOCK_PRICE * - * TRADER Purchase: Qty, Date'])
     + note('Purchase as a relationship between STOCK and TRADER (same two attributes) also captures all the data. The difference is how the price is found: here it comes straight from STOCK_PRICE; there you compare EffectiveDate with PurchaseDate. Mandatory-many on either side of Purchase is also acceptable.')],
   ['Shipping company', p('A shipping company owns many ships.') + ul([
     'Ship: unique identification number, name, year purchased. Each ship carries one or many containers; a container is on only one ship.',

@@ -43,6 +43,10 @@ export function TutNav() {
   </>);
 }
 
+/** Button-style titles: capital first letter of each word, no leading emoji. */
+const capWords = (t: string) => t.replace(/(^|[\s-])([a-z])(?![)\]])/g, (_, a, b) => a + b.toUpperCase());
+const titleCase = (t: string) => capWords(t.replace(/^[^A-Za-z0-9]+/, ''));
+
 export default function Tutorials() {
   const g = useG();
   const { D, tutSel, ST } = g;
@@ -65,7 +69,9 @@ export default function Tutorials() {
   useLayoutEffect(() => {
     const b = body.current, sc = scroller.current; if (!b || !sc) return;
     sc.scrollTop = 0;
-    dedupeHeadings(b); transposeTables(b); stackTables(b); g.wiki.autolink(sc, tut.n);
+    dedupeHeadings(b);
+    b.querySelectorAll('.t-h2').forEach((h) => h.childNodes.forEach((n) => { if (n.nodeType === 3) n.textContent = capWords(n.textContent!.replace(/^[^A-Za-z0-9]+(?=[A-Za-z])/, '')); }));
+    transposeTables(b); stackTables(b); g.wiki.autolink(sc, tut.n);
     const stop = reveal(b, sc);
     const secEls = [...b.querySelectorAll<HTMLElement>('.t-section')]; secEls.forEach((s, k) => { s.id = 'tsec' + k; });
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); }), { root: sc, rootMargin: '-10% 0px -75% 0px' });
@@ -82,10 +88,10 @@ export default function Tutorials() {
           <SolToggle /><div className="t-hero"><div className={`t-tag ${lesson.tag}`}>{name ? 'Set' : 'Tutorial'} {idx + 1} of {tuts.length}</div><h1 className="t-h1" tabIndex={-1}>{lesson.title}: {name ?? 'tutorials & exercises'}</h1>
             <div className="t-subtitle">Attempt each question first, then open the answer.{name ? '' : ' The full working shows which part of the theory gives each step.'}</div>
             <div className="meta">✏️ {tut.count} {name ? 'questions' : 'exercises · chips show where each one comes from'}</div></div>
-          <div className="row tut-actions"><button className="btn ghost" onClick={() => g.openChapter(tut.n, { back: { tab: 'tut', sel: tut.n, y: 0, label: name ? 'Back to the exercises' : 'Back to the tutorial', up: null } })}>📖 Revise Chapter {lesson.dn ?? tut.n} first</button>
-            {(D.hard[tut.n]?.length || D.quiz[tut.n]?.length) ? <button className="btn ghost" onClick={() => g.goQuiz(tut.n)}>🧠 Chapter {tut.n} quiz</button> : null}</div>
+          <div className="row tut-actions"><button className="btn ghost" onClick={() => g.openChapter(tut.n, { back: { tab: 'tut', sel: tut.n, y: 0, label: name ? 'Back to the exercises' : 'Back to the tutorial', up: null } })}>Revise Chapter {lesson.dn ?? tut.n} First</button>
+            {(D.hard[tut.n]?.length || D.quiz[tut.n]?.length) ? <button className="btn ghost" onClick={() => g.goQuiz(tut.n)}>Chapter {tut.n} Quiz</button> : null}</div>
           {outl.length > 1 && (
-            <nav className="toc" aria-label="Sections in this tutorial"><div className="tocs">{outl.map((s) => <a key={s.id} href={'#' + s.id} className={active === s.id ? 'on' : ''} onClick={(e) => { e.preventDefault(); const c = document.getElementById('theory-content'), t = document.getElementById(s.id); if (c && t) { t.classList.add('in'); c.scrollTo({ top: t.offsetTop - 70, behavior: 'smooth' }); } }}>{s.title}</a>)}</div></nav>)}
+            <nav className="toc" aria-label="Sections in this tutorial"><div className="tocs">{outl.map((s) => <a key={s.id} href={'#' + s.id} className={active === s.id ? 'on' : ''} onClick={(e) => { e.preventDefault(); const c = document.getElementById('theory-content'), t = document.getElementById(s.id); if (c && t) { t.classList.add('in'); c.scrollTo({ top: t.offsetTop - 70, behavior: 'smooth' }); } }}>{titleCase(s.title)}</a>)}</div></nav>)}
           <div ref={body} dangerouslySetInnerHTML={markup} />
           <div className="t-nav-footer">
             {pv ? <button className="t-nav-btn" onClick={() => g.setTutSel(pv.n)}><small>Previous</small>← {D.lessons.find((l) => l.n === pv.n)?.title}</button> : <div />}

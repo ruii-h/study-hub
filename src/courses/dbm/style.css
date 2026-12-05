@@ -175,9 +175,7 @@
 .sq-schemas { flex: none; display: flex; padding: 2px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface2); }
 .sq-schemas button { position: relative; isolation: isolate; min-height: 28px; padding: 3px 12px; border: 0; border-radius: 99px; background: none; color: var(--muted); font: 600 13px system-ui, sans-serif; cursor: pointer; }
 .sq-schemas button[aria-pressed=true] { color: var(--accent); }
-.sq-schemas i { position: absolute; inset: 0; z-index: -1; border-radius: 99px; box-shadow: 0 0 0 1px var(--accent); view-transition-name: schema-thumb; } /* ring only: while sliding it is drawn above the labels */
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
-::view-transition-group(schema-thumb) { animation-duration: .35s; }
+.sq-schemas i { position: absolute; inset: 0; z-index: -1; border-radius: 99px; box-shadow: 0 0 0 1px var(--accent); }
 @media (max-width: 860px) {
   /* on a phone the switch has a row of its own under the top bar, with the full names */
   .topbar:has(.sq-schemas) { flex-wrap: wrap; height: auto; padding-block: 6px; row-gap: 6px; }

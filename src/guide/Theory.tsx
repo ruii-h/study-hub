@@ -83,7 +83,7 @@ export function WikiLayer() {
       const l = G.D.lessons.find((x) => x.n === G.cur);
       const back = G.tab === 'tut' ? { tab: 'tut', sel: G.tutSel, y: c?.scrollTop || 0, label: 'Back to the tutorial', up: null }
         : !(G.tab === 'theory' || G.D.tabs?.some((x) => x.key === G.tab && x.ns))
-        ? { tab: G.tab, sel: G.cur, y: 0, label: 'Back to the ' + (G.tab === 'cheat' ? 'cheat-sheet' : G.tab === 'mock' ? 'exam practice' : 'flashcards'), up: null }
+        ? { tab: G.tab, sel: G.cur, y: 0, label: 'Back to the ' + (G.tab === 'cheat' ? 'definitions' : G.tab === 'mock' ? 'exam practice' : 'flashcards'), up: null }
         : { tab: 'theory', sel: G.cur, y: c?.scrollTop || 0, label: 'Back to ' + (l ? G.wiki.wlChap(l) : 'the previous page'), up: G.back };
       if (a.classList.contains('ml')) { G.setTab('mock'); G.setMockSel(+a.dataset.mock!); setTimeout(() => G.setBack(back), 0); return; } // a lab-test file tag opens that paper in Exam Practice
       const n = +a.dataset.n!, id = a.dataset.id || '';
@@ -202,8 +202,8 @@ export default function Theory() {
             </nav>)}
           {!finished && <ChapterLoader />}
           <div ref={body} className={finished ? '' : 'defer-hl'} onClick={onBodyClick} dangerouslySetInnerHTML={markup} />
-          {meta.tabs.includes('Practice') && (D.hard[cur]?.length || D.quiz[cur]?.length) ? <div className="endrow"><div className="endmsg">You have reached the end of {meta.unit ? (lesson.dn ? `${meta.unit} ${lesson.dn}` : 'the course review') : `Chapter ${lesson.dn ?? cur}`}. <b>Next step:</b> test yourself while it is fresh.</div><div className="row"><button className="btn" onClick={() => g.goQuiz(cur)}>🧠 Take the {meta.unit ? (lesson.dn ? `${meta.unit} ${lesson.dn}` : 'review') : `Chapter ${cur}`} quiz</button>{D.tuts?.some((t) => t.n === cur) ? <button className="btn ghost" onClick={() => g.openTut(cur)}>✏️ Tutorials &amp; exercises</button> : null}</div></div> : null}
-          {!(meta.tabs.includes('Practice') && (D.hard[cur]?.length || D.quiz[cur]?.length)) && D.tuts?.some((t) => t.n === cur) ? <div className="endrow"><div className="endmsg">Ready to apply it? Work through the tutorial and in-class exercises for this chapter.</div><button className="btn" onClick={() => g.openTut(cur)}>✏️ Tutorials &amp; exercises</button></div> : null}
+          {meta.tabs.includes('Practice') && (D.hard[cur]?.length || D.quiz[cur]?.length) ? <div className="endrow"><div className="endmsg">You have reached the end of {meta.unit ? (lesson.dn ? `${meta.unit} ${lesson.dn}` : 'the course review') : `Chapter ${lesson.dn ?? cur}`}. <b>Next step:</b> test yourself while it is fresh.</div><div className="row"><button className="btn" onClick={() => g.goQuiz(cur)}>Take the {meta.unit ? (lesson.dn ? `${meta.unit} ${lesson.dn}` : 'Review') : `Chapter ${cur}`} Quiz</button>{D.tuts?.some((t) => t.n === cur) ? <button className="btn ghost" onClick={() => g.openTut(cur)}>Tutorials &amp; Exercises</button> : null}</div></div> : null}
+          {!(meta.tabs.includes('Practice') && (D.hard[cur]?.length || D.quiz[cur]?.length)) && D.tuts?.some((t) => t.n === cur) ? <div className="endrow"><div className="endmsg">Ready to apply it? Work through the tutorial and in-class exercises for this chapter.</div><button className="btn" onClick={() => g.openTut(cur)}>Tutorials &amp; Exercises</button></div> : null}
           <div className="t-nav-footer">
             {pv ? <button className="t-nav-btn" onClick={() => g.openChapter(pv.n)}><small>Previous</small>← {pv.title}</button> : <div />}
             {nx ? <button className="t-nav-btn next" onClick={() => g.openChapter(nx.n)}><small>Next {(meta.unit || 'chapter').toLowerCase()}</small>{nx.title} →</button> : meta.tabs.includes('Practice') && g.tabOf(cur) === 'theory' ? <button className="t-nav-btn next" onClick={() => g.setTab('practice')}><small>You finished the course notes</small>Go to the practice questions →</button> : <div />}

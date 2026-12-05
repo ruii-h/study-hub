@@ -18,7 +18,7 @@ import { watchSlideMarks } from '../ui/slideMark';
 
 const TAB_DEF: Record<string, [string, string, string]> = {
   theory: ['📖', 'Theory', ''], practice: ['🧠', 'Practice', ' Questions'], cards: ['🃏', 'Flashcards', ''],
-  cheat: ['📌', 'Cheat', ' Sheet'], tut: ['✏️', 'Tutorials', ' & Exercises'], mock: ['🎯', 'Exam', ' Practice'], ice: ['✏️', 'ICE', ' Exercises'], past: ['📝', 'Past', ' Exam'],
+  cheat: ['📌', 'Definitions', ''], tut: ['✏️', 'Tutorials', ' & Exercises'], mock: ['🎯', 'Exam', ' Practice'], ice: ['✏️', 'ICE', ' Exercises'], past: ['📝', 'Past', ' Exam'],
 };
 
 /** A tab a course brings itself (its own page and, optionally, its own side list). */
@@ -59,7 +59,7 @@ export function SideList() {
     {D.selfq ? navItem('📝', '', 'Self-check Q&amp;A', pqSel === 'sc', () => g.setPqSel('sc')) : null}
   </>);
   if (tab === 'cards' || tab === 'cheat') return (<>
-    <SideHeader>{tab === 'cards' ? `Flashcards by ${unitOf(g.meta).toLowerCase()}` : `Cheat-sheet by ${unitOf(g.meta).toLowerCase()}`}</SideHeader>
+    <SideHeader>{tab === 'cards' ? `Flashcards by ${unitOf(g.meta).toLowerCase()}` : `Definitions by ${unitOf(g.meta).toLowerCase()}`}</SideHeader>
     {navItem('🗂️', '', `All ${unitOf(g.meta).toLowerCase()}s (${D.cards.length})`, !cch, () => g.setCch(0))}
     {grp(D.groups, (n) => { const l = L(n); if (!cnt[n]) return null; const kn = D.cards.reduce((a, c, i) => a + (cardChap(c) === n && K[i] ? 1 : 0), 0);
       return navItem(l.icon, lessonNo(g.meta, l), l.title, cch === n, () => g.setCch(n), tab === 'cards' ? <span className={`tq sc ${kn === cnt[n] ? 'ok' : 'mid'}`}>{kn}/{cnt[n]}</span> : <span className="tq sc mid">{cnt[n]}</span>); })}
@@ -134,7 +134,7 @@ function useTabs() {
     if (D.tuts?.length) t.push('tut');
     if (D.mocks?.length) t.push('mock');
     if (meta.tabs.includes('Flashcards')) t.push('cards');
-    if (meta.tabs.includes('Cheat-sheet')) t.push('cheat');
+    if (meta.tabs.includes('Definitions')) t.push('cheat');
     D.tabs?.forEach((x) => { if (!t.includes(x.key)) t.push(x.key); });
     if (D.ice) t.push('ice');
     if ((D.exam.mcq.length || D.exam.wr.length) && D.secs) t.push('past');

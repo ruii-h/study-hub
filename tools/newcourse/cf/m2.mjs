@@ -204,7 +204,7 @@ export default {
       ['IP address', 'Four numbers 0-255 separated by dots, such as 205.39.155.18. It identifies a computer.', 5],
       ['IPv4 vs IPv6', 'IPv4 is 32 bits, about 4.3 billion addresses. IPv6 is 128 bits and works in parallel.', 5],
       ['Loopback (127.0.0.1)', 'An address that routes back to the same device. It works with no Internet connection.', 5],
-      ['Port number', 'Identifies the process on a computer. SSH 22, HTTP 80, HTTPS 443.', 6],
+      ['Default ports', 'HTTP 80 · HTTPS 443 · SSH 22.', 6], ['Port number', 'Identifies the process on a computer. SSH 22, HTTP 80, HTTPS 443.', 6],
       ['DNS', 'A distributed system that resolves hostnames to IP addresses.', 7],
       ['ping', 'Tests reachability and round-trip time. No reply is inconclusive because ICMP may be blocked.', 8],
       ['dig +short', 'Looks up the IP addresses of a domain. Several answers suggest load balancing.', 8],

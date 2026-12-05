@@ -34,13 +34,13 @@ export const COURSES: CourseMeta[] = [
     id: 'cf', code: 'IS114', short: 'IS114', title: 'Computing Fundamentals',
     blurb: 'Hardware, operating systems, Linux, networks and security.',
     storageKey: 'cf1_', accent: ['#f0883e', '#bc4c00'],
-    tabs: ['Theory', 'Practice', 'Flashcards', 'Cheat-sheet'],
+    tabs: ['Theory', 'Practice', 'Definitions'],
   },
   {
     id: 'algo', code: 'IS115', short: 'IS115', title: 'Algorithms & Programming',
     blurb: 'Big-O, sorting, recursion, trees, graphs and live demos.',
     storageKey: 'algo1_', accent: ['#58a6ff', '#0969da'],
-    tabs: ['Theory', 'Practice', 'Flashcards', 'Cheat-sheet'],
+    tabs: ['Theory', 'Practice', 'Definitions'],
   },
   {
     id: 'ctp', code: 'IS1704', short: 'IS1704', title: 'Computational Thinking & Programming',
@@ -52,19 +52,19 @@ export const COURSES: CourseMeta[] = [
     id: 'bpas', code: 'IS210', short: 'IS210', title: 'Business Process Analysis & Solutioning',
     blurb: 'BPMN, process analysis, requirements and innovation.',
     storageKey: 'bpas4_', unit: 'Module', accent: ['#3fb950', '#1a7f37'],
-    tabs: ['Theory', 'Practice', 'Flashcards', 'Cheat-sheet'],
+    tabs: ['Theory', 'Practice', 'Definitions'],
   },
   {
     id: 'idp', code: 'IS211', short: 'IS211', title: 'Interaction Design & Prototyping',
     blurb: 'Design thinking, prototyping, evaluation and experiments.',
     storageKey: 'idp6_', accent: ['#bc8cff', '#8250df'],
-    tabs: ['Theory', 'Practice', 'Flashcards', 'Cheat-sheet', 'Past Exam'],
+    tabs: ['Theory', 'Practice', 'Flashcards', 'Definitions', 'Past Exam'],
   },
   {
     id: 'wad2', code: 'IS216', short: 'IS216', title: 'Web Application Development 2',
     blurb: 'JavaScript, APIs, Bootstrap, Vue, Axios and testing.',
     storageKey: 'wad2_', accent: ['#2ec4b6', '#0f766e'],
-    tabs: ['Theory', 'Exam Practice', 'Cheat Sheets', 'Code Archive'],
+    tabs: ['Theory', 'Exam Practice', 'Definitions', 'Code Archive'],
   },
 ];
 

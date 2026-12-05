@@ -36,7 +36,7 @@ export interface Ctx {
   /** Opens the exact section (and the paragraph, row or card inside it) that best matches `text`, instead of the top of chapter `n`. */
   jumpTo: (n: number, text: string, back?: Back) => void;
   pendingScroll: React.MutableRefObject<{ sec?: string; y?: number; q?: string } | null>;
-  pqSel: string | number; setPqSel: (s: string | number) => void; pqMode: string; setPqMode: (m: string) => void;
+  pqSel: string | number; setPqSel: (s: string | number) => void;
   tutSel: number; setTutSel: (n: number) => void; openTut: (n: number) => void;
   mockSel: number; setMockSel: (n: number) => void;
   pastSec: string; setPastSec: (s: string) => void; cch: number; setCch: (n: number) => void;
@@ -69,7 +69,6 @@ export function GuideProvider({ meta, D, api, children }: { meta: CourseMeta; D:
   const [tab, setTabRaw] = useState<string>(() => { const t = ST.tab && ST.tab !== 'exam' ? ST.tab : 'theory'; return D.tabs?.length && (t === 'theory' || D.tabs.some((x) => x.key === t && x.ns)) ? tabOf(first) : t; });
   const [back, setBack] = useState<Back>(null);
   const [pqSel, setPqSelRaw] = useState<string | number>(ST.pq !== undefined && (ST.pq === 'mx' || ST.pq === 'sc' || D.lessons.find((l) => l.n === ST.pq)) ? ST.pq : D.lessons[0].n);
-  const [pqMode, setPqMode] = useState<string>(ST.pqm === 'warm' ? 'warm' : 'hard');
   const [tutSel, setTutSelRaw] = useState<number>(() => (D.tuts?.some((t) => t.n === ST.tut) ? (ST.tut as number) : D.tuts?.[0]?.n ?? 0));
   const [mockSel, setMockSelRaw] = useState<number>(() => (D.mocks?.some((t) => t.n === ST.mock) ? (ST.mock as number) : D.mocks?.[0]?.n ?? 0));
   const [pastSec, setPastSecRaw] = useState<string>(ST.psec && D.secs?.[ST.psec] ? ST.psec : Object.keys(D.secs || {})[0] || '');
@@ -105,7 +104,7 @@ export function GuideProvider({ meta, D, api, children }: { meta: CourseMeta; D:
   const setMockSel = useCallback((n: number) => { setMockSelRaw(n); patch('ST', (o) => ({ ...o, mock: n })); setNavOpen(false); }, [patch]);
   const setPastSec = useCallback((s: string) => { setPastSecRaw(s); patch('ST', (o) => ({ ...o, psec: s })); setNavOpen(false); }, [patch]);
   const setCch = useCallback((n: number) => { setCchRaw(n); patch('ST', (o) => ({ ...o, cch: n })); setNavOpen(false); }, [patch]);
-  const goQuiz = useCallback((n: number, mode = 'hard') => { setPqMode(mode); setPqSelRaw(n); setTabRaw('practice'); setNavOpen(false); }, []);
+  const goQuiz = useCallback((n: number) => { setPqSelRaw(n); setTabRaw('practice'); setNavOpen(false); }, []);
   const goBack = useCallback(() => {
     const b = back; if (!b) return;
     if (b.tab === 'cheat' || b.tab === 'cards') { setBack(null); setTab(b.tab); return; }
@@ -119,7 +118,7 @@ export function GuideProvider({ meta, D, api, children }: { meta: CourseMeta; D:
     setSt((s) => { const next = { S: {}, V: {}, K: {}, P: {}, M: {}, QP: {}, PS: {}, PW: {}, MA: {}, ST: { theme: s.ST.theme, fs: s.ST.fs } }; stRef.current = next; persist(next); return next; });
   }, [persist]);
 
-  const value: Ctx = { D, meta, wiki, api, ...(st as any), patch, resetAll, tab, setTab, tabOf, cur, back, setBack, openChapter, jumpTo, pendingScroll, pqSel, setPqSel, pqMode, setPqMode, tutSel, setTutSel, openTut, mockSel, setMockSel, pastSec, setPastSec, cch, setCch, goQuiz, goBack, navOpen, setNavOpen };
+  const value: Ctx = { D, meta, wiki, api, ...(st as any), patch, resetAll, tab, setTab, tabOf, cur, back, setBack, openChapter, jumpTo, pendingScroll, pqSel, setPqSel, tutSel, setTutSel, openTut, mockSel, setMockSel, pastSec, setPastSec, cch, setCch, goQuiz, goBack, navOpen, setNavOpen };
   return <C.Provider value={value}>{children}</C.Provider>;
 }
 
