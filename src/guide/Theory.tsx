@@ -2,6 +2,7 @@ import { SideColumn } from '../ui/SideNav';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion } from 'framer-motion';
 import { SideList } from './Guide';
+import ChapterEnd from './ChapterEnd';
 import { ChapterLoader } from './Loader';
 import { highlightChunked } from '../course/highlight';
 import { useG } from './state';
@@ -212,12 +213,7 @@ export default function Theory() {
             </nav>)}
           {!finished && <ChapterLoader />}
           <div ref={body} className={finished ? '' : 'defer-hl'} onClick={onBodyClick} dangerouslySetInnerHTML={markup} />
-          {meta.tabs.includes('Practice') && (D.hard[cur]?.length || D.quiz[cur]?.length) ? <div className="endrow"><div className="endmsg">You have reached the end of {meta.unit ? (lesson.dn ? `${meta.unit} ${lesson.dn}` : 'the course review') : `Chapter ${lesson.dn ?? cur}`}. <b>Next step:</b> test yourself while it is fresh.</div><div className="row"><button className="btn" onClick={() => g.goQuiz(cur)}>Take the {meta.unit ? (lesson.dn ? `${meta.unit} ${lesson.dn}` : 'Review') : `Chapter ${cur}`} Quiz</button>{D.tuts?.some((t) => t.n === cur) ? <button className="btn ghost" onClick={() => g.openTut(cur)}>Tutorials &amp; Exercises</button> : null}</div></div> : null}
-          {!(meta.tabs.includes('Practice') && (D.hard[cur]?.length || D.quiz[cur]?.length)) && D.tuts?.some((t) => t.n === cur) ? <div className="endrow"><div className="endmsg">Ready to apply it? Work through the tutorial and in-class exercises for this chapter.</div><button className="btn" onClick={() => g.openTut(cur)}>Tutorials &amp; Exercises</button></div> : null}
-          <div className="t-nav-footer">
-            {pv ? <button className="t-nav-btn" onClick={() => g.openChapter(pv.n)}><small>Previous</small>← {pv.title}</button> : <div />}
-            {nx ? <button className="t-nav-btn next" onClick={() => g.openChapter(nx.n)}><small>Next {(meta.unit || 'chapter').toLowerCase()}</small>{nx.title} →</button> : meta.tabs.includes('Practice') && g.tabOf(cur) === 'theory' ? <button className="t-nav-btn next" onClick={() => g.setTab('practice')}><small>You finished the course notes</small>Go to the practice questions →</button> : <div />}
-          </div>
+          <ChapterEnd lesson={lesson} scope={scope} nx={nx} pv={pv} />
         </motion.div>
         <AnimatePresence>
           {g.back && (

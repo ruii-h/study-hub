@@ -57,7 +57,7 @@ These are the owner's standing preferences. Follow them for every change, in all
 ## Design
 - Keep the original look of the guides. Do not restyle wholesale.
 - One bright moment per view; everything else stays calm. No purple gradients, gradient text, glossy blobs, hype words, tiny ALL-CAPS labels, icon-in-a-box decoration, or stat banners.
-- No emoji in navigation, buttons or button-like labels. Emoji may stay as small decoration inside lesson content that already uses it.
+- Keep the emoji icons in the bottom tabs and side lists (the user likes them; do not swap them for line icons). No emoji inside button or label text.
 - Say what a thing does in plain words ("Continue to Chapter 4", not "Go").
 - Do not centre everything; align content to a clear left edge and use the available width.
 
@@ -88,7 +88,7 @@ These are the owner's standing preferences. Follow them for every change, in all
 - **Keep the original button styling** (gradient and soft glow). Flat buttons made some buttons invisible, so do not flatten them.
 - Result and action areas use one primary button, at most one secondary (outlined) and the rest as quiet text links (underlined muted text, no border, shadow or fill).
 - The primary action follows the score: 80% or more means "Continue to the next chapter" (or Final Exam); below 80% means "Retry this quiz (reshuffled)", with "Re-read the chapter" as secondary.
-- Labels say what they do; no emoji in them.
+- Labels say what they do; no emoji in the text itself (the tab and list icons stay).
 
 ## Cards and containers
 - Flashcards: tap to flip, the front says "Tap to reveal the definition…", "Mark as known" updates in place and does not flip the card again. Badge shows the section title, never a section number.
