@@ -1,6 +1,7 @@
 // IS112 extra in-class exercises 1 to 3 (E-R modelling, logical design, normalisation) with the model answers; edit here.
 // They are the Exercises tab of the Non-SQL choice. `n` is the theory chapter each set revises.
 import { ER_KEY, er } from './er.js';
+import { Q1, Q3 } from './nonsql-q.js';
 
 const p = (s) => `<p>${s}</p>`;
 const ul = (a) => `<ul>${a.map((x) => `<li>${x}</li>`).join('')}</ul>`;
@@ -62,113 +63,31 @@ const ROOM_NOTE = p('ROOM is a supertype with <b>total</b>, <b>disjoint</b> (d) 
 
 /* ---------- exercise 1: E-R modelling ---------- */
 const ex1 = set(1, 'E-R modelling', p('If a question does not state a minimum cardinality, you may choose zero or one.') + ER_KEY, [
-  ['US House votes', p('Design an E-R model for the votes taken in the US House of Representatives during the current two-year session.') + ul([
-    'For each state: its Name and Region (Northeast, Midwest, Southeast, Southwest or West).',
-    'Each congressperson is identified by Name. Also recorded: the state represented, StartDate (first elected) and political party. Each congressperson represents one state; each state has at least one congressperson.',
-    'For each bill: BillName (unique), DateOfVote, PassedOrFailed and its sponsors. Each bill is proposed by at least one congressperson; a congressperson may propose zero, one or many.',
-    'How each congressperson voted on each bill (support or against). A bill is voted on by many; a congressperson votes on zero, one or many.']), votes()],
-  ['Lab chemists and equipment', p('A lab has chemists who work on one or more projects and may use equipment on some projects.') + ul([
-    'Chemist: EmployeeID (identifier), Name, PhoneNo. Project: ProjectID (identifier), StartDate. Equipment: SerialNo (identifier), Cost.',
-    'Each chemist is on at least one project and each project has at least one chemist. Record AssignedDate and Role for each assignment.',
-    'Equipment can be borrowed by chemists working on projects. Record BorrowedDate and ReturnedDate for an item borrowed by a chemist working on a particular project.',
-    'An item can be borrowed any number of times but by at most one chemist at a time. A chemist can borrow many items over time but at most one at a time.']),
-    er(['CHEMIST: *EmployeeID, Name, PhoneNo', 'PROJECT_ASSIGNMENT(a): AssignedDate, RolePlayed', 'PROJECT: *ProjectID, StartDate', 'EQUIPMENT: *SerialNo, Cost', 'EQUIPMENT_BORROWING(a): BorrowedDate, ReturnedDate'],
+  ['US House votes', Q1[0], votes()],
+  ['Lab chemists and equipment', Q1[1], er(['CHEMIST: *EmployeeID, Name, PhoneNo', 'PROJECT_ASSIGNMENT(a): AssignedDate, RolePlayed', 'PROJECT: *ProjectID, StartDate', 'EQUIPMENT: *SerialNo, Cost', 'EQUIPMENT_BORROWING(a): BorrowedDate, ReturnedDate'],
       ['CHEMIST 1 - + PROJECT_ASSIGNMENT', 'PROJECT 1 - + PROJECT_ASSIGNMENT', 'PROJECT_ASSIGNMENT 1 - * EQUIPMENT_BORROWING', 'EQUIPMENT 1 - * EQUIPMENT_BORROWING'])],
-  ['Stock trading', p('Design an E-R model to keep track of stock trading.') + ul([
-    'Stock: StockID (identifier) and name. Trader: TraderID (identifier) and name.',
-    'Stock prices change over time and must be kept. A price is identified by its effective date together with the StockID, and holds until the next one.',
-    'A trader can buy any quantity of a stock at varying prices. For each purchase, record the date, price and quantity.']),
-    er(['STOCK: *StockID, StockName', 'STOCK_PRICE(w): ~EffectiveDate, Price', 'TRADER: *TraderID, Name'], ['STOCK 1 = + STOCK_PRICE', 'STOCK_PRICE * - * TRADER Purchase: Qty, Date'])
+  ['Stock trading', Q1[2], er(['STOCK: *StockID, StockName', 'STOCK_PRICE(w): ~EffectiveDate, Price', 'TRADER: *TraderID, Name'], ['STOCK 1 = + STOCK_PRICE', 'STOCK_PRICE * - * TRADER Purchase: Qty, Date'])
     + note('Purchase as a relationship between STOCK and TRADER (same two attributes) also captures all the data. The difference is how the price is found: here it comes straight from STOCK_PRICE; there you compare EffectiveDate with PurchaseDate. Mandatory-many on either side of Purchase is also acceptable.')],
-  ['Shipping company', p('A shipping company owns many ships.') + ul([
-    'Ship: unique identification number, name, year purchased. Each ship carries one or many containers; a container is on only one ship.',
-    'A container is identified by the ship’s number and its own container number. Record its capacity in cubic metres.',
-    'Each ship has a sailing schedule for each journey: expected departure date from one port and expected arrival date at another.',
-    'Port: identified by its unique name; also the daily charge and country.']),
-    shipping() + note('Departs or Arrives as one-to-mandatory-many (instead of optional-many) is also acceptable.')],
-  ['Horse racing', p('ABC Turf Club wants to keep information about horse racing.') + ul([
-    'A race (RaceID, date) is held on a course (CourseID, Length, SurfaceType).',
-    'Horse: HorseID, Name, Date of Birth, Breed, Age. Jockey: JockeyID, Name, Address, Date of Birth.',
-    'Over time a horse competes in many races and a jockey rides many horses. In one race a jockey rides one horse and a horse has one jockey.',
-    'Keep track of which jockey rides which horse in a race, and the finishing positions.']),
-    er(['HORSE: *HorseID, Name, DOB, Breed, [Age]', 'COURSE: *CourseID, Length, SurfaceType', 'RESULT(a): FinishPosition', 'JOCKEY: *JockeyID, Name, Address, DOB', 'RACE: *RaceID, RaceDate'],
+  ['Shipping company', Q1[3], shipping() + note('Departs or Arrives as one-to-mandatory-many (instead of optional-many) is also acceptable.')],
+  ['Horse racing', Q1[4], er(['HORSE: *HorseID, Name, DOB, Breed, [Age]', 'COURSE: *CourseID, Length, SurfaceType', 'RESULT(a): FinishPosition', 'JOCKEY: *JockeyID, Name, Address, DOB', 'RACE: *RaceID, RaceDate'],
       ['HORSE 1 - * RESULT', 'JOCKEY 1 - * RESULT', 'RACE 1 - + RESULT', 'COURSE 1 - * RACE held'])],
-  ['SMU Hospital', ul([
-    'Department: DepartmentID (identifier), DeptName. Physician: PhysicianID (identifier), Specialty, Name, ContactNumber. A physician belongs to exactly one department; a department has one or more.',
-    'Patient: PatientID, PatientName. Bed: BedNo (identifier), Location.',
-    'A patient can be admitted many times. Each admission records: the admitting physician (exactly one), the treating physician (zero or one), the bed assigned (a bed can be empty) and the period of stay.']),
-    er(['PHYSICIAN: *PhysicianID, Specialty, Name, ContactNumber', 'DEPARTMENT: *DepartmentID, DeptName', 'ADMITRECORD(a): DateAdmitted, DateDischarge', 'BED: *BedNo, Location', 'PATIENT: *PatientID, Name'],
+  ['SMU Hospital', Q1[5], er(['PHYSICIAN: *PhysicianID, Specialty, Name, ContactNumber', 'DEPARTMENT: *DepartmentID, DeptName', 'ADMITRECORD(a): DateAdmitted, DateDischarge', 'BED: *BedNo, Location', 'PATIENT: *PatientID, Name'],
       ['PHYSICIAN + - 1 DEPARTMENT', 'PHYSICIAN 1 - * ADMITRECORD Admits', 'PHYSICIAN ? - * ADMITRECORD Treats', 'PATIENT 1 - + ADMITRECORD', 'BED 1 - * ADMITRECORD'])],
-  ['Aircraft leasing', p('Broker ABC owns planes (Identification Number, Model Number, Capacity) and leases them to airlines (ID, Name, Location, Address).') + ul([
-    'An airline may have any number of subsidiary airlines; a subsidiary has only one parent.',
-    'Each lease is for one plane, one airline and one period (FromDate, ToDate). Lease history is kept; a plane may be leased zero, one or many times.',
-    'For each lease a flight test engineer (EmpID, Name) tests the plane. The result and testing date go into the lease. An engineer does any number of tests; each test has one engineer.']),
-    leasing() + p('<b>Also acceptable:</b> LEASERECORD as an associative entity, with TestingResult and TestingDate as attributes of TestedBy.')],
-  ['Wonderful World of Wallcoverings', p('From <i>Modern Database Management</i> (10th ed.), page 146, problem 26.') + ul([
-    'Customer: ID, Name, Address, Phone, Date of Birth, Primary Language. May have a few accounts or none.',
-    'Account: AccountNo, Balance, last payment date and amount, Type; identified by customer ID plus AccountNo.',
-    'Branch: Branch Number, Address, Square Footage. Item: Item No, Description, Color, Size, Pattern, Type. An item can be composed of other items, with quantities.',
-    'Order: OrderID, Order Date, Credit Authorization Status. Record who placed it, the branch, the paying account, and the items with quantities (at least one).',
-    'Each branch sells multiple items; record which items are available at each branch.',
-    'Employee (56 of them): ID, Name, Address, Phone, Date of hire, Title, Salary, Skill(s), Age. Each works in one branch; a branch has at least one.',
-    'Dependents of an employee: name, age and relationship; identified by employee ID plus dependent name.']),
-    er(['CUSTOMER: *ID, Name, Address, Phone, DateOfBirth, PrimaryLanguage', 'ACCOUNT(w): ~AccountNo, Balance, LastPaymentAmount, LastPaymentDate, Type', 'ORDER: *OrderID, OrderDate, CreditAuthStatus', 'ITEM: *ItemNo, Description, Color, Size, Pattern, Type', 'BRANCH: *BranchNo, Address, SquareFootage', 'EMPLOYEE: *ID, Name, Address, Phone, DateOfHire, Title, Age, Salary, {Skill}', 'DEPENDENT(w): ~Name, Age, Relationship'],
+  ['Aircraft leasing', Q1[6], leasing() + p('<b>Also acceptable:</b> LEASERECORD as an associative entity, with TestingResult and TestingDate as attributes of TestedBy.')],
+  ['Wonderful World of Wallcoverings', Q1[7], er(['CUSTOMER: *ID, Name, Address, Phone, DateOfBirth, PrimaryLanguage', 'ACCOUNT(w): ~AccountNo, Balance, LastPaymentAmount, LastPaymentDate, Type', 'ORDER: *OrderID, OrderDate, CreditAuthStatus', 'ITEM: *ItemNo, Description, Color, Size, Pattern, Type', 'BRANCH: *BranchNo, Address, SquareFootage', 'EMPLOYEE: *ID, Name, Address, Phone, DateOfHire, Title, Age, Salary, {Skill}', 'DEPENDENT(w): ~Name, Age, Relationship'],
       ['CUSTOMER 1 = * ACCOUNT', 'ACCOUNT 1 - * ORDER Uses', 'CUSTOMER 1 - * ORDER Places', 'ORDER * - + ITEM ConsistsOf: Quantity', 'ITEM * - * ITEM Contains: Quantity', 'BRANCH 1 - * ORDER PlacedAt', 'BRANCH + - + ITEM Sells', 'EMPLOYEE + - 1 BRANCH WorksIn', 'EMPLOYEE 1 = * DEPENDENT'])
     + note('<b>Places</b> is redundant: the ACCOUNT already tells you the customer. ORDER as an associative entity with identifier OrderID is fine, and so is Dependent as a multivalued composite attribute of EMPLOYEE.')],
-  ['Engineering firm', ul([
-    'Employee: EmpNo, Name, Birth Date, Job Title. If married to another employee, record the spouse and date of marriage (at most one marriage).',
-    'Department: Name (identifier), Phone. Each employee reports to one department.',
-    'Skill: SkillNo, Description. Each employee has at least one; each skill is owned by at least one employee.',
-    'Project: ProjectNo, EstimatedCost. City: Name (identifier), State, Population. A project runs in one or more cities, one of them its main city.',
-    'Assignments record the employee, project, one of that project’s cities, start and end date, and the skills used. An employee can be assigned many times; every city of a project has at least one employee.',
-    'Departments buy equipment from vendors (Name, Address). Equipment: SeriesNo, Name, Description. Record what each vendor supplies and its unit price.',
-    'A purchase order (OrderNo) is issued by one department to one vendor, with the quantity of each equipment, total price and purchase date.']),
-    firm(false) + note('If the question had asked only for the married date and not the spouse, drop MarriesTo and make MarriedDate an attribute of EMPLOYEE.')],
-  ['Class scheduling', ul([
-    'Room: identified by BuildingID and RoomNo; has Capacity. Either a classroom (BoardType) or a lab (Equipment, possibly several; NeedBackupPower).',
-    'Media: mediatype, TypeDescription. Computer: ComputerType, TypeDescription, DiskCapacity, ProcessorSpeed. These are types, not individual machines.',
-    'Instructor: EmpID, Name, Rank, OfficePhone. Timeslot: TSID, DayofWeek, StartTime, EndTime.',
-    'Course: CourseID, CourseDescription, Credits; may have prerequisites; has one or more sections.',
-    'Section: SectionId, Semester, EnrolmentLimit. SectionIds are unique within a course in one semester only.',
-    'Each section is taught by one instructor, in one room, at one timeslot. A room holds at most one section per timeslot.',
-    'Instructors may have preferred timeslots and are trained on media types. Rooms have any number of media types. Only labs have computers (one or more types).']),
-    classes(false) + ROOM_NOTE],
-  ['Debating Competition System', ul([
-    'Tournament: ID, name; applies standard rules (ID, description).',
-    'People are exactly one of: Admin (password), Judge (qualification_date) or Speaker (years_of_experience). All have a unique ID and a name.',
-    'Team: ID, name, speakers. A speaker may be with different teams over time (start_date, end_date).',
-    'Competition: unique name, start and end date; belongs to one tournament, hosted by one team, joined by many teams. It has debates identified by DebateNo plus competition name, each with a statement.',
-    'Each debate: the supporting and opposing teams, which speakers spoke and in what order, at least two judges, and the winner.',
-    'Best Speaker award: each judge of a debate may nominate one speaker with a score. Record all nominations and the highest total score per competition.']),
-    er(['PERSON: *ID, Name, Type', 'ADMIN: Password', 'JUDGE: Qualification_Date', 'SPEAKER: Years_Of_Exp', 'RULE: *ID, Description', 'TOURNAMENT: *ID, Name', 'TEAM: *ID, Name', 'COMPETITION: *Name, StartDate, EndDate, [BS_Score]', 'DEBATE(w): ~DebateNo, Statement, IsAgainstTeamWinning', 'NOMINATION(a): Score', 'PARTICIPATING(a): Order'],
+  ['Engineering firm', Q1[8], firm(false) + note('If the question had asked only for the married date and not the spouse, drop MarriesTo and make MarriedDate an attribute of EMPLOYEE.')],
+  ['Class scheduling', Q1[9], classes(false) + ROOM_NOTE],
+  ['Debating Competition System', Q1[10], er(['PERSON: *ID, Name, Type', 'ADMIN: Password', 'JUDGE: Qualification_Date', 'SPEAKER: Years_Of_Exp', 'RULE: *ID, Description', 'TOURNAMENT: *ID, Name', 'TEAM: *ID, Name', 'COMPETITION: *Name, StartDate, EndDate, [BS_Score]', 'DEBATE(w): ~DebateNo, Statement, IsAgainstTeamWinning', 'NOMINATION(a): Score', 'PARTICIPATING(a): Order'],
       ['PERSON 1 - ? ADMIN subtype d', 'PERSON 1 - ? JUDGE subtype d', 'PERSON 1 - ? SPEAKER subtype d', 'RULE + - * TOURNAMENT applies', 'TOURNAMENT 1 - + COMPETITION BelongsTo', 'JUDGE + - * DEBATE Judges', 'JUDGE 1 - * NOMINATION Makes', 'PARTICIPATING 1 - * NOMINATION Is_for', 'DEBATE 1 - + PARTICIPATING Is_for', 'SPEAKER 1 - * PARTICIPATING', 'SPEAKER + - * TEAM has: StartDate, EndDate', 'COMPETITION 1 = + DEBATE has', 'DEBATE * - 1 TEAM Against', 'DEBATE * - 1 TEAM Supports', 'TEAM 1 - * COMPETITION Hosts', 'TEAM + - * COMPETITION Participates'])
     + p('PERSON has <b>total</b>, <b>disjoint</b> (d) specialisation. Discriminator: Type (‘A’, ‘J’, ‘S’).') + note('Hosts and Participates may instead be one optional-many to mandatory-many relationship with an attribute IsHost.')],
-  ['Real estate firm', p('From <i>Modern Database Management</i> (10th ed.), page 144, problem 20.') + ul([
-    'Sales office: OfficeNo and location. Each office has many employees (EmployeeID, name); an employee is in one office.',
-    'Each office is managed by one employee; an employee manages at most one office.',
-    'Property: PropertyID, Location (Address, City, State, Postal Code). Listed by exactly one office.',
-    'Each property has one or more owners (ID, Name), who own one or more properties. Track the percentage owned.']), estate() + ESTATE_NOTE],
-  ['Harvey Norman', ul([
-    'Units: Unit Number (identifier), Name, Location, PhoneNo. Manufacturers: Name (identifier), Location, Phone, appliances made.',
-    'Appliance: ModelNo, Price, Manufacturing Date. Supplied by one manufacturer; each manufacturer supplies at least one.',
-    'Gold customers (small retail companies): Name (identifier), Address, Phone. They place bulk orders.',
-    'Order: OrderID, date, the unit taking it, the gold customer, and one or more appliances with quantities.',
-    'Warehouses: WarehouseNo, Location, Phone. Appliances are stored in warehouses; keep the quantity of each in each.']),
-    er(['APPLIANCE: *ModelNo, Price, ManufacturedDate', 'MANUFACTURER: *Name, Location, Phone', 'GOLD_CUSTOMER: *Name, Address, PhoneNo', 'ORDER: *OrderID, Date', 'WAREHOUSE: *WarehouseNo, Location, PhoneNo', 'UNIT: *UnitNo, UnitName, Location, PhoneNo'],
+  ['Real estate firm', Q1[11], estate() + ESTATE_NOTE],
+  ['Harvey Norman', Q1[12], er(['APPLIANCE: *ModelNo, Price, ManufacturedDate', 'MANUFACTURER: *Name, Location, Phone', 'GOLD_CUSTOMER: *Name, Address, PhoneNo', 'ORDER: *OrderID, Date', 'WAREHOUSE: *WarehouseNo, Location, PhoneNo', 'UNIT: *UnitNo, UnitName, Location, PhoneNo'],
       ['APPLIANCE + - 1 MANUFACTURER manufactures', 'APPLIANCE + - * ORDER contains: quantity', 'APPLIANCE + - + WAREHOUSE stored: quantity', 'ORDER + - 1 GOLD_CUSTOMER from', 'ORDER * - 1 UNIT takenby'])],
-  ['Drugs and pharmacies', p('Pharmaceutical companies (ID, Name, Startdate) produce drugs. A drug is identified by the company’s ID plus its own Name, and has a Formula.') + ul([
-    'Companies have long-term contracts with pharmacies. Each contract is one company, one pharmacy and one drug, with a Start Date, End Date and text.',
-    'A drug’s price differs between pharmacies and over time; keep the selling price of each drug in each pharmacy at different times.',
-    'Pharmacy: Name, Address, Phone. Name with address identifies it.']),
-    drugs(true) + SELLING + note('The company to contract link is <b>redundant</b>: a contract is for one drug, and the drug already tells you the company. Whenever your model has a <b>circle</b>, check for redundancy.')
+  ['Drugs and pharmacies', Q1[13], drugs(true) + SELLING + note('The company to contract link is <b>redundant</b>: a contract is for one drug, and the drug already tells you the company. Whenever your model has a <b>circle</b>, check for redundancy.')
     + p('SellingHistory could instead be a relationship between DRUG and PHARMACY with Price, StartDate and EndDate. It can then have many instances for the same pair. It may be optional-optional, or mandatory on one side.')],
-  ['Lawyers and courts', p('From <i>Modern Database Management</i> (10th ed.), page 146, problem 27. State any assumptions.') + ul([
-    'Lawyer: LawyerID, Name, Address, Specialty (may be several). Person: PersonID, Name, Address, Telephone, DateofBirth.',
-    'Case: CaseID, CaseDescription, CaseType, accused and accusers (all persons).',
-    'A lawyer is retained by a person for a case; record StartDate and EndDate. People, lawyers and cases can each be involved many times.',
-    'Court: CourtID, Name, City, State, ZipCode; has one or more judges. Judge: JudgeID, Name, Years in Practice; in exactly one court.',
-    'Each case goes to one court, and to one judge or a panel from that court.']),
-    courts(true) + note('The CASE to COURT <b>assigns</b> relationship can be skipped: the judges of a case all belong to one court, so the court can be found through them.')],
+  ['Lawyers and courts', Q1[14], courts(true) + note('The CASE to COURT <b>assigns</b> relationship can be skipped: the judges of a case all belong to one court, so the court can be found through them.')],
 ]);
 
 /* ---------- exercise 2: logical design ---------- */
@@ -200,32 +119,16 @@ const ex2 = set(2, 'Logical design', p('Map each E-R diagram into relations.') +
 
 /* ---------- exercise 3: normalisation ---------- */
 const ex3 = set(3, 'Normalisation', '', [
-  ['CLASS relations', p('For each independent CLASS relation, give its normal form. If it is not in 3NF, decompose it. Dependencies other than those from the primary key are shown after the colon.') + ul([
-    'CLASS (<u>Course_No</u>, <u>Section_No</u>)', 'CLASS (<u>Course_No</u>, <u>Section_No</u>, Room)', 'CLASS (<u>Course_No</u>, <u>Section_No</u>, Room, Capacity): Room → Capacity', 'CLASS (<u>Course_No</u>, <u>Section_No</u>, Course_Name, Room, Capacity): Course_No → Course_Name, Room → Capacity']),
-    p('<b>First relation:</b> 3NF. <b>Second:</b> 3NF.') + p('<b>Third:</b> 2NF. Decompose into:') + rel('CLASS: !Course_No, !Section_No, Room>ROOM', 'ROOM: !Room, Capacity') + p('<b>Fourth:</b> 1NF. Decompose into:') + rel('COURSE: !Course_No, Course_Name', 'CLASS: !Course_No>COURSE, !Section_No, Room>ROOM', 'ROOM: !Room, Capacity')],
-  ['PARTSUPPLIER', p('Part numbers (not descriptions) uniquely identify parts, and vendor names uniquely identify vendors.')
+  ['CLASS relations', Q3.classes, p('<b>First relation:</b> 3NF. <b>Second:</b> 3NF.') + p('<b>Third:</b> 2NF. Decompose into:') + rel('CLASS: !Course_No, !Section_No, Room>ROOM', 'ROOM: !Room, Capacity') + p('<b>Fourth:</b> 1NF. Decompose into:') + rel('COURSE: !Course_No, Course_Name', 'CLASS: !Course_No>COURSE, !Section_No, Room>ROOM', 'ROOM: !Room, Capacity')],
+  ['PARTSUPPLIER', Q3.supplierIntro
     + tb(['<u>Part_No</u>', 'Description', '<u>Vendor_Name</u>', 'Address', 'Unit_Cost'], [['1234', 'Logic Chip', 'Fast Chips', 'Cupertino', '10.00'], ['1234', 'Logic Chip', 'Smart Chips', 'Phoenix', '8.00'], ['5678', 'Memory Chip', 'Fast Chips', 'Cupertino', '3.00'], ['5678', 'Memory Chip', 'Quality Chips', 'Austin', '2.00'], ['5678', 'Memory Chip', 'Smart Chips', 'Phoenix', '5.00']])
-    + ul(['List the functional dependencies.', 'Identify an insert, a delete and a modification anomaly.', 'Develop 3NF relations and show the dependencies.']),
-    fd('Part_No               → Description', 'Vendor_Name           → Address', 'Part_No, Vendor_Name  → Unit_Cost')
+    + Q3.supplierAsk, fd('Part_No               → Description', 'Vendor_Name           → Address', 'Part_No, Vendor_Name  → Unit_Cost')
     + ul(['<b>Insert:</b> a new vendor cannot be added without a part they provide, or a new part without a vendor.', '<b>Delete:</b> deleting part 5678 also loses everything about the vendor Quality Chips.', '<b>Modification:</b> if a vendor changes address, every row for that vendor must change.'])
     + rel('PART: !Part_No, Description', 'PART_SUPPLIER: !Part_No>PART, !Vendor_Name>VENDOR, Unit_Cost', 'VENDOR: !Vendor_Name, Address')],
-  ['ASSIGNMENT', tb(['StuID', 'CourseID', 'AssignID', 'Mark', 'Percentage'], [['001.2004', 'IS202', 'Assign1', '7.5', '10%'], ['001.2004', 'IS202', 'Assign2', '8.0', '15%'], ['002.2004', 'IS202', 'Assign1', '8.5', '10%'], ['002.2004', 'IS202', 'Assign2', '12.0', '15%']])
-    + p('StuID identifies a student and CourseID a course. AssignID is unique within one course only. Mark is the mark for an assignment; Percentage is its weight in the final grade.')
-    + ul(['What is the primary key?', 'Show two functional dependencies.', 'Which is the highest normal form the table is in?']),
-    ul(['<b>Primary key:</b> (StuID, CourseID, AssignID)', 'CourseID, AssignID → Percentage', 'StuID, CourseID, AssignID → Mark', 'Only <b>1NF</b>.']) + p('Decomposed:') + rel('Mark: !StuID, !CourseID>Assignment, !AssignID>Assignment, Mark', 'Assignment: !CourseID, !AssignID, Percentage')],
-  ['STUDENTB', p('A student has exactly one major and at least one minor, chosen independently. Names are unique.')
-    + tb(['NAME', 'MAJOR', 'MINOR'], [['GREEN', 'MATH', 'INFO'], ['GREEN', 'MATH', 'MKTG'], ['HONEY', 'INFO', 'MATH'], ['HONEY', 'INFO', 'MGT'], ['LAMPOC', 'MKTG', 'MGT'], ['TAKKER', 'MKTG', 'MGT'], ['YONA', 'INFO', 'MATH']])
-    + ul(['What is the primary key?', 'Which is the highest normal form it satisfies?', 'Show one functional dependency.', 'When Green replaces the MATH major with PHYSICS, which anomaly occurs?']),
-    ul(['<b>Primary key:</b> (NAME, MINOR)', '<b>1NF</b>', 'Name → Major', '<b>Modification anomaly</b>'])],
-  ['STUDENTC', p('Each row is a different student with one major and one minor. Each major corresponds to one minor, but a minor may go with several majors. Names are unique.')
-    + tb(['NAME', 'AGE', 'MAJOR', 'MINOR'], [['GREEN', '26', 'MATH', 'INFO'], ['HONEY', '18', 'INFO', 'MATH'], ['LAMPOC', '33', 'MKTG', 'MGT'], ['TAKKER', '45', 'MKTG', 'MGT'], ['YONAR', '28', 'INFO', 'MATH']])
-    + ul(['What is the primary key?', 'Which is the highest normal form it satisfies?', 'Show three functional dependencies.', 'Is there a transitive dependency? If so, give one.']),
-    ul(['<b>Primary key:</b> NAME', '<b>2NF</b>', 'Name → Minor, Name → Major, Name → Age, Major → Minor', '<b>Yes:</b> Major → Minor'])],
-  ['PATIENT_VISITS', p('A patient visits at most once a day and sees one doctor in that visit. They get one or more drugs. One doctor sees all patients on a given day. Dosage and duration depend on the patient’s condition on that day.')
-    + tb(['PID', 'PName', 'Doctor', 'DCode', 'DName', 'Visit_Date', 'Dosage', 'Dur'], [['101', 'Linda', 'Maya', 'AS12', 'Aspirin', '12/04/2019', '2 pills every 6 hours', '7'], ['102', 'Sarah', 'Steve', 'VA123', 'Valium', '12/05/2019', 'Injection every 8 hours', '7'], ['103', 'Mary', 'Steve', 'PN1234', 'Paracetamol', '12/05/2019', '2 pills, 3 times per day', '5'], ['102', 'Sarah', 'Steve', 'PN1234', 'Paracetamol', '12/05/2019', '2 pills, 3 times per day', '3'], ['103', 'Mary', 'Maya', 'VA123', 'Valium', '16/05/2019', 'Injection every 6 hours', '5']])
-    + p('PID and DCode are unique codes, doctor names are unique, DName is the drug’s commercial name, and Dur is the number of days to take it.')
-    + ul(['Which is the highest normal form the table is in?', 'What is the primary key?', 'Decompose it into 3NF relations.']),
-    ul(['<b>1NF</b>', '<b>Primary key:</b> (PID, Visit_Date, DCode)']) + rel('PATIENT: !PID, PName', 'DOCTOR: !Visit_Date, Doctor', 'VISIT: !PID>PATIENT, !Visit_Date>DOCTOR, !DCode>DRUG, Dosage, Dur', 'DRUG: !DCode, DName')],
+  ['ASSIGNMENT', Q3.assignmentIntro + tb(['StuID', 'CourseID', 'AssignID', 'Mark', 'Percentage'], [['001.2004', 'IS202', 'Assign1', '7.5', '10%'], ['001.2004', 'IS202', 'Assign2', '8.0', '15%'], ['002.2004', 'IS202', 'Assign1', '8.5', '10%'], ['002.2004', 'IS202', 'Assign2', '12.0', '15%']]) + Q3.assignmentDict + Q3.assignmentAsk, ul(['<b>Primary key:</b> (StuID, CourseID, AssignID)', 'CourseID, AssignID → Percentage', 'StuID, CourseID, AssignID → Mark', 'Only <b>1NF</b>.']) + p('Decomposed:') + rel('Mark: !StuID, !CourseID>Assignment, !AssignID>Assignment, Mark', 'Assignment: !CourseID, !AssignID, Percentage')],
+  ['STUDENTB', Q3.studentBIntro + tb(['NAME', 'MAJOR', 'MINOR'], [['GREEN', 'MATH', 'INFO'], ['GREEN', 'MATH', 'MKTG'], ['HONEY', 'INFO', 'MATH'], ['HONEY', 'INFO', 'MGT'], ['LAMPOC', 'MKTG', 'MGT'], ['TAKKER', 'MKTG', 'MGT'], ['YONA', 'INFO', 'MATH']]) + Q3.studentBAsk, ul(['<b>Primary key:</b> (NAME, MINOR)', '<b>1NF</b>', 'Name → Major', '<b>Modification anomaly</b>'])],
+  ['STUDENTC', Q3.studentCIntro + tb(['NAME', 'AGE', 'MAJOR', 'MINOR'], [['GREEN', '26', 'MATH', 'INFO'], ['HONEY', '18', 'INFO', 'MATH'], ['LAMPOC', '33', 'MKTG', 'MGT'], ['TAKKER', '45', 'MKTG', 'MGT'], ['YONAR', '28', 'INFO', 'MATH']]) + Q3.studentCAsk, ul(['<b>Primary key:</b> NAME', '<b>2NF</b>', 'Name → Minor, Name → Major, Name → Age, Major → Minor', '<b>Yes:</b> Major → Minor'])],
+  ['PATIENT_VISITS', Q3.visitsIntro + tb(['PID', 'PName', 'Doctor', 'DCode', 'DName', 'Visit_Date', 'Dosage', 'Dur'], [['101', 'Linda', 'Maya', 'AS12', 'Aspirin', '12/04/2019', '2 pills every 6 hours', '7'], ['102', 'Sarah', 'Steve', 'VA123', 'Valium', '12/05/2019', 'Injection every 8 hours', '7'], ['103', 'Mary', 'Steve', 'PN1234', 'Paracetamol', '12/05/2019', '2 pills, 3 times per day', '5'], ['102', 'Sarah', 'Steve', 'PN1234', 'Paracetamol', '12/05/2019', '2 pills, 3 times per day', '3'], ['103', 'Mary', 'Maya', 'VA123', 'Valium', '16/05/2019', 'Injection every 6 hours', '5']]) + Q3.visitsColumns + Q3.visitsAsk, ul(['<b>1NF</b>', '<b>Primary key:</b> (PID, Visit_Date, DCode)']) + rel('PATIENT: !PID, PName', 'DOCTOR: !Visit_Date, Doctor', 'VISIT: !PID>PATIENT, !Visit_Date>DOCTOR, !DCode>DRUG, Dosage, Dur', 'DRUG: !DCode, DName')],
 ]);
 
 /** n = theory chapter the set belongs to. */

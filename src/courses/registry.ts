@@ -15,6 +15,8 @@ export interface CourseMeta {
   tabs: string[];
   /** what the course calls its units in the UI; defaults to "Chapter" */
   unit?: string;
+  /** Practice also offers the easier single-answer set */
+  warmup?: boolean;
 }
 
 export const COURSES: CourseMeta[] = [
@@ -57,7 +59,7 @@ export const COURSES: CourseMeta[] = [
   {
     id: 'idp', code: 'IS211', short: 'IS211', title: 'Interaction Design & Prototyping',
     blurb: 'Design thinking, prototyping, evaluation and experiments.',
-    storageKey: 'idp6_', accent: ['#bc8cff', '#8250df'],
+    storageKey: 'idp6_', warmup: true, accent: ['#bc8cff', '#8250df'],
     tabs: ['Theory', 'Practice', 'Flashcards', 'Definitions', 'Past Exam'],
   },
   {

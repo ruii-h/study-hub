@@ -200,3 +200,9 @@
 .rel small { display: block; color: var(--muted); font-size: 12.5px; }
 .exr-q > div { min-width: 0; flex: 1; }
 .exr-head h4 { margin: 6px 0 10px; }
+
+/* long exercise questions: one fact per bullet, with room to breathe */
+.exr-q p { margin: 0 0 12px; line-height: 1.7; }
+.exr-q ul { margin: 0 0 14px; padding-left: 20px; list-style: disc; }
+.exr-q li { display: list-item; margin: 0 0 10px; line-height: 1.7; list-style: inherit; }
+.exr-q li > ul { margin: 10px 0 0; list-style: circle; }

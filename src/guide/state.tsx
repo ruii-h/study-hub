@@ -36,7 +36,7 @@ export interface Ctx {
   /** Opens the exact section (and the paragraph, row or card inside it) that best matches `text`, instead of the top of chapter `n`. */
   jumpTo: (n: number, text: string, back?: Back) => void;
   pendingScroll: React.MutableRefObject<{ sec?: string; y?: number; q?: string } | null>;
-  pqSel: string | number; setPqSel: (s: string | number) => void;
+  pqSel: string | number; setPqSel: (s: string | number) => void; pqMode: string; setPqMode: (m: string) => void;
   tutSel: number; setTutSel: (n: number) => void; openTut: (n: number) => void;
   mockSel: number; setMockSel: (n: number) => void;
   pastSec: string; setPastSec: (s: string) => void; cch: number; setCch: (n: number) => void;
@@ -104,7 +104,8 @@ export function GuideProvider({ meta, D, api, children }: { meta: CourseMeta; D:
   const setMockSel = useCallback((n: number) => { setMockSelRaw(n); patch('ST', (o) => ({ ...o, mock: n })); setNavOpen(false); }, [patch]);
   const setPastSec = useCallback((s: string) => { setPastSecRaw(s); patch('ST', (o) => ({ ...o, psec: s })); setNavOpen(false); }, [patch]);
   const setCch = useCallback((n: number) => { setCchRaw(n); patch('ST', (o) => ({ ...o, cch: n })); setNavOpen(false); }, [patch]);
-  const goQuiz = useCallback((n: number) => { setPqSelRaw(n); setTabRaw('practice'); setNavOpen(false); }, []);
+  const [pqMode, setPqMode] = useState<string>(ST.pqm === 'warm' ? 'warm' : 'hard');
+  const goQuiz = useCallback((n: number, mode = 'hard') => { setPqMode(mode); setPqSelRaw(n); setTabRaw('practice'); setNavOpen(false); }, []);
   const goBack = useCallback(() => {
     const b = back; if (!b) return;
     if (b.tab === 'cheat' || b.tab === 'cards') { setBack(null); setTab(b.tab); return; }
@@ -118,7 +119,7 @@ export function GuideProvider({ meta, D, api, children }: { meta: CourseMeta; D:
     setSt((s) => { const next = { S: {}, V: {}, K: {}, P: {}, M: {}, QP: {}, PS: {}, PW: {}, MA: {}, ST: { theme: s.ST.theme, fs: s.ST.fs } }; stRef.current = next; persist(next); return next; });
   }, [persist]);
 
-  const value: Ctx = { D, meta, wiki, api, ...(st as any), patch, resetAll, tab, setTab, tabOf, cur, back, setBack, openChapter, jumpTo, pendingScroll, pqSel, setPqSel, tutSel, setTutSel, openTut, mockSel, setMockSel, pastSec, setPastSec, cch, setCch, goQuiz, goBack, navOpen, setNavOpen };
+  const value: Ctx = { D, meta, wiki, api, ...(st as any), patch, resetAll, tab, setTab, tabOf, cur, back, setBack, openChapter, jumpTo, pendingScroll, pqSel, setPqSel, pqMode, setPqMode, tutSel, setTutSel, openTut, mockSel, setMockSel, pastSec, setPastSec, cch, setCch, goQuiz, goBack, navOpen, setNavOpen };
   return <C.Provider value={value}>{children}</C.Provider>;
 }
 

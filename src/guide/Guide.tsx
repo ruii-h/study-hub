@@ -71,7 +71,7 @@ export function SideList() {
   </>);
   return (<>
     <SideHeader>{unitOf(g.meta) + 's'}</SideHeader>
-    {grp(D.groups, (n) => { const l = L(n), s = S[n]; return navItem(l.icon, lessonNo(g.meta, l), l.title, cur === n, () => g.openChapter(n), <>{V[n] ? <span className="rd" title="Read" aria-label="read">●</span> : null}{s ? <span className="tq sc" data-c={scoreClass(s)} title="Quiz score">{s.s}/{s.t}</span> : null}</>); })}
+    {grp(D.groups, (n) => { const l = L(n); return navItem(l.icon, lessonNo(g.meta, l), l.title, cur === n, () => g.openChapter(n), V[n] ? <span className="rd" title="Read" aria-label="read">●</span> : null); })}
   </>);
 }
 
