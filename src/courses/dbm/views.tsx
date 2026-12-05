@@ -1,8 +1,8 @@
 // The five SQL tabs: Browse Data, Schema, Practice Questions, Best Practices and Playground.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useG } from '../../guide/state';
 import type { CourseView } from '../../guide/Guide';
-import { SideColumn, SideGroup, SideHeader, SideItem } from '../../ui/SideNav';
+import { SideGroup, SideHeader, SideItem } from '../../ui/SideNav';
 import { BEST_PRACTICES, LESSONS, PQ_CATS, PRACTICE_QUESTIONS, SCHEMA, SCHEMA_NOTES } from './content.js';
 import { statementAtCursor } from './engine.js';
 import { resetDb, run, set, ui, useDb, useStore, type Outcome, type ResultSet } from './db';
@@ -81,18 +81,43 @@ function BrowseData() {
     try { return { t, rows: db?.exec(`SELECT * FROM ${t.name}`)[0] ?? { columns: t.cols.map((c) => c.name), values: [] } }; } catch { return { t, rows: null }; }
   }), [db, version]);
   return (
-    <div className="pane dbm" tabIndex={0}>
-      <h1 className="t-h1">Browse Data</h1>
+    <div className="pane dbm sq-data" tabIndex={0}>
       {!db ? <Loading error={error} /> : data.map(({ t, rows }) => (
         <section key={t.name} className="data-table">
-          <h2><span aria-hidden="true">{t.icon}</span> {t.name}</h2>
+          <h2><span aria-hidden="true">{t.icon}</span> {t.name}{rows && <span className="data-rows">{rows.values.length} rows</span>}</h2>
           {rows ? <ResultTable set={rows} label="" /> : <div className="res-note">This table was dropped. Reset the database to restore it.</div>}
         </section>
       ))}
-      {db && <div className="bar"><button type="button" className="btn ghost" onClick={resetDb}>Reset DB</button></div>}
+      {db && <button type="button" className="sq-btn" onClick={resetDb}>↺ Reset DB</button>}
     </div>
   );
 }
+
+/**
+ * Cards of different heights packed into columns, so a short card never leaves a hole under it.
+ * Each card keeps its column when it is flipped.
+ */
+function Masonry({ min, items }: { min: number; items: { key: string; size: number; node: React.ReactNode }[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [n, setN] = useState(1);
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    const fit = () => setN(Math.max(1, Math.floor((el.clientWidth + 16) / (min + 16))));
+    fit();
+    const o = new ResizeObserver(fit);
+    o.observe(el);
+    return () => o.disconnect();
+  }, [min]);
+  const cols = Array.from({ length: n }, () => ({ h: 0, nodes: [] as React.ReactNode[] }));
+  for (const it of items) {
+    const c = cols.reduce((a, b) => (b.h < a.h ? b : a));
+    c.h += it.size;
+    c.nodes.push(<div key={it.key}>{it.node}</div>);
+  }
+  return <div ref={ref} className="masonry">{cols.map((c, i) => <div key={i} className="masonry-col">{c.nodes}</div>)}</div>;
+}
+
+const pressKey = (f: () => void) => (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } };
 
 function SchemaCard({ t }: { t: Table }) {
   const [back, setBack] = useState(false);
@@ -101,17 +126,17 @@ function SchemaCard({ t }: { t: Table }) {
     <div className="schema-back-section">{title}</div>
     <ul className="dots">{items.map((x, i) => <li key={i} className={x.color || undefined} dangerouslySetInnerHTML={{ __html: x.text }} />)}</ul>
   </>);
+  const flip = () => setBack(!back);
   return (
-    <div className="flip" role="button" tabIndex={0} aria-pressed={back} onClick={() => setBack(!back)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setBack(!back); } }}>
-      <div className="flip-head"><span><span aria-hidden="true">{t.icon}</span> {t.name}</span><span className="flip-badge">{back ? 'Back' : 'Explain'}</span></div>
+    <div className="flip" role="button" tabIndex={0} aria-pressed={back} onClick={flip} onKeyDown={pressKey(flip)}>
+      <div className="flip-head"><span><span aria-hidden="true">{t.icon}</span> {t.name}</span><span className="flip-badge">{back ? '← Columns' : 'Explain →'}</span></div>
       {back ? (<div>
         {n.desc && <p className="schema-desc" dangerouslySetInnerHTML={{ __html: n.desc }} />}
         {list('Relationships', n.relationships)}
-        {list('Rules', n.rules)}
+        {list('Key rules', n.rules)}
       </div>) : t.cols.map((c) => (
         <div key={c.name} className="schema-col">
-          <span className="cn">{c.name}</span>
-          {c.pk && <span className="key pk">PK</span>}{c.fk && <span className="key fk" title={`References ${c.fk}`}>FK</span>}
+          <span className="cn">{c.name}{c.pk && <b className="pk"> PK</b>}{c.fk && <span className="fk"> →{c.fk}</span>}</span>
           <span className="ct">{c.type}</span>
         </div>
       ))}
@@ -121,30 +146,42 @@ function SchemaCard({ t }: { t: Table }) {
 
 function Schema() {
   return (
-    <div className="pane dbm" tabIndex={0}>
-      <h1 className="t-h1">Schema</h1>
-      <div className="sub">Tap a table to read what it stores, how it links and what to watch for.</div>
-      <div className="cardgrid">{TABLES.map((t) => <SchemaCard key={t.name} t={t} />)}</div>
+    <div className="pane dbm sq-schema" tabIndex={0}>
+      <Masonry min={280} items={TABLES.map((t) => ({ key: t.name, size: t.cols.length + 2, node: <SchemaCard t={t} /> }))} />
     </div>
   );
 }
 
+type BpSection = { title: string; cards: { html: string; size: number }[] };
+function bpSections(): BpSection[] {
+  const doc = new DOMParser().parseFromString((BEST_PRACTICES as string).replace(/examples →/g, 'Examples →').replace(/← back/g, '← Back').replace(/ style="display:none"/g, ''), 'text/html');
+  const out: BpSection[] = [];
+  doc.querySelectorAll('.bp-section-header, .bp-card').forEach((el) => {
+    if (el.classList.contains('bp-section-header')) { out.push({ title: el.textContent!.trim(), cards: [] }); return; }
+    if (!out.length) out.push({ title: '', cards: [] });
+    out[out.length - 1].cards.push({ html: el.innerHTML, size: (el.querySelector('.bp-card-front')?.textContent?.length ?? 200) + 150 });
+  });
+  return out;
+}
+
+function BpCard({ html }: { html: string }) {
+  const [back, setBack] = useState(false);
+  const inner = useMemo(() => ({ __html: html }), [html]);
+  const flip = () => { if (!window.getSelection()?.toString()) setBack((b) => !b); };
+  return <div className={back ? 'bp-card flipped' : 'bp-card'} role="button" tabIndex={0} aria-pressed={back} onClick={flip} onKeyDown={pressKey(flip)} dangerouslySetInnerHTML={inner} />;
+}
+
 function BestPractices() {
-  const html = useMemo(() => ({ __html: (BEST_PRACTICES as string)
-    .replace(/<div class="bp-page-title">[\s\S]*?<\/div>\s*/, '')
-    .replace(/<div class="bp-card">/g, '<div class="bp-card" role="button" tabindex="0" aria-pressed="false">')
-    .replace(/(bp-section-header">)[^A-Za-z<]+/g, '$1')
-    .replace(/examples →/g, 'Examples').replace(/← back/g, 'Back')
-    .replace(/ style="display:none"/g, '') }), []);
-  const flip = (e: React.SyntheticEvent) => {
-    const card = (e.target as HTMLElement).closest('.bp-card');
-    if (card) card.setAttribute('aria-pressed', String(card.classList.toggle('flipped')));
-  };
+  const sections = useMemo(bpSections, []);
   return (
-    <div className="pane dbm" tabIndex={0}>
-      <h1 className="t-h1">Best Practices</h1>
-      <div className="sub">AdSphere quick reference. Tap any card to see code examples.</div>
-      <div onClick={(e) => { if (!window.getSelection()?.toString()) flip(e); }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(e); } }} dangerouslySetInnerHTML={html} />
+    <div className="pane dbm sq-best" tabIndex={0}>
+      <div className="bp-title">📐 AdSphere quick reference · tap any card to see code examples</div>
+      {sections.map((s, i) => (
+        <section key={i}>
+          {s.title && <h2 className="bp-section-header">{s.title}</h2>}
+          <Masonry min={340} items={s.cards.map((c, j) => ({ key: String(j), size: c.size, node: <BpCard html={c.html} /> }))} />
+        </section>
+      ))}
     </div>
   );
 }
@@ -169,36 +206,56 @@ function Editor({ value, onChange, onRun, label }: { value: string; onChange: (v
   );
 }
 
+/** The Results strip and the table(s) under it. */
+function ResultsPanel({ out, error, loading, hint }: { out: Outcome | null; error: string; loading: boolean; hint: React.ReactNode }) {
+  const last = out?.sets[out.sets.length - 1];
+  return (<>
+    <div className="sq-strip"><b>Results</b>{last && <span className="sq-count">{last.values.length} row{last.values.length === 1 ? '' : 's'}</span>}</div>
+    <div className="sq-results" aria-live="polite" tabIndex={0}>
+      {loading ? <Loading error={error} /> : out ? <Results out={out} hint="" /> : <div className="sq-empty">{hint}</div>}
+    </div>
+  </>);
+}
+
+const EditorTitle = () => (
+  <div className="sq-title"><b>SQL Editor</b><span className="sq-hint">Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to run the line at the cursor</span></div>
+);
+
 function Playground() {
   useStore();
   const g = useG();
   const { db, error } = useDb();
   const lesson: Lesson | undefined = EXAMPLES[ui.lesson];
+  const [height, setHeight] = useState(220);
+  const box = useRef<HTMLDivElement>(null);
+  const size = (h: number) => setHeight(Math.min(600, Math.max(100, h)));
   const go = (sql: string, all: boolean) => set({ playOut: run(sql, all) });
   return (
-    <div className="pane dbm" tabIndex={0}>
-      <h1 className="t-h1">Playground</h1>
-      <label className="picker"><span>Example</span>
-        <select value={ui.lesson} onChange={(e) => { const i = +e.target.value; set({ lesson: i, play: i < 0 ? '' : EXAMPLES[i].query, panel: true, playOut: null, back: 0 }); }}>
+    <div className="dbm sq">
+      {lesson && (
+        <div className={ui.panel ? 'sq-lesson' : 'sq-lesson closed'} tabIndex={0}>
+          <div className="sq-lesson-head"><p>{ui.panel ? lesson.desc : 'About this example'}</p><button type="button" className="sq-btn" aria-expanded={ui.panel} onClick={() => set({ panel: !ui.panel })}>{ui.panel ? '▲ Hide' : '▼ Show'}</button></div>
+          {ui.panel && <pre tabIndex={0}>{lesson.tip}</pre>}
+        </div>
+      )}
+      <div className="sq-strip">
+        {ui.back > 0 && <button type="button" className="sq-btn theory" onClick={() => { const n = ui.back; set({ back: 0 }); g.openChapter(n); }}>← Back to Theory</button>}
+        <button type="button" className="sq-btn" onClick={() => { resetDb(); set({ playOut: null }); }}>↺ Reset DB</button>
+        <select aria-label="Example" value={ui.lesson} onChange={(e) => { const i = +e.target.value; set({ lesson: i, play: i < 0 ? '' : EXAMPLES[i].query, panel: true, playOut: null, back: 0 }); }}>
           <option value={-1}>Blank editor</option>
           {EXAMPLES.map((l, i) => <option key={i} value={i}>{l.title}</option>)}
         </select>
-      </label>
-      {lesson && (
-        <div className="lesson">
-          <div className="lesson-head"><b>{lesson.title}</b><button type="button" className="btn ghost" aria-expanded={ui.panel} onClick={() => set({ panel: !ui.panel })}>{ui.panel ? 'Hide' : 'Show'}</button></div>
-          {ui.panel && (<><p>{lesson.desc}</p><pre tabIndex={0}>{lesson.tip}</pre></>)}
-        </div>
-      )}
-      <div className="bar">
-        {ui.back > 0 && <button type="button" className="btn ghost" onClick={() => { const n = ui.back; set({ back: 0 }); g.openChapter(n); }}>Back to theory</button>}
-        <button type="button" className="btn ghost" onClick={() => { resetDb(); set({ playOut: null }); }}>Reset DB</button>
-        <button type="button" className="btn run" disabled={!db} onClick={() => go(ui.play, true)}>Run all</button>
+        <EditorTitle />
+        <button type="button" className="sq-btn run-all" disabled={!db} onClick={() => go(ui.play, true)}>▶ Run All</button>
       </div>
-      <Editor label="SQL editor" value={ui.play} onChange={(v) => set({ play: v })} onRun={go} />
-      <div className="hintline">Ctrl+Enter runs the statement at the cursor · Ctrl+Shift+Enter runs all</div>
-      <h2 className="res-title">Results</h2>
-      <div aria-live="polite">{!db ? <Loading error={error} /> : <Results out={ui.playOut} hint="Run a query to see results here." />}</div>
+      <div ref={box} className="sq-play-editor" style={{ height }}>
+        <Editor label="SQL editor" value={ui.play} onChange={(v) => set({ play: v })} onRun={go} />
+      </div>
+      <div className="sq-handle" role="separator" aria-orientation="horizontal" aria-label="Resize editor" aria-valuenow={height} tabIndex={0}
+        onPointerDown={(e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); }}
+        onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) size(e.clientY - box.current!.getBoundingClientRect().top); }}
+        onKeyDown={(e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); size(height + (e.key === 'ArrowUp' ? -20 : 20)); } }} />
+      <ResultsPanel out={ui.playOut} error={error} loading={!db} hint={<><span className="icon" aria-hidden="true">🗄️</span>Run a query to see results here<small>Try: SELECT * FROM advertiser</small></>} />
     </div>
   );
 }
@@ -224,44 +281,77 @@ function Practice() {
   const { db, error } = useDb();
   const list = inCat(ui.cat);
   const q = list[ui.q];
-  const pane = useRef<HTMLDivElement>(null);
-  useEffect(() => { pane.current?.scrollTo({ top: 0 }); }, [ui.cat, ui.q]);
+  const main = useRef<HTMLDivElement>(null);
+  const side = useRef<HTMLDivElement>(null);
+  const tabs = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    main.current?.scrollTo({ top: 0 });
+    // keep the current question and category in view without moving the page
+    const reveal = (box: HTMLElement | null, x: boolean) => {
+      const el = box?.querySelector<HTMLElement>('[aria-current], [aria-selected=true]');
+      if (!box || !el) return;
+      const b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+      if (x && (r.left < b.left || r.right > b.right)) box.scrollLeft += r.left - b.left - 16;
+      if (!x && (r.top < b.top || r.bottom > b.bottom)) box.scrollTop += r.top - b.top - 16;
+    };
+    reveal(side.current, false);
+    reveal(tabs.current, true);
+  }, [ui.cat, ui.q]);
   const go = (sql: string, all: boolean) => set({ qOut: run(sql, all) });
   const step = (d: number) => {
     let c = ui.cat, i = ui.q + d;
     if (i < 0) { c--; if (c < 0) return; i = inCat(c).length - 1; } else if (i >= list.length) { c++; if (c >= CATS.length) return; i = 0; }
     pick(c, i);
   };
-  return (<>
-    <SideColumn label="Questions"><PracticeNav /></SideColumn>
-    <div ref={pane} className="pane dbm" tabIndex={0}>
-      <div className="q-label">{plain(CATS[ui.cat])} · Question {ui.q + 1} of {list.length}</div>
-      <div className="q-text" dangerouslySetInnerHTML={{ __html: q.q }} />
-      <div className="bar">
-        <div className="seg" role="group" aria-label="Editor mode">
-          <button type="button" aria-pressed={!ui.view} onClick={() => pick(ui.cat, ui.q, false)}>Practice</button>
-          <button type="button" aria-pressed={ui.view} onClick={() => pick(ui.cat, ui.q, true)}>View</button>
+  return (
+    <div className="dbm sq">
+      <div className="sq-tabs">
+        <div ref={tabs} className="sq-cats" role="tablist" aria-label="Question category">
+          {CATS.map((c, i) => <button key={c} type="button" role="tab" aria-selected={ui.cat === i} onClick={() => pick(i, 0)}>{c}</button>)}
         </div>
-        <button type="button" className="btn ghost" onClick={() => { resetDb(); set({ qOut: null }); }}>Reset DB</button>
-        <button type="button" className="btn run" disabled={!db} onClick={() => go(ui.sql, true)}>Run</button>
+        <div className="sq-mode" role="group" aria-label="Editor mode">
+          <button type="button" aria-pressed={!ui.view} onClick={() => pick(ui.cat, ui.q, false)}>✏ Practice</button>
+          <button type="button" aria-pressed={ui.view} onClick={() => pick(ui.cat, ui.q, true)}>👁 View</button>
+        </div>
       </div>
-      <Editor label="Your answer" value={ui.sql} onChange={(v) => set({ sql: v })} onRun={go} />
-      <div className="hintline">Ctrl+Enter runs the statement at the cursor</div>
-      <button type="button" className="btn ghost" aria-expanded={ui.sol} onClick={() => set({ sol: !ui.sol })}>{ui.sol ? 'Hide solution' : 'Show solution'}</button>
-      {ui.sol && (
-        <div className="solution">
-          <pre tabIndex={0}>{q.sol}</pre>
-          <button type="button" className="btn" disabled={!db} onClick={() => set({ sql: q.sol, qOut: run(q.sol, true) })}>Run solution</button>
+      <div className="sq-body">
+        <div ref={side} className="sq-list" role="navigation" aria-label="Questions">
+          {list.map((x, i) => (
+            <button key={i} type="button" aria-current={ui.q === i ? 'true' : undefined} onClick={() => pick(ui.cat, i)}>
+              <b>{String(i + 1).padStart(2, '0')}</b><span dangerouslySetInnerHTML={{ __html: x.q }} />
+            </button>
+          ))}
         </div>
-      )}
-      <h2 className="res-title">Results</h2>
-      <div aria-live="polite">{!db ? <Loading error={error} /> : <Results out={ui.qOut} hint="Run a query to see results." />}</div>
-      <div className="stepper">
-        <button type="button" className="btn ghost" disabled={ui.cat === 0 && ui.q === 0} onClick={() => step(-1)}>Previous</button>
-        <button type="button" className="btn ghost" disabled={ui.cat === CATS.length - 1 && ui.q === list.length - 1} onClick={() => step(1)}>Next</button>
+        <div ref={main} className="sq-main">
+          <div className="sq-question">
+            <div className="q-label">Question {ui.q + 1} of {list.length} — {CATS[ui.cat]}</div>
+            <div className="q-text" dangerouslySetInnerHTML={{ __html: q.q }} />
+          </div>
+          <div className="sq-strip">
+            <button type="button" className="sq-btn" onClick={() => { resetDb(); set({ qOut: null }); }}>↺ Reset DB</button>
+            <EditorTitle />
+          </div>
+          <div className="sq-q-editor"><Editor label="Your answer" value={ui.sql} onChange={(v) => set({ sql: v })} onRun={go} /></div>
+          <div className="sq-toolbar">
+            <button type="button" className="sq-btn run" disabled={!db} onClick={() => go(ui.sql, true)}>▶ Run</button>
+            <button type="button" className={ui.sol ? 'sq-btn showing' : 'sq-btn'} aria-expanded={ui.sol} onClick={() => set({ sol: !ui.sol })}>{ui.sol ? 'Hide Solution' : 'Show Solution'}</button>
+            <span className="sq-hint">Ctrl+Enter to run</span>
+            <span className="sq-step">
+              <button type="button" className="sq-btn" aria-label="Previous question" disabled={ui.cat === 0 && ui.q === 0} onClick={() => step(-1)}>‹</button>
+              <button type="button" className="sq-btn" aria-label="Next question" disabled={ui.cat === CATS.length - 1 && ui.q === list.length - 1} onClick={() => step(1)}>›</button>
+            </span>
+          </div>
+          {ui.sol && (
+            <div className="sq-solution">
+              <div className="sq-sol-head"><b>✦ Solution</b><button type="button" className="sq-btn" disabled={!db} onClick={() => set({ sql: q.sol, qOut: run(q.sol, true) })}>▶ Run solution</button></div>
+              <pre tabIndex={0}>{q.sol}</pre>
+            </div>
+          )}
+          <ResultsPanel out={ui.qOut} error={error} loading={!db} hint="Run a query to see results" />
+        </div>
       </div>
     </div>
-  </>);
+  );
 }
 
 export const VIEWS: CourseView[] = [
