@@ -61,6 +61,11 @@ These are the owner's standing preferences. Follow them for every change, in all
 - Say what a thing does in plain words ("Continue to Chapter 4", not "Go").
 - Do not centre everything; align content to a clear left edge and use the available width.
 
+## Papers and exams
+- **Every year paper (and every separate paper or mock) is its own entry in a side navbar**, never a row of chips or pills at the top of the page. On phones that navbar is the ☰ drawer. The same pattern applies to every course.
+- **Type papers out.** Questions and answers are real text, code blocks and HTML tables, not screenshots. An image is used only for a true diagram that text cannot carry.
+- Anywhere answers can be revealed (past papers, exam practice, tutorials, in-class exercises) has the "Show solutions" switch.
+
 ## Animations and transitions
 - Keep all 19 original keyframe animations.
 - Page changes fade in smoothly. Never combine CSS smooth-scroll on the lesson container with a page transition (it makes the jump stutter): the container uses `scroll-behavior: auto`, and smooth scrolling is requested explicitly only for same-page moves.

@@ -320,3 +320,29 @@ img.paper{display:block;max-width:100%;height:auto;margin:8px 0;padding:6px;box-
 /* long one-line code in a quiz option wraps instead of pushing the page sideways */
 .exq span[style*="pre-wrap"]{overflow-wrap:anywhere;word-break:break-word;min-width:0}
 .exq label.eo > span:has(span[style*="pre-wrap"]){min-width:0;flex:1}
+
+/* "Show answer": a plain button with the answer below it, never a box inside the question's box */
+details.model, .t-section details.model { background:none; border:0; border-radius:0; padding:0; margin:10px 0 0; }
+details.model > summary { display:flex; align-items:center; justify-content:center; gap:10px; width:fit-content; min-height:44px; box-sizing:border-box; padding:8px 16px; border:1px solid var(--border); border-radius:10px; background:var(--surface2); color:var(--text); font-weight:600; list-style:none; }
+details.model > summary::-webkit-details-marker { display:none; }
+details.model > summary::after { content:''; width:7px; height:7px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); transition:transform .2s; }
+details.model[open] > summary::after { transform:translateY(2px) rotate(225deg); }
+@media (hover:hover) { details.model > summary:hover { border-color:var(--accent); } }
+details.model > .ma { margin-top:12px; padding:2px 0 0 14px; border-left:3px solid var(--gr); border-radius:0; background:none; }
+details.model > .ma > :first-child { margin-top:0; }
+details.model > .ma > :last-child { margin-bottom:0; }
+
+/* long typed paper questions: normal weight, air between blocks */
+.exq .qt:has(> p + *) { font-weight:400; }
+.exq .qt > p, .exq .qt > ul, .exq .ma > p, .exq .ma > ul { margin:0 0 12px; }
+.exq .qt > ul, .exq .ma > ul { padding-left:20px; }
+/* tables in typed papers: one card per row on phones */
+@media (max-width:600px) {
+  .t-table-wrap.ptable table, .t-table-wrap.ptable tbody, .t-table-wrap.ptable tr, .t-table-wrap.ptable td { display:block; width:auto; min-width:0!important; }
+  .t-table-wrap.ptable thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .t-table-wrap.ptable tr { padding:8px 10px; border-top:1px solid var(--border); }
+  .t-table-wrap.ptable tr:first-child { border-top:0; }
+  @layer legacy { :root .t-table-wrap.ptable.ptable table.t-mini-table td { border:0!important; padding:3px 0!important; background:none!important; overflow-wrap:anywhere; } }
+  .t-table-wrap.ptable td:empty { display:none; }
+  .t-table-wrap.ptable td::before { content:attr(data-h); display:block; font-size:13px; font-weight:700; color:var(--ye); }
+}

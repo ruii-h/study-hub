@@ -1,20 +1,54 @@
-// IS1704 "Past Year Papers": puts the paper screenshots (public/papers/ctp, made by crop.ps1) into the past-exam
-// questions of data.json and adds the questions the typed version did not have (AY2019-20 T2, 2020-21 Q7, 2024-25 Q16-18).
-// Re-runnable. Run again after tools/newcourse/build.mjs ctp:  node tools/newcourse/ctp/papers/past-papers.mjs
+// IS1704 "Past Year Papers": puts the typed paper questions and answers (text.md) into the past-exam questions of
+// data.json and adds the questions the first version did not have (AY2019-20 T2, 2020-21 Q7, 2024-25 Q16-18).
+// Only true diagrams stay as images (public/papers/ctp). Re-runnable. Run again after tools/newcourse/build.mjs ctp:
+//   node tools/newcourse/ctp/papers/past-papers.mjs
 import fs from 'node:fs';
 
 const FILE = 'src/courses/ctp/data.json';
 const raw = fs.readFileSync(FILE, 'utf8');
 const D = JSON.parse(raw);
 
-const files = fs.readdirSync('public/papers/ctp');
-const imgs = (name, alt) => {
-  const list = files.filter((f) => f.startsWith(name + '-')).sort((a, b) => parseInt(a.split('-')[1]) - parseInt(b.split('-')[1]));
-  if (!list.length) throw new Error('no screenshot for ' + name);
-  return list.map((f, i) => `<img class="paper" src="papers/ctp/${f}" alt="${alt}${list.length > 1 ? `, part ${i + 1}` : ''}. Tap to enlarge." loading="lazy">`).join('');
+// ---------- text.md -> html ----------
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const inline = (s) => esc(s)
+  .split(/(`[^`]*`)/)
+  .map((p) => (p.startsWith('`') ? `<code>${p.slice(1, -1)}</code>` : p.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')))
+  .join('')
+  .replace(/\*\*([^*]*<code>[^*]*)\*\*/g, '<b>$1</b>');
+const code = (lang, body) => `<div class="t-code"><div class="t-code-header"><span>${lang === 'text' ? 'output' : lang}</span></div><div class="t-code-body" tabindex="0">${esc(body)}</div></div>`;
+const cells = (l) => l.replace(/^\|/, '').replace(/\|\s*$/, '').split(/\s\|\s|\s\|(?=\s*$)/).map((c) => c.trim());
+const table = (lines) => {
+  const [head, ...rows] = lines.map(cells);
+  const label = (i) => head[i].replace(/[`*]/g, '').replace(/"/g, '&quot;');
+  // .ptable: one card per row on phones, each value under its column name (course-extra.css)
+  return `<div class="t-table-wrap ptable"><table class="t-mini-table"><thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (c ? `<td data-h="${label(i)}">${inline(c)}</td>` : '<td></td>')).join('')}</tr>`).join('')}</tbody></table></div>`;
 };
-const shot = (n, label) => imgs('q' + n, `${label} as printed in the paper`);
-const key = (n, label) => imgs('a' + n, `Answer to ${label}`);
+const html = (md) => {
+  const lines = md.split('\n');
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (l.startsWith('```')) {
+      const body = [];
+      while (++i < lines.length && !lines[i].startsWith('```')) body.push(lines[i]);
+      out.push(code(l.slice(3) || 'text', body.join('\n')));
+    } else if (l.startsWith('|') || l.startsWith('- ')) {
+      const group = [l];
+      while (lines[i + 1]?.startsWith(l[0])) group.push(lines[++i]);
+      out.push(l[0] === '|' ? table(group) : `<ul>${group.map((x) => `<li>${inline(x.slice(2))}</li>`).join('')}</ul>`);
+    } else if (l.startsWith('![')) {
+      const [, alt, src] = /!\[(.*)\]\((.*)\)/.exec(l);
+      out.push(`<img class="paper" src="${src}" alt="${alt} Tap to enlarge." loading="lazy">`);
+    } else if (l.trim()) out.push(`<p>${inline(l)}</p>`);
+  }
+  return out.join('');
+};
+const T = {};
+for (const part of fs.readFileSync(new URL('./text.md', import.meta.url), 'utf8').replace(/\r/g, '').split(/^=== /m).slice(1)) {
+  const nl = part.indexOf('\n');
+  T[part.slice(0, nl).trim()] = html(part.slice(nl + 1).trim());
+}
+const text = (k) => { if (!T[k]) throw new Error('no text for ' + k); return T[k]; };
 
 // ---------- AY2019-20 T2: multiple choice ----------
 const mono = (s) => `<span style="white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace">${s}</span>`;
@@ -28,10 +62,10 @@ const mcq19 = [
   [3, ['<code>x</code> and <code>y</code> can only be integers', '<code>x</code> and <code>y</code> must be the same numerical type', 'The function <code>do_something</code> prints the sum of <code>x</code> and <code>y</code>', 'All of the above', 'None of the above'], 'E', '<code>x + y</code> also works for floats, mixed int and float, strings and lists. The function returns the result and prints nothing.'],
   [5, ['<code>str1</code> is shorter than <code>str2</code> or is of the same length as <code>str2</code>', '<code>str1</code> contains <code>\'a\'</code>', 'if <code>str1</code> is shorter than <code>str2</code>, <code>str1</code> must contain <code>\'a\'</code>', 'if <code>str1</code> is longer than <code>str2</code>, <code>str1</code> must contain <code>\'a\'</code>', 'None of the above'], 'D', 'The loop ends when <code>len(str1) &lt;= len(str2)</code> or <code>\'a\'</code> is in <code>str1</code>. So if <code>str1</code> is still longer, it must contain <code>\'a\'</code>.'],
   [5, impl, 'A', 'II and III return after checking only the first character (II accepts <code>22a#00</code> and then <code>int</code> crashes, III crashes on a letter). Only I checks every character.'],
-].map(([ch, o, a, e], i) => ({ n: 201 + i, no: i + 1, ch, q: imgs('s' + (201 + i), `Question ${i + 1} as printed in the paper`), o, a, e }));
+].map(([ch, o, a, e], i) => ({ n: 201 + i, no: i + 1, ch, q: text('s' + (201 + i)), o, a, e }));
 
-// ---------- written questions added from screenshots ----------
-const written = (n, no, pts, ch, title) => ({ n, no, pts, ch, q: `<p><b>${title}</b></p>` + shot(n, `Question ${no}`), a: key(n, `question ${no}`) });
+// ---------- written questions the first version did not have ----------
+const written = (n, no, pts, ch, title) => ({ n, no, pts, ch, q: `<p><b>${title}</b></p>` + text('q' + n), a: text('a' + n) });
 const added = [
   written(16, 16, 7, 6, 'Lists, tracing and course codes.'),
   written(17, 17, 4, 8, 'Debugging: invalid ThinkCoin transactions.'),
@@ -47,10 +81,10 @@ const added = [
 const isNew = (q) => q.n >= 201 || added.some((x) => x.n === q.n);
 D.exam.mcq = D.exam.mcq.filter((q) => !isNew(q)).concat(mcq19);
 
-// typed question text -> screenshot (the short bold title stays); typed model answers stay, minus the "no answer key" note
+// the short bold title stays, the full paper wording replaces the rest; model answers stay, minus the "no answer key" note
 const wr = D.exam.wr.filter((q) => !isNew(q)).map((q) => {
   const title = /<b>([\s\S]*?)<\/b>/.exec(q.q)[1];
-  return { ...q, q: `<p><b>${title}</b></p>` + shot(q.n, `Question ${q.no || q.n}`), a: q.a.replace(/<p><i>Solution worked out for this guide[\s\S]*?<\/i><\/p>/, '') };
+  return { ...q, q: `<p><b>${title}</b></p>` + text('q' + q.n), a: q.a.replace(/<p><i>Solution worked out for this guide[\s\S]*?<\/i><\/p>/, '') };
 });
 D.exam.wr = wr.concat(added).sort((a, b) => a.n - b.n);
 
@@ -61,7 +95,7 @@ D.secs = {
 };
 delete D.tabs;
 D.pastTitle = 'Past Year Papers';
-D.pastNote = 'Three real final exams: AY2024-25 Term 1, AY2020-21 Term 1 and AY2019-20 Term 2 (open book). The two older papers were run under the earlier course code IS111. Long questions are screenshots of the paper: <b>tap one to enlarge it</b>. Each year shows its multiple-choice questions first. Switch <b>Show solutions</b> on (top right) to read the answers; leave it off to attempt the paper like an exam.';
+D.pastNote = 'Three real final exams: AY2024-25 Term 1, AY2020-21 Term 1 and AY2019-20 Term 2 (open book). The two older papers were run under the earlier course code IS111. Pick a year in the side menu (☰ on a phone). Each year shows its multiple-choice questions first. Switch <b>Show solutions</b> on to read the answers; leave it off to attempt the paper like an exam.';
 
 const indent = /\n( +)"/.exec(raw)?.[1].length;
 fs.writeFileSync(FILE, JSON.stringify(D, null, indent) + (raw.endsWith('\n') ? '\n' : ''));

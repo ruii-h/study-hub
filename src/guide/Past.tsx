@@ -1,5 +1,6 @@
 import { breakAny, breakText } from './paragraphs';
 import { useState } from 'react';
+import { SideList } from './Guide';
 import { AnimatePresence, motion } from 'framer-motion';
 import { EXTRA } from './config';
 import { useG } from './state';
@@ -62,14 +63,12 @@ export default function Past() {
   const keys = Object.keys(secs), nk = keys[keys.indexOf(sec) + 1];
   const ex = EXTRA[g.meta.id];
   const a1 = Object.keys(P).length, c1 = Object.values(P).filter((v: any) => v).length;
-  return (
-    <div className="pane" id="pastm" tabIndex={0}>
+  return (<>
+    <div className="theory-nav" id="nav" tabIndex={0} aria-label="Paper list"><SideList /></div>
+    <div className="pane" id="pastm" key={sec} tabIndex={0}>
       <h1 className="t-h1" style={{ margin: '0 0 6px' }}>{D.pastTitle || 'Past exam questions'}</h1>
       <SolToggle k="psol" label="Show solutions" />
       <div className="warnbox"><b>{ex?.pastLabel || 'Important:'}</b> <span dangerouslySetInnerHTML={{ __html: D.pastNote || '' }} /></div>
-      <div className="pills" role="group" aria-label="Exam sections">
-        {keys.map((k) => <button key={k} className={k === sec ? 'on' : ''} aria-pressed={k === sec} onClick={() => g.setPastSec(k)}>{secs[k][2].split(' · ')[0]} · {secs[k][3] || `Q${secs[k][0]}–${secs[k][1]}`}</button>)}
-      </div>
       <div className="sub" style={{ margin: '8px 0 4px' }}><b>{label}</b> &nbsp;·&nbsp; <span role="status">{a1} of {D.exam.mcq.length} answered · {c1} correct</span></div>
       <AnimatePresence mode="wait" initial={false}><motion.div key={sec} {...riseSwap}>
         {mc.map((q) => <Mcq key={q.n + String(!!ST.psol)} q={q} sec={sec} />)}
@@ -78,5 +77,5 @@ export default function Past() {
           {nk ? <button className="btn go" onClick={() => g.setPastSec(nk)}>Next: {secs[nk][2].split(' · ')[0]} →</button> : <button className="btn go" onClick={() => g.setTab('practice')}>Back to the practice questions →</button>}</div>
       </motion.div></AnimatePresence>
     </div>
-  );
+  </>);
 }

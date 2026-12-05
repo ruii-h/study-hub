@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import SolToggle, { useSolutions } from './SolToggle';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { CourseMeta } from '../courses/registry';
 import { EXTRA } from './config';
@@ -61,7 +62,7 @@ export function SideList() {
   if (tab === 'past' && D.secs) return (<>
     <div className="theory-nav-header">{D.pastTitle || 'Past exam sections'}</div>
     {Object.keys(D.secs).map((k) => { const [a, b, label] = D.secs![k]; const mc = D.exam.mcq.filter((q) => q.n >= a && q.n <= b); const ans = mc.filter((q) => g.P[q.n] !== undefined).length;
-      return navItem('📝', k.length > 2 ? '' : k, label.replace(/^Section [A-E] · /, ''), pastSec === k, () => g.setPastSec(k), mc.length ? <span className={`tq sc ${ans === mc.length ? 'ok' : 'mid'}`}>{ans}/{mc.length}</span> : null); })}
+      return navItem('', k.length > 2 ? '' : k, label.replace(/^Section [A-E] · /, ''), pastSec === k, () => g.setPastSec(k), mc.length ? <span className={`tq sc ${ans === mc.length ? 'ok' : 'mid'}`}>{ans}/{mc.length}</span> : null); })}
   </>);
   return (<>
     <div className="theory-nav-header">{unitOf(g.meta)}s</div>
@@ -136,6 +137,21 @@ function useTabs() {
   }, [D, meta]);
 }
 
+function Ice() {
+  const { D } = useG();
+  const body = useRef<HTMLDivElement>(null);
+  const html = useMemo(() => ({ __html: D.ice || '' }), [D.ice]);
+  useSolutions(body, D.ice);
+  return (
+    <div className="pane" id="icem" tabIndex={0}>
+      <h1 className="t-h1">In-class exercises (ICE)</h1>
+      <SolToggle label="Show solutions" />
+      <div className="sub">Exercises from the weekly in-class sessions, grouped by chapter. Attempt each one first, then open the answer. Lab exercises are not included: they are meant to be run against test cases.</div>
+      <div ref={body} dangerouslySetInnerHTML={html} />
+    </div>
+  );
+}
+
 function Shell({ meta }: { meta: CourseMeta }) {
   const g = useG();
   const { D, ST, tab, V } = g;
@@ -194,7 +210,7 @@ function Shell({ meta }: { meta: CourseMeta }) {
           {tab === 'mock' && <Mocks />}
           {tab === 'cards' && <Cards />}
           {tab === 'cheat' && !D.tabs?.some((x) => x.key === 'cheat') && <Cheat />}
-          {tab === 'ice' && <div className="pane" id="icem" tabIndex={0}><h1 className="t-h1">In-class exercises (ICE)</h1><div className="sub">Exercises from the weekly in-class sessions, grouped by chapter. Attempt each one first, then open the answer. Lab exercises are not included: they are meant to be run against test cases.</div><div dangerouslySetInnerHTML={{ __html: D.ice || '' }} /></div>}
+          {tab === 'ice' && <Ice />}
           {tab === 'past' && <Past />}
         </motion.div>
       </AnimatePresence>

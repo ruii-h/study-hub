@@ -31,4 +31,5 @@ Read `README.md` first. Its "House rules" section is how the user wants everythi
 - Mobile first: Samsung S24 Ultra, Chrome (~412x915). Also check 360x780.
 - Check UI changes in the browser preview before reporting them done.
 - Always commit and push to `main` after finishing a change (the user asked for this standing rule).
-- IS1704 (`ctp`) Past Year Papers: screenshots in `public/papers/ctp/` (cut by `tools/newcourse/ctp/papers/crop.ps1` from `crops.txt` and 1400px page renders of the PDFs), wired into `data.json` `exam` by `node tools/newcourse/ctp/papers/past-papers.mjs`. Re-run it after `tools/newcourse/build.mjs ctp`.
+- Year papers are picked from a side navbar (☰ drawer on phones), never from chips at the top of the page (README, "Papers and exams"). This holds for every course.
+- IS1704 (`ctp`) Past Year Papers: typed text, not screenshots. Questions and answers live in `tools/newcourse/ctp/papers/text.md` (`=== q<n>` / `=== a<n>` / `=== s<n>` blocks), turned into HTML by `past-papers.mjs`; the only image is `public/papers/ctp/network.png`. Re-run `past-papers.mjs` after editing or after `tools/newcourse/build.mjs ctp`.
