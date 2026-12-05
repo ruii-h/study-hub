@@ -195,3 +195,10 @@
 .sq-elsewhere h2, .sq-elsewhere p { margin: 0; max-width: 44ch; }
 .sq-elsewhere p { color: var(--muted); }
 .sq-elsewhere .btn { min-height: 44px; }
+
+/* exercise answers written as relations: one box each, primary key underlined */
+.rels { display: grid; gap: 8px; margin: 10px 0; }
+.rel { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; line-height: 1.7; overflow-wrap: anywhere; }
+.rel small { display: block; color: var(--muted); font-size: 12.5px; }
+.exr-q > div { min-width: 0; flex: 1; }
+.exr-head h4 { margin: 6px 0 10px; }

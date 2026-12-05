@@ -25,7 +25,7 @@ const TAB_DEF: Record<string, [string, string, string]> = {
 export type CourseView = { key: string; ico: string; label: string; x: string; View: React.ComponentType; Nav?: React.ComponentType };
 const viewsOf = (api?: Record<string, any>): CourseView[] => api?.views ?? [];
 
-const tabDef = (D: Data, t: string, views: CourseView[] = []): [string, string, string] => { const v = views.find((y) => y.key === t); if (v) return [v.ico, v.label, v.x]; const x = D.tabs?.find((y) => y.key === t); if (t === 'past' && D.pastTitle) return ['📝', 'Past', ' Papers']; return x ? [x.ico, x.label, x.x] : TAB_DEF[t]; };
+const tabDef = (D: Data, t: string, views: CourseView[] = []): [string, string, string] => { const v = views.find((y) => y.key === t); if (v) return [v.ico, v.label, v.x]; const x = D.tabs?.find((y) => y.key === t); if (t === 'tut' && D.tutName) return ['📝', D.tutName, '']; if (t === 'past' && D.pastTitle) return ['📝', 'Past', ' Papers']; return x ? [x.ico, x.label, x.x] : TAB_DEF[t]; };
 
 function navItem(ico: string, num: string | number, title: string, on: boolean, act: () => void, badge?: React.ReactNode) {
   return <SideItem key={String(num) + title} ico={ico} num={num} title={title} on={on} onClick={act} badge={badge} />;

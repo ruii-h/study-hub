@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { SideList } from './Guide';
 import { useG } from './state';
 import { breakText } from './paragraphs';
-import { dedupeHeadings, reveal, stackTables, transposeTables } from './enhance';
+import { dedupeHeadings, reveal, runMermaid, stackTables, transposeTables } from './enhance';
 import SolToggle, { useSolutions } from './SolToggle';
 import { SideColumn, SideGroup, SideItem } from '../ui/SideNav';
 
@@ -56,6 +56,9 @@ export default function Tutorials() {
   const outl = useMemo(() => outline(tut.html), [tut]);
   const [active, setActive] = useState('');
   useSolutions(body, tut.n);
+  const theme: string = ST.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  useEffect(() => { if (body.current && g.api?.loadMermaid) runMermaid(body.current, () => g.api!.loadMermaid(), theme); }, [tut.n, theme]); // eslint-disable-line
+  const name = D.tutName?.toLowerCase();
   const dir = useRef(0); const prev = useRef(tut.n);
   if (prev.current !== tut.n) { dir.current = tut.n > prev.current ? 1 : -1; prev.current = tut.n; }
 
@@ -70,24 +73,23 @@ export default function Tutorials() {
     return () => { stop(); io.disconnect(); };
   }, [tut.n]); // eslint-disable-line
   useEffect(() => { (scroller.current?.querySelector('h1') as HTMLElement | null)?.focus({ preventScroll: true }); }, [tut.n]);
-  void ST;
 
   return (
     <>
       <SideColumn label="Tutorial list"><SideList /></SideColumn>
       <div ref={scroller} id="theory-content" className="theory-content" tabIndex={0} aria-label="Tutorial content">
         <div key={tut.n}>
-          <SolToggle /><div className="t-hero"><div className={`t-tag ${lesson.tag}`}>Tutorial {idx + 1} of {tuts.length}</div><h1 className="t-h1" tabIndex={-1}>{lesson.title}: tutorials &amp; exercises</h1>
-            <div className="t-subtitle">Attempt each question first, then open the answer. The full working shows which part of the theory gives each step.</div>
-            <div className="meta">✏️ {tut.count} exercises · chips show where each one comes from</div></div>
-          <div className="row tut-actions"><button className="btn ghost" onClick={() => g.openChapter(tut.n, { back: { tab: 'tut', sel: tut.n, y: 0, label: 'Back to the tutorial', up: null } })}>📖 Revise Chapter {lesson.dn ?? tut.n} first</button>
+          <SolToggle /><div className="t-hero"><div className={`t-tag ${lesson.tag}`}>{name ? 'Set' : 'Tutorial'} {idx + 1} of {tuts.length}</div><h1 className="t-h1" tabIndex={-1}>{lesson.title}: {name ?? 'tutorials & exercises'}</h1>
+            <div className="t-subtitle">Attempt each question first, then open the answer.{name ? '' : ' The full working shows which part of the theory gives each step.'}</div>
+            <div className="meta">✏️ {tut.count} {name ? 'questions' : 'exercises · chips show where each one comes from'}</div></div>
+          <div className="row tut-actions"><button className="btn ghost" onClick={() => g.openChapter(tut.n, { back: { tab: 'tut', sel: tut.n, y: 0, label: name ? 'Back to the exercises' : 'Back to the tutorial', up: null } })}>📖 Revise Chapter {lesson.dn ?? tut.n} first</button>
             {(D.hard[tut.n]?.length || D.quiz[tut.n]?.length) ? <button className="btn ghost" onClick={() => g.goQuiz(tut.n)}>🧠 Chapter {tut.n} quiz</button> : null}</div>
           {outl.length > 1 && (
             <nav className="toc" aria-label="Sections in this tutorial"><div className="tocs">{outl.map((s) => <a key={s.id} href={'#' + s.id} className={active === s.id ? 'on' : ''} onClick={(e) => { e.preventDefault(); const c = document.getElementById('theory-content'), t = document.getElementById(s.id); if (c && t) { t.classList.add('in'); c.scrollTo({ top: t.offsetTop - 70, behavior: 'smooth' }); } }}>{s.title}</a>)}</div></nav>)}
           <div ref={body} dangerouslySetInnerHTML={markup} />
           <div className="t-nav-footer">
             {pv ? <button className="t-nav-btn" onClick={() => g.setTutSel(pv.n)}><small>Previous</small>← {D.lessons.find((l) => l.n === pv.n)?.title}</button> : <div />}
-            {nx ? <button className="t-nav-btn next" onClick={() => g.setTutSel(nx.n)}><small>Next tutorial</small>{D.lessons.find((l) => l.n === nx.n)?.title} →</button> : <div />}
+            {nx ? <button className="t-nav-btn next" onClick={() => g.setTutSel(nx.n)}><small>{name ? 'Next set' : 'Next tutorial'}</small>{D.lessons.find((l) => l.n === nx.n)?.title} →</button> : <div />}
           </div>
         </div>
       </div>

@@ -422,3 +422,8 @@ details.model > .ma > :last-child { margin-bottom:0; }
 .sq-cats.slide-mark::before,.sq-mode.slide-mark::before{border:1px solid var(--accent);border-radius:8px}
 .slide-mark button.theory-item.active,.slide-mark button.pq-item.active,.sq-list.slide-mark button[aria-current],.sq-cats.slide-mark button[aria-selected=true],.sq-mode.slide-mark button[aria-pressed=true]{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 #nav.theory-nav{position:relative}
+
+/* ER diagrams: attribute rows take the entity's own colour in both themes (Mermaid's stripes turn white in the dark one) */
+pre.mermaid.er :is(.row-rect-odd,.row-rect-even) path[stroke="none"]{fill:transparent!important}
+/* a line label measured a little narrow must not lose its last letters */
+pre.mermaid.er foreignObject{overflow:visible}

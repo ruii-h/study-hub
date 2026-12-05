@@ -111,7 +111,13 @@ export function runMermaid(root: HTMLElement, load: () => Promise<MermaidLike>, 
     const src = el.dataset.src ?? (el.dataset.src = (el.textContent || '').trim());
     try { const sw = swimlaneSvg(src); if (sw) { el.innerHTML = sw; el.dataset.rendered = theme; el.dataset.processed = 'true'; el.classList.add('mm-scroll'); } } catch (err) { console.warn('swimlane failed', err); }
   });
-  const all = [...root.querySelectorAll<HTMLElement>('pre.mermaid')].filter((x) => x.dataset.rendered !== theme);
+  // a diagram inside a closed answer cannot be measured: it is drawn when the answer is opened
+  root.dataset.dgTheme = theme;
+  if (!root.dataset.dgToggle) {
+    root.dataset.dgToggle = '1';
+    root.addEventListener('toggle', (e) => { const d = e.target as HTMLDetailsElement; if (d.open && d.querySelector('pre.mermaid')) runMermaid(d, load, root.dataset.dgTheme!); }, true);
+  }
+  const all = [...root.querySelectorAll<HTMLElement>('pre.mermaid')].filter((x) => x.dataset.rendered !== theme && !x.closest('details:not([open])'));
   if (!all.length) return Promise.resolve();
   return load().then(async (mermaid) => {
     const dark = theme !== 'light';
@@ -146,12 +152,24 @@ export function runMermaid(root: HTMLElement, load: () => Promise<MermaidLike>, 
         }
         if (!el.isConnected) continue;
         el.innerHTML = svg; el.dataset.rendered = theme; el.dataset.processed = 'true';
-        fitLabels(el);
+        if (src.trim().startsWith("erDiagram")) straightLines(el); else fitLabels(el);
         const s = el.querySelector('svg');
         if (s && w && avail / w < 0.78) { s.style.minWidth = Math.round(w * 0.78) + 'px'; el.classList.add('mm-scroll'); } else el.classList.remove('mm-scroll');
       } catch (err) { console.warn('mermaid render failed', err); }
     }
   }).catch((err) => console.warn('mermaid load failed', err));
+}
+
+/** Mermaid always curves the lines of an ER diagram: redraw each one as straight segments through the same points.
+ *  The "_" that stands in for "plain attribute" is hidden too. */
+function straightLines(root: HTMLElement) {
+  root.querySelectorAll<SVGPathElement>('path.relationshipLine[data-points]').forEach((path) => {
+    try {
+      const pts = JSON.parse(atob(path.getAttribute('data-points')!)) as { x: number; y: number }[];
+      path.setAttribute('d', pts.map((p, i) => `${i ? 'L' : 'M'}${p.x},${p.y}`).join(''));
+    } catch { /* keep Mermaid's own line */ }
+  });
+  root.querySelectorAll<SVGElement>('g.attribute-type, .attribute-type').forEach((t) => { if (t.textContent?.trim() === '_') t.style.visibility = 'hidden'; });
 }
 
 /** Mermaid sizes a node from a text measurement that can differ from the real font, so a long label may run past its box.

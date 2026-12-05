@@ -16,6 +16,8 @@ export interface Data {
   pastNote?: string; pastTitle?: string; pastSingle?: boolean; tabs?: TabDef[];
   /** tutorial + in-class exercises, one entry per chapter (shown in the Tutorials tab, not in the theory chapters) */
   tuts?: { n: number; count: number; html: string }[];
+  /** What to call the tutorial tab when its pages are plain exercise sets. */
+  tutName?: string;
   /** full mock exams (shown in the Mock Exams tab) */
   mocks?: { n: number; title?: string; count: number; html: string; grp?: string; ico?: string; sub?: string }[];
 }

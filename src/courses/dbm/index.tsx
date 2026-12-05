@@ -30,6 +30,7 @@ const build = () => ({
   D: {
     ...course(),
     cards: [], quiz: {}, hard: {}, exam: { mcq: [], wr: [] },
+    ...('TUTS' in ACTIVE.data ? { tuts: ACTIVE.data.TUTS, tutName: 'Exercises' } : {}),
   },
   api: { views: VIEWS, Bridge, TopAction: SchemaSwitch, mountViz: mountTheory, progress: '_' + ACTIVE.key },
   key: ACTIVE.key,

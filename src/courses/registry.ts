@@ -28,7 +28,7 @@ export const COURSES: CourseMeta[] = [
     id: 'wad1', code: 'IS113', short: 'IS113', title: 'Web Application Development 1',
     blurb: 'HTML, JavaScript, Node, Express, EJS and MongoDB.',
     storageKey: 'wad1_', accent: ['#ff7b9c', '#bf3f66'],
-    tabs: ['Theory', 'Practice', 'Flashcards', 'Code Archive'],
+    tabs: ['Theory', 'Practice', 'Code Archive'],
   },
   {
     id: 'cf', code: 'IS114', short: 'IS114', title: 'Computing Fundamentals',
@@ -46,7 +46,7 @@ export const COURSES: CourseMeta[] = [
     id: 'ctp', code: 'IS1704', short: 'IS1704', title: 'Computational Thinking & Programming',
     blurb: 'Python basics, data structures, files and efficiency.',
     storageKey: 'ctp1_', accent: ['#e3b341', '#9a6700'],
-    tabs: ['Theory', 'Practice', 'Flashcards', 'ICE', 'Past Year Papers'],
+    tabs: ['Theory', 'Practice', 'ICE', 'Past Year Papers'],
   },
   {
     id: 'bpas', code: 'IS210', short: 'IS210', title: 'Business Process Analysis & Solutioning',
@@ -64,7 +64,7 @@ export const COURSES: CourseMeta[] = [
     id: 'wad2', code: 'IS216', short: 'IS216', title: 'Web Application Development 2',
     blurb: 'JavaScript, APIs, Bootstrap, Vue, Axios and testing.',
     storageKey: 'wad2_', accent: ['#2ec4b6', '#0f766e'],
-    tabs: ['Theory', 'Exam Practice', 'Cheat sheets', 'Code Archive'],
+    tabs: ['Theory', 'Exam Practice', 'Cheat Sheets', 'Code Archive'],
   },
 ];
 

@@ -201,7 +201,7 @@ if (fs.existsSync('tools/wad2/practice-src.json')) {
 
 const D = { fill: {}, ice: '', hard: {}, lessons, groups, quiz: {}, cards: [], selfq: '', exam: { mcq: [], wr: [] },
   tabs: [
-    { key: 'cheat', ico: '📌', label: 'Cheat', x: ' sheets', ns: cheatNs, groups: [{ t: '⚡ Scenario lookups', ns: cheatNs, tag: 'orange' }] },
+    { key: 'cheat', ico: '📌', label: 'Cheat', x: ' Sheets', ns: cheatNs, groups: [{ t: '⚡ Scenario lookups', ns: cheatNs, tag: 'orange' }] },
     { key: 'code', ico: '📦', label: 'Code', x: ' Archive', ns: codeNs, groups: codeGrp },
   ] };
 fs.mkdirSync(out, { recursive: true });

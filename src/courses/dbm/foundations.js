@@ -1,4 +1,6 @@
 // The Non-SQL theory (design and storage), the third choice on the schema switch; edit here.
+import { ER_KEY, er } from './er.js';
+
 const sec = (h, body) => `<div class="t-section"><div class="t-h2">${h}</div>${body}</div>`;
 const p = s => `<p class="t-p">${s}</p>`;
 const ul = a => `<ul class="t-rule-list">${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
@@ -48,22 +50,27 @@ const groups = [
         ul(['Its value should not change', 'It is never null', 'Prefer a simple identifier over a long composite one']) +
         code('Multivalued composite attribute', 'STUDENT\n  ID (identifier)\n  Name\n  {Activity_Record (Activity, No_of_Years)}'))],
     ['🔀', 'Relationships & Cardinality', 'How entities are associated, and how many of each.',
-      sec('Relationships', p('A meaningful association between entity types, drawn as a line. A relationship can have its own attributes when they depend on <strong>all</strong> participants (for example the Grade an employee gets for a course). Two entities may have more than one relationship.')) +
+      sec('Relationships', p('A meaningful association between entity types, drawn as a line. A relationship can have its own attributes when they depend on <strong>all</strong> participants (for example the Grade an employee gets for a course). Two entities may have more than one relationship.') + ER_KEY +
+        er(['EMPLOYEE: *EmployeeID, Name', 'COURSE: *CourseID, Title'], ['EMPLOYEE * - * COURSE Completes: Grade'])) +
       sec('Degree', tb(['Degree', 'Entity types involved'], [['Unary', '1 (an entity related to its own type)'], ['Binary', '2'], ['Ternary', '3']])) +
       sec('Cardinality', p('Maximum cardinality gives <strong>1:1</strong>, <strong>1:M</strong> or <strong>M:N</strong>. Minimum cardinality says whether participation is <strong>optional</strong> (0) or <strong>mandatory</strong> (1 or more).') +
         tb(['Minimum', 'Maximum', 'Read as'], [['1', '1', 'one and only one'], ['1', 'many', 'at least one'], ['0', 'many', 'any number'], ['0', '1', 'at most one']]) +
+        er(['DEPARTMENT: *DeptID, DeptName', 'EMPLOYEE: *EmployeeID, Name', 'PARKING_SPACE: *SpaceNo'], ['DEPARTMENT 1 - + EMPLOYEE Employs', 'EMPLOYEE 1 - ? PARKING_SPACE Allocated']) +
         box('info', 'The <strong>maximum</strong> symbol sits closest to the entity. Read each direction separately: “An instance of A … (cardinality) B”, then from B back to A.'))],
     ['🧩', 'Weak & Associative Entities', 'Entities that depend on others, or that are also relationships.',
       sec('Strong vs weak', tb(['Strong entity', 'Weak entity'], [['Exists independently', 'Depends on an owner entity'], ['Has its own identifier', 'Identifier = owner’s identifier + its partial identifier'], ['Single-line rectangle', 'Double-line rectangle']]) +
-        p('The link to the owner is the <strong>identifying relationship</strong> (double line). Example: a dependent is identified by Employee_ID plus Dependent_Name.')) +
+        p('The link to the owner is the <strong>identifying relationship</strong> (double line). Example: a dependent is identified by Employee_ID plus Dependent_Name.') +
+        er(['EMPLOYEE: *Employee_ID, Name', 'DEPENDENT(w): ~Dependent_Name, DateOfBirth'], ['EMPLOYEE 1 = * DEPENDENT Has'])) +
       sec('Associative entities', p('It is an entity (has attributes) <strong>and</strong> a relationship (links entities). Drawn as a rounded rectangle.') +
         ul(['Ternary and higher relationships <strong>must</strong> be modelled as associative entities', 'Unary or binary: only if it is many-to-many <strong>and</strong> has at least one attribute', 'It may or may not have its own identifier', 'It may have relationships of its own']) +
+        er(['EMPLOYEE: *EmployeeID, Name', 'CERTIFICATE(a): *CertificateNo, DateCompleted', 'COURSE: *CourseID, Title'], ['EMPLOYEE 1 - * CERTIFICATE', 'COURSE 1 - * CERTIFICATE']) +
         box('warn', 'The “many” symbols face <strong>toward the associative entity</strong>, not toward the other entities.'))]
   ]],
   ['Enhanced E-R', [
     ['🌳', 'Supertypes & Subtypes', 'Share common attributes once; keep the special ones where they belong.',
       sec('Definitions', ul(['<strong>Supertype</strong>: a generic entity type related to one or more subtypes', '<strong>Subtype</strong>: a subgrouping with attributes of its own', '<strong>Inheritance</strong>: subtypes get all attributes and relationships of the supertype; a subtype instance is also a supertype instance'])) +
-      code('Example', 'EMPLOYEE (Employee_Number, Name, Address, Date_Hired)\n ├─ HOURLY      (Hourly_Rate)\n ├─ SALARIED    (Annual_Salary, Stock_Option)\n └─ CONSULTANT  (Contract_Number, Billing_Rate)') +
+      er(['EMPLOYEE: *Employee_Number, Name, Address, Date_Hired, Employee_Type', 'HOURLY: Hourly_Rate', 'SALARIED: Annual_Salary, Stock_Option', 'CONSULTANT: Contract_Number, Billing_Rate'],
+        ['EMPLOYEE 1 - ? HOURLY subtype d', 'EMPLOYEE 1 - ? SALARIED subtype d', 'EMPLOYEE 1 - ? CONSULTANT subtype d']) +
       sec('Where relationships go', p('A relationship at the <strong>supertype</strong> applies to every subtype. One special to a subtype is drawn at the <strong>subtype</strong>: every patient has a responsible physician, but only resident patients are assigned a bed.')) +
       sec('Two directions', tb(['Process', 'Direction'], [['<b>Generalisation</b>: combine specialised types into a general one', 'Bottom-up'], ['<b>Specialisation</b>: split a supertype into subtypes', 'Top-down']])) +
       box('info', 'Use supertype/subtype when some attributes, or some relationships, apply to only some instances.')],
@@ -85,6 +92,7 @@ const groups = [
       sec('Deleting a referenced row', tb(['Option', 'Effect'], [['Restrict', 'Deletion refused while other rows refer to it'], ['Cascade', 'Referring rows are deleted too'], ['Set-to-Null', 'Referring foreign keys become null']]) +
         p('Referential integrity arrows point <strong>from the foreign key table to the parent table</strong>.'))],
     ['🗺️', 'Mapping E-R to Relations', 'The seven steps from diagram to tables.',
+      sec('A diagram to map', er(['CUSTOMER: *CustomerID, Name', 'ORDER: *OrderID, OrderDate', 'PRODUCT: *ProductID, Description'], ['CUSTOMER 1 - * ORDER Places', 'ORDER * - + PRODUCT Contains: Quantity'])) +
       sec('The seven steps', tb(['#', 'What', 'How'], [
         ['1', 'Regular entity', 'One relation. Composite → only its parts. Multivalued → new relation with a FK. Derived → not stored'],
         ['2', 'Weak entity', 'Own relation; PK = partial identifier + owner’s PK (FK, not null)'],

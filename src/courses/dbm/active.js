@@ -2,9 +2,10 @@
 import * as adsphere from './content.js';
 import * as uni from './uni.js';
 import { FOUNDATION_GROUPS, FOUNDATION_ICONS, FOUNDATION_THEORY } from './foundations.js';
+import { NONSQL_EXERCISES } from './nonsql-ex.js';
 
-// theory only: no tables, so no SQL tabs
-const nonSql = { THEORY: FOUNDATION_THEORY, THEORY_GROUPS: FOUNDATION_GROUPS, THEORY_ICONS: FOUNDATION_ICONS };
+// no tables, so no SQL tabs: theory and the written exercises
+const nonSql = { THEORY: FOUNDATION_THEORY, THEORY_GROUPS: FOUNDATION_GROUPS, THEORY_ICONS: FOUNDATION_ICONS, TUTS: NONSQL_EXERCISES };
 
 export const SCHEMAS = [{ key: 'adsphere', name: 'AdSphere', data: adsphere }, { key: 'uni', name: 'University', data: uni }, { key: 'theory', name: 'Non-SQL', data: nonSql }];
 const saved = typeof localStorage === 'undefined' ? null : localStorage.getItem('dbm_schema');

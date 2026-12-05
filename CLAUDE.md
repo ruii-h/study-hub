@@ -37,3 +37,4 @@ Read `README.md` first. Its "House rules" section is how the user wants everythi
 - Always commit and push to `main` after finishing a change (the user asked for this standing rule).
 - Year papers are picked from a side navbar (☰ drawer on phones), never from chips at the top of the page (README, "Papers and exams"). This holds for every course.
 - IS1704 (`ctp`) Past Year Papers: typed text, not screenshots. Questions and answers live in `tools/newcourse/ctp/papers/text.md` (`=== q<n>` / `=== a<n>` / `=== s<n>` blocks), turned into HTML by `past-papers.mjs`; the only image is `public/papers/ctp/network.png`. Re-run `past-papers.mjs` after editing or after `tools/newcourse/build.mjs ctp`.
+- IS112 Non-SQL ER diagrams come from the shorthand in `src/courses/dbm/er.js` (used by `foundations.js` and the exercises in `nonsql-ex.js`); lines are straightened after rendering by `straightLines` in `src/guide/enhance.ts`.
