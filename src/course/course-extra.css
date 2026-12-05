@@ -51,8 +51,12 @@ details>summary{transition:background-color .2s,color .2s}
 .switch input:focus-visible+i{outline:2px solid var(--accent);outline-offset:3px}
 .switch input:checked~span,.switch:has(input:checked) span{color:var(--text)}
 /* one underline colour under the active tab (the accent), no stacked second line */
-.tab.active{box-shadow:none!important;border-bottom:2px solid var(--accent)!important;border-radius:10px 10px 0 0}
-@media(max-width:860px){.tab.active{border-bottom:0!important}.tab::before{background:var(--accent)!important}}
+/* one marker for the open tab, which slides to the next one (the Guide moves it) */
+.tablist{position:relative}
+.tab.active{box-shadow:none!important;border-color:transparent!important;border-radius:10px 10px 0 0}
+.tab::before{content:none!important}
+.tab-line{position:absolute;left:0;bottom:0;height:2px;width:var(--tab-w,0px);transform:translateX(var(--tab-x,0px));transition:transform .3s cubic-bezier(.4,.2,.2,1),width .3s cubic-bezier(.4,.2,.2,1);background:var(--accent);pointer-events:none}
+@media(max-width:860px){.tab-line{top:0;bottom:auto;height:3px;width:34px;transform:translateX(calc(var(--tab-x,0px) + var(--tab-w,0px) / 2 - 17px));border-radius:0 0 4px 4px}}
 /* compact snake layout for simple step chains */
 .snake{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:30px 38px;margin:18px 0 26px}
 .snake .sn{position:relative;border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;color:var(--text)}

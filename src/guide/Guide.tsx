@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSolutions } from './SolToggle';
 import { SideGroup, SideHeader, SideItem } from '../ui/SideNav';
 import PageHead from '../ui/PageHead';
@@ -164,6 +164,21 @@ function Shell({ meta }: { meta: CourseMeta }) {
   const theme: string = ST.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   useEffect(() => { if (!tabs.includes(tab)) g.setTab('theory'); }, [tabs, tab]); // eslint-disable-line
+  // one marker under the open tab: measured here, slid by CSS
+  const tablist = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const list = tablist.current!;
+    const place = () => {
+      const on = list.querySelector<HTMLElement>('.tab.active');
+      if (!on?.offsetWidth) return;
+      list.style.setProperty('--tab-x', on.offsetLeft + 'px');
+      list.style.setProperty('--tab-w', on.offsetWidth + 'px');
+    };
+    place();
+    const o = new ResizeObserver(place);
+    [list, ...list.querySelectorAll('.tab')].forEach((e) => o.observe(e));
+    return () => o.disconnect();
+  }, [tab, tabs]);
   const nRead = Object.keys(V).length;
   const toggleTheme = () => g.patch('ST', (o) => ({ ...o, theme: theme === 'light' ? 'dark' : 'light' }));
   useEffect(() => {
@@ -192,19 +207,21 @@ function Shell({ meta }: { meta: CourseMeta }) {
       <div className="badge">{D.lessons.length} {unitOf(meta).toUpperCase()}S</div><div className="course">{meta.code} {meta.title}</div>
       <Search />
       <div className="topbar-right">
+        {g.api?.TopAction && <g.api.TopAction />}
         <button id="theme" onClick={toggleTheme} aria-label="Switch between light and dark mode">{theme === 'light' ? <><span className="ti">🌙</span><span className="tx"> Dark</span></> : <><span className="ti">☀️</span><span className="tx"> Light</span></>}</button>
         <button id="helpbtn" aria-label="Help and keyboard shortcuts" onClick={() => dlg.current?.showModal()}>?</button>
         <div className="status-dot" aria-hidden="true" /><div className="status-text" id="stat" aria-live="polite">{nRead} / {D.lessons.length} read</div>
       </div>
     </div>
     <div id="pbar" role="progressbar" aria-label={`${unitOf(meta)}s read`} aria-valuemin={0} aria-valuemax={D.lessons.length} aria-valuenow={nRead}><i style={{ width: `${(nRead / D.lessons.length) * 100}%` }} /></div></header>
-    <nav className="tab-bar" aria-label="Study sections"><div className="tablist" role="tablist">
+    <nav className="tab-bar" aria-label="Study sections"><div className="tablist" role="tablist" ref={tablist}>
       {tabs.map((t) => (
         <button key={t} className={`tab ${tab === t ? 'active' : ''}`} role="tab" aria-selected={tab === t} data-t={t} onClick={() => g.setTab(t)}>
           <span className="ti">{tabDef(D, t, viewsOf(g.api))[0]}</span><span className="tl">{tabDef(D, t, viewsOf(g.api))[1]}<span className="x">{tabDef(D, t, viewsOf(g.api))[2]}</span></span>
         </button>))}
+      <span className="tab-line" aria-hidden="true" />
     </div></nav>
-    <main id="main">{g.api?.Banner && <g.api.Banner />}<div id="content">
+    <main id="main"><div id="content">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={tab} className="tab-view active" role="tabpanel" id={'tab-' + tab}
           {...tabSwap}>

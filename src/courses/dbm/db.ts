@@ -2,6 +2,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js';
 import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
+import { onSchema } from './active.js';
 import { createDb, execute, splitScript } from './engine.js';
 
 let engine: Promise<SqlJsStatic> | null = null;
@@ -57,9 +58,13 @@ export function run(sql: string, all: boolean): Outcome | null {
 export type Bank = { cat: number; q: number; view: boolean; sql: string; sol: boolean; out: Outcome | null };
 function bank(): Bank { return { cat: 0, q: 0, view: false, sql: '', sol: false, out: null }; }
 
-/** What each tab is showing, kept while you move between tabs. */
-export const ui = {
+const fresh = () => ({
   lesson: -1, play: '', back: 0, panel: true, playOut: null as Outcome | null,
   pq: bank(), ex: bank(),
-};
+});
+/** What each tab is showing, kept while you move between tabs. */
+export const ui = fresh();
 export function set(patch: Partial<typeof ui>) { Object.assign(ui, patch); emit(); }
+
+// another schema means another database and a fresh start in every SQL tab (no emit: the screen is rebuilt right after)
+onSchema(() => { db?.close(); db = SQL ? make() : null; Object.assign(ui, fresh()); version++; });

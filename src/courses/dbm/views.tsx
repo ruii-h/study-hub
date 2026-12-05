@@ -1,30 +1,25 @@
 // The SQL tabs: Browse Data, Schema, Exercises (University schema only), Practice Questions, Best Practices and Playground.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { motion } from 'framer-motion';
 import { useG } from '../../guide/state';
 import { enter, fade, riseSwap, slideX } from '../../guide/motion';
 import FlipCard from '../../ui/FlipCard';
 import type { CourseView } from '../../guide/Guide';
 import { SideGroup, SideHeader, SideItem } from '../../ui/SideNav';
-import { ACTIVE, SCHEMAS, chooseSchema } from './active.js';
+import { ACTIVE, SCHEMAS, chooseSchema, onSchema } from './active.js';
 import { statementAtCursor } from './engine.js';
 import { resetDb, run, set, ui, useDb, useStore, type Bank, type Outcome, type ResultSet } from './db';
 
 type Col = { name: string; type: string; pk?: boolean; fk?: string };
-const DATA = ACTIVE.data as Record<string, unknown>;
-const BEST_PRACTICES = DATA.BEST_PRACTICES as string;
 type Table = { name: string; icon: string; cols: Col[] };
 type Item = { color: string; text: string };
 type Note = { desc?: string; relationships?: Item[]; rules?: Item[] };
 type Lesson = { title: string; desc: string; tip: string; query: string };
 type Question = { cat: string; q: string; sol: string };
-const TABLES = DATA.SCHEMA as Table[];
-const NOTES = (DATA.SCHEMA_NOTES ?? {}) as Record<string, Note>;
-const EXAMPLES = DATA.LESSONS as Lesson[];
-const QUESTIONS = DATA.PRACTICE_QUESTIONS as Question[];
-const CATS = DATA.PQ_CATS as string[];
+// the chosen schema's content; refilled by load() when the schema changes
+let TABLES: Table[], NOTES: Record<string, Note>, EXAMPLES: Lesson[], BEST_PRACTICES: string, FIRST: string;
 const plain = (s: string) => s.replace(/^[^A-Za-z]+/, '');
-const FIRST = TABLES[0].name;
 
 /** Called after every theory render: a Copy button on each code block. */
 export function mountTheory(root: HTMLElement) {
@@ -37,19 +32,23 @@ export function mountTheory(root: HTMLElement) {
   });
 }
 
-/** Swaps the whole course (theory, data, questions) between the schemas. */
+/** Swaps the whole course (theory, data, questions) between the schemas, cross-fading old into new. */
 export function SchemaSwitch() {
   const g = useG();
   const swap = (key: string) => {
     if (key === ACTIVE.key) return;
-    chooseSchema(key);
-    if (g.tab === 'ex') g.setTab('sql'); // the other schema has no Exercises tab
-    setTimeout(() => location.reload(), 250); // after the open tab has been saved (150ms delay)
+    const leaving = g.tab === 'ex'; // the other schema has no Exercises tab
+    if (leaving) g.setTab('sql');
+    const apply = () => flushSync(() => chooseSchema(key));
+    // wait until the open tab has been saved (150ms delay)
+    setTimeout(() => { if (document.startViewTransition) document.startViewTransition(apply); else apply(); }, leaving ? 450 : 170);
   };
   return (
     <div className="sq-schemas" role="group" aria-label="Database schema">
-      <span>Schema</span>
-      {SCHEMAS.map((s) => <button key={s.key} type="button" aria-pressed={s.key === ACTIVE.key} onClick={() => swap(s.key)}>{s.name}</button>)}
+      {SCHEMAS.map((s) => (
+        <button key={s.key} type="button" aria-pressed={s.key === ACTIVE.key} aria-label={s.name} onClick={() => swap(s.key)}>
+          {s.key === ACTIVE.key && <i aria-hidden="true" />}<span className="full">{s.name}</span><span className="short">{s.short}</span>
+        </button>))}
     </div>
   );
 }
@@ -295,12 +294,8 @@ function Playground() {
 
 type QSet = { name: string; title: string; labels?: string[]; qs: { q: string; sol: string }[] };
 type QBank = { id: 'pq' | 'ex'; header: string; sets: QSet[] };
-const PRACTICE: QBank = { id: 'pq', header: 'Practice questions', sets: CATS.map((c) => ({ name: c, title: c, qs: QUESTIONS.filter((q) => q.cat === c) })) };
 type Exercise = { title: string; subtitle: string; qs: { label: string; question: string; solution: string }[] };
-const EXERCISES: QBank | null = DATA.EXERCISES ? { id: 'ex', header: 'Exercises', sets: Object.values(DATA.EXERCISES as Record<string, Exercise>).map((x) => ({
-  name: x.title.startsWith('Extra') ? `${x.title.replace('Extra ', '')} — ${x.subtitle}` : x.title, title: x.subtitle,
-  labels: x.qs.map((q) => q.label.toUpperCase()), qs: x.qs.map((q) => ({ q: q.question.replace(/</g, '&lt;').replace(/\n/g, '<br>'), sol: q.solution })),
-})) } : null;
+let PRACTICE: QBank, EXERCISES: QBank | null;
 
 const put = (bank: QBank, patch: Partial<Bank>) => set({ [bank.id]: { ...ui[bank.id], ...patch } });
 const pickIn = (bank: QBank, cat: number, q: number, view: boolean) => put(bank, { cat, q, view, sql: view ? bank.sets[cat].qs[q].sol : '', sol: false, out: null });
@@ -409,11 +404,29 @@ const PracticeNav = () => <BankNav bank={PRACTICE} />;
 const Exercises = () => <BankPage key="ex" bank={EXERCISES!} />;
 const ExercisesNav = () => <BankNav bank={EXERCISES!} />;
 
-export const VIEWS: CourseView[] = [
-  { key: 'data', ico: '🗃', label: 'Browse', x: ' Data', View: BrowseData },
-  { key: 'schema', ico: '📐', label: 'Schema', x: '', View: Schema },
-  ...(EXERCISES ? [{ key: 'ex', ico: '📝', label: 'Exercises', x: '', View: Exercises, Nav: ExercisesNav }] : []),
-  { key: 'sql', ico: '🧠', label: 'Practice', x: ' Questions', View: Practice, Nav: PracticeNav },
-  { key: 'best', ico: '👍', label: 'Best', x: ' Practices', View: BestPractices },
-  { key: 'play', ico: '⚡', label: 'Playground', x: '', View: Playground },
-];
+export let VIEWS: CourseView[];
+
+function load() {
+  const data = ACTIVE.data as Record<string, unknown>;
+  TABLES = data.SCHEMA as Table[];
+  NOTES = (data.SCHEMA_NOTES ?? {}) as Record<string, Note>;
+  EXAMPLES = data.LESSONS as Lesson[];
+  BEST_PRACTICES = data.BEST_PRACTICES as string;
+  FIRST = TABLES[0].name;
+  const questions = data.PRACTICE_QUESTIONS as Question[];
+  PRACTICE = { id: 'pq', header: 'Practice questions', sets: (data.PQ_CATS as string[]).map((c) => ({ name: c, title: c, qs: questions.filter((q) => q.cat === c) })) };
+  EXERCISES = data.EXERCISES ? { id: 'ex', header: 'Exercises', sets: Object.values(data.EXERCISES as Record<string, Exercise>).map((x) => ({
+    name: x.title.startsWith('Extra') ? `${x.title.replace('Extra ', '')} — ${x.subtitle}` : x.title, title: x.subtitle,
+    labels: x.qs.map((q) => q.label.toUpperCase()), qs: x.qs.map((q) => ({ q: q.question.replace(/</g, '&lt;').replace(/\n/g, '<br>'), sol: q.solution })),
+  })) } : null;
+  VIEWS = [
+    { key: 'data', ico: '🗃', label: 'Browse', x: ' Data', View: BrowseData },
+    { key: 'schema', ico: '📐', label: 'Schema', x: '', View: Schema },
+    ...(EXERCISES ? [{ key: 'ex', ico: '📝', label: 'Exercises', x: '', View: Exercises, Nav: ExercisesNav }] : []),
+    { key: 'sql', ico: '🧠', label: 'Practice', x: ' Questions', View: Practice, Nav: PracticeNav },
+    { key: 'best', ico: '👍', label: 'Best', x: ' Practices', View: BestPractices },
+    { key: 'play', ico: '⚡', label: 'Playground', x: '', View: Playground },
+  ];
+}
+load();
+onSchema(load);

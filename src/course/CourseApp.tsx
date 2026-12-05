@@ -25,6 +25,9 @@ export default function CourseApp() {
 
   const ready = meta && mod && mod.id === meta.id ? mod.m : null;
 
+  const [, redraw] = useState(0);
+  useEffect(() => ready?.subscribe?.(() => redraw((n) => n + 1)), [ready]);
+
   useLayoutEffect(() => {
     if (!meta || !ready) return;
     document.querySelectorAll('style[data-course]').forEach((e) => e.remove()); // never let two guides' CSS coexist
@@ -68,5 +71,6 @@ export default function CourseApp() {
       </div>
     );
   }
-  return <Guide key={meta.id} meta={meta} D={ready.D as never} api={{ loadMermaid: () => import('mermaid').then((m) => m.default), ...ready.api }} />;
+  const content = ready.live?.() ?? ready;
+  return <Guide key={meta.id + (content.key ?? '')} meta={meta} D={content.D as never} api={{ loadMermaid: () => import('mermaid').then((m) => m.default), ...content.api }} />;
 }

@@ -71,11 +71,13 @@ export const COURSES: CourseMeta[] = [
 export const byId = (id?: string) => COURSES.find((c) => c.id === id);
 
 /** Lazy loaders: every course's data and stylesheet is its own chunk, fetched only when the course is opened. */
-type Loaded = { D: unknown; css: string; api?: Record<string, unknown> };
+type Content = { D: unknown; api?: Record<string, unknown>; key?: string };
+/** `live` is for a course whose content can change while it is open: read it again whenever `subscribe` fires. */
+type Loaded = Content & { css: string; live?: () => Content; subscribe?: (f: () => void) => () => void };
 export const loaders: Record<CourseId, () => Promise<Loaded>> = {
   dbm: async () => {
     const [mod, css] = await Promise.all([import('./dbm'), import('./dbm/style.css?inline')]);
-    return { D: mod.D, css: css.default, api: mod.api };
+    return { ...mod.current(), css: css.default, live: mod.current, subscribe: mod.onSchema };
   },
   wad1: async () => {
     const [D, css, run] = await Promise.all([import('./wad1/data.json'), import('./wad1/style.css?inline'), import('./wad2/run')]);
