@@ -29,7 +29,7 @@ export default {
     cards: [
       ['Data types', '`str` text, `int` whole number, `float` decimal number, `bool` True or False. `type(x)` shows which one.', 1],
       ['Type conversion', '`int()`, `float()` and `str()` convert values. `int("3.5")` raises `ValueError`; `int(3.9)` gives 3 by truncating.', 2],
-      ['type()', 'Returns the type of a value, such as `<class \'str\'>`.', 3],
+      ['type()', 'Returns the type of a value, such as `str` or `int`.', 3],
       ['Quotation marks', 'Use `" "` or `\' \'` around strings. Pick the one that does not appear inside the text.', 4],
       ['Parentheses roles', 'Calling a function, grouping an expression, making a tuple, and in `if` and `while` conditions.', 5],
       ['Indexing', 'Positions start at 0. `text[0]` is the first character and `text[-1]` is the last.', 6],

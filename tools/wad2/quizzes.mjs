@@ -128,7 +128,7 @@ function optBlocks(ls) {
 const SUB = { 5: 'Week 2 Kahoot: specificity, box model, fr, positioning, flexbox, grid, Bootstrap', 1: 'CSS selectors, box model, flexbox, grid and Bootstrap', 2: 'Vue basics, directives, JSON, Axios and Express queries', 3: 'Computed, forms, props, emits, slots and testing with Vitest', 4: 'Vue Router, Pinia state management and Playwright end-to-end tests' };
 const mocks = quizzes.map((qz) => {
   const cards = qz.qs.map((q) => question(qz, q));
-  return { n: qz.n, title: `Quiz ${qz.n} · ${qz.name.replace(/^\S+ – /, '')}`, grp: 'Past Quizzes', ico: '📝', sub: SUB[qz.n], count: cards.length, html: section(`Quiz ${qz.n}: ${qz.name}`, cards) };
+  return { n: qz.n, title: `Quiz ${qz.n} · ${qz.name.replace(/^\S+ – /, '')}`, grp: 'Quizzes', ico: '📝', sub: SUB[qz.n], count: cards.length, html: section(`Quiz ${qz.n}: ${qz.name}`, cards) };
 });
 fs.writeFileSync('tools/wad2/mocks.json', JSON.stringify(mocks));
 const dp = 'src/courses/wad2/data.json', D = JSON.parse(fs.readFileSync(dp, 'utf8')); D.mocks = [...(D.mocks || []).filter((m) => m.n > 10), ...mocks]; fs.writeFileSync(dp, JSON.stringify(D));

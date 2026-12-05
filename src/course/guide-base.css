@@ -274,6 +274,9 @@ body { font-family:'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif; lette
 .fi { display:grid; transition:transform .55s cubic-bezier(.4,.2,.2,1); transform-style:preserve-3d; min-height:130px; }
 .fcard.flip .fi { transform:rotateY(180deg); }
 .ff,.fb { grid-area:1/1; backface-visibility:hidden; border-radius:12px; padding:16px; display:flex; flex-direction:column; justify-content:center; }
+/* the back is running text: as a flex column every <code> landed on a row of its own */
+.fb { display:block; align-content:center; overflow-wrap:anywhere; }
+.fb code { white-space:normal; }
 .ff { background:linear-gradient(145deg,#1b2433,#161b22); border:1px solid rgba(103,212,245,.4); text-align:center; gap:8px; }
 .ff span { font-size:16px; font-weight:700; color:var(--cy); }
 .ff em { font-size:var(--fs-xs); color:var(--muted); font-style:normal; }

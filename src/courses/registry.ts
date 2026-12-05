@@ -66,7 +66,7 @@ export const COURSES: CourseMeta[] = [
     id: 'wad2', code: 'IS216', short: 'IS216', title: 'Web Application Development 2',
     blurb: 'JavaScript, APIs, Bootstrap, Vue, Axios and testing.',
     storageKey: 'wad2_', accent: ['#2ec4b6', '#0f766e'],
-    tabs: ['Theory', 'Exam Practice', 'Definitions', 'Code Archive'],
+    tabs: ['Theory', 'Exam Practice', 'Code Archive'],
   },
 ];
 

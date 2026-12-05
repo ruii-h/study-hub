@@ -54,3 +54,6 @@ details.wd .t-code{margin-bottom:12px}
 .dg .ar.two{color:var(--cy);font-size:18px;font-weight:700}
 .dg .cap{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
 .dg .row.step{padding-left:10px;border-left:3px solid var(--border)}
+
+/* "Check yourself" questions under a Theory section: a quiet card, the answer closed below it */
+.cq{margin:18px 0 8px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;line-height:1.7;overflow-wrap:anywhere}

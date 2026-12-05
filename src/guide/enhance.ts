@@ -168,6 +168,32 @@ const FEET: Record<string, string> = {
   zeroOrMoreEnd: 'M21,18 L39,9 M21,18 L39,27',
 };
 
+type Pt = { x: number; y: number };
+
+/** The crow's foot and its circle need this much straight line leaving a box, or they look cut off from the line. */
+const END = 48;
+
+/** Slides the bends away from the boxes so each line leaves its box on a long enough straight stretch. */
+function longEnds(pts: Pt[]) {
+  const n = pts.length; if (n < 4) return;
+  const a = pts[0], z = pts[n - 1];
+  const k: 'x' | 'y' = Math.abs(pts[1].x - a.x) < 1 ? 'y' : 'x';
+  const d1 = Math.sign(pts[1][k] - a[k]), d2 = Math.sign(pts[n - 2][k] - z[k]); // which way each end leaves its box
+  const len1 = Math.abs(pts[1][k] - a[k]), len2 = Math.abs(pts[n - 2][k] - z[k]);
+  if (len1 >= END && len2 >= END) return;
+  if (d1 === d2) { // a line that loops back to the same side
+    if (n === 4) pts[1][k] = pts[2][k] = a[k] + d1 * Math.max(END, len1);
+    return;
+  }
+  const total = Math.abs(z[k] - a[k]), room = Math.min(END, total / 2);
+  if (n === 4) { // one crossbar shared by both ends
+    pts[1][k] = pts[2][k] = a[k] + d1 * (total < END * 2 ? total / 2 : Math.min(total - END, Math.max(END, len1)));
+    return;
+  }
+  if (len1 < room) pts[1][k] = pts[2][k] = a[k] + d1 * room;
+  if (len2 < room) pts[n - 2][k] = pts[n - 3][k] = z[k] + d2 * room;
+}
+
 /** Mermaid always curves the lines of an ER diagram: redraw each one as straight segments through the same points.
  *  The "_" that stands in for "plain attribute" is hidden too. */
 function straightLines(root: HTMLElement) {
@@ -177,11 +203,24 @@ function straightLines(root: HTMLElement) {
   });
   root.querySelectorAll<SVGPathElement>('path.relationshipLine[data-points]').forEach((path) => {
     try {
-      const pts = JSON.parse(atob(path.getAttribute('data-points')!)) as { x: number; y: number }[];
+      const raw = JSON.parse(atob(path.getAttribute('data-points')!)) as Pt[];
+      // drop points in the middle of a straight run, so each segment is one whole stretch of line
+      const same = (p: number, q: number) => Math.abs(p - q) < 1;
+      const pts = raw.filter((p, i) => { const a = raw[i - 1], b = raw[i + 1]; return !a || !b || !((same(a.x, p.x) && same(p.x, b.x)) || (same(a.y, p.y) && same(p.y, b.y))); });
+      longEnds(pts);
       path.setAttribute('d', pts.map((p, i) => `${i ? 'L' : 'M'}${p.x},${p.y}`).join(''));
     } catch { /* keep Mermaid's own line */ }
   });
   root.querySelectorAll<SVGElement>('g.attribute-type, .attribute-type').forEach((t) => { if (t.textContent?.trim() === '_') t.style.visibility = 'hidden'; });
+  // a line label wider than Mermaid measured is widened around its own centre, so growViewBox can see it
+  root.querySelectorAll<SVGForeignObjectElement>('.edgeLabel foreignObject').forEach((fo) => {
+    const lab = fo.firstElementChild as HTMLElement | null; if (!lab) return;
+    const need = Math.ceil(lab.scrollWidth) + 4, have = fo.width.baseVal.value;
+    if (need <= have) return;
+    fo.setAttribute('width', String(need));
+    fo.setAttribute('x', String(fo.x.baseVal.value - (need - have) / 2));
+  });
+  growViewBox(root);
 }
 
 /** Mermaid sizes a node from a text measurement that can differ from the real font, so a long label may run past its box.
@@ -200,7 +239,12 @@ function fitLabels(root: HTMLElement) {
     const lg = fo.parentElement as SVGGElement | null, m = /translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)\s*\)/.exec(lg?.getAttribute('transform') || '');
     if (lg && m) lg.setAttribute('transform', `translate(${-(Math.ceil(lab.scrollWidth) + 2) / 2}, ${m[2]})`);
   });
-  // widened boxes can reach past the original viewBox: grow it to the real content so nothing is cut off
+  // widened boxes can reach past the original viewBox
+  growViewBox(root);
+}
+
+/** Grows the viewBox to the real content, so a wide box or line label is not cut off. */
+function growViewBox(root: HTMLElement) {
   const svg = root.querySelector<SVGSVGElement>('svg'), content = svg?.querySelector<SVGGElement>(':scope > g');
   if (svg && content && svg.viewBox.baseVal.width) {
     const b = content.getBBox(), vb = svg.viewBox.baseVal, pad = 12;
