@@ -4,6 +4,7 @@ import { useG } from './state';
 import { breakText } from './paragraphs';
 import { dedupeHeadings, reveal, stackTables, transposeTables } from './enhance';
 import SolToggle, { useSolutions } from './SolToggle';
+import { SideColumn, SideGroup, SideItem } from '../ui/SideNav';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Item = { i: number; chip: string; title: string };
@@ -32,16 +33,12 @@ export function TutNav() {
   return (<>
     {D.groups.map((gr, gi) => {
       const ns = gr.ns.filter((n) => tuts.some((t) => t.n === n)); if (!ns.length) return null;
-      return (<div className="theory-group" key={gi}><div className="theory-group-title static">{gr.t}</div>
+      return (<SideGroup key={gi} title={gr.t}>
         {ns.map((n) => {
           const l = L(n), t = tuts.find((x) => x.n === n)!, on = n === tutSel;
-          return (<div key={n}>
-            <button className={`theory-item ${on ? 'active' : ''}`} aria-current={on ? 'true' : undefined} onClick={() => g.setTutSel(n)}>
-              <span className="theory-item-icon" aria-hidden="true">{l.icon}</span><span className="tn">{l.dn ?? n}</span><span className="tt" dangerouslySetInnerHTML={{ __html: l.title }} /><span className="tq sc mid">{t.count}</span>
-            </button>
-          </div>);
+          return <SideItem key={n} ico={l.icon} num={l.dn ?? n} title={l.title} on={on} onClick={() => g.setTutSel(n)} badge={<span className="tq sc mid">{t.count}</span>} />;
         })}
-      </div>);
+      </SideGroup>);
     })}
   </>);
 }
@@ -77,7 +74,7 @@ export default function Tutorials() {
 
   return (
     <>
-      <div className="theory-nav" id="nav" tabIndex={0} aria-label="Tutorial list"><SideList /></div>
+      <SideColumn label="Tutorial list"><SideList /></SideColumn>
       <div ref={scroller} id="theory-content" className="theory-content" tabIndex={0} aria-label="Tutorial content">
         <div key={tut.n}>
           <SolToggle /><div className="t-hero"><div className={`t-tag ${lesson.tag}`}>Tutorial {idx + 1} of {tuts.length}</div><h1 className="t-h1" tabIndex={-1}>{lesson.title}: tutorials &amp; exercises</h1>

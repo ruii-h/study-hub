@@ -1,3 +1,4 @@
+import { hideAnswers, LAB_META } from './hide-answers.mjs';
 // Builds src/courses/wad2/{data.json,style.css} from tools/wad2/data.json (extracted from the standalone WAD2 page).
 // Content is kept word for word; only the wrapping (chapters, sections, tables, code, callouts, links) changes.
 import fs from 'fs';
@@ -192,7 +193,8 @@ if (fs.existsSync('tools/wad2/practice-src.json')) {
     for (const g of names) {
       const items = PS.PRACTICE.filter((x) => x.group === g);
       const html = items.map((x, i) => '<div class="t-section reveal"><div class="t-h2">' + (/^Q\d/.test(x.title) ? '' : '<span class="t-num">' + (i + 1) + '</span>') + x.title + '</div>' + (x.subtitle ? '<div class="sub">' + x.subtitle + '</div>' : '') + fix(x.html) + relOf(x.id) + '</div>').join('');
-      practiceMocks.push({ n: ++pn, title: short(g), grp, ico, sub, count: items.length, meta: '📚 ' + items.length + (items.length === 1 ? ' part' : ' parts') + (grp === 'Self-check questions' ? ' · open each answer after you have tried it' : ' · model answers are shown, so cover them and try first'), html });
+      const lab = grp === 'Past lab papers';
+      practiceMocks.push({ n: ++pn, title: short(g), grp, ico, sub, count: items.length, meta: '📚 ' + items.length + (items.length === 1 ? ' part' : ' parts') + (grp === 'Self-check questions' ? ' · open each answer after you have tried it' : ' · model answers are shown, so cover them and try first'), html: lab ? hideAnswers(html) : html, ...(lab && { meta: LAB_META(items.length) }) });
     }
   }
 }

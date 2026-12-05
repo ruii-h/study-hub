@@ -89,9 +89,9 @@ const wr = D.exam.wr.filter((q) => !isNew(q)).map((q) => {
 D.exam.wr = wr.concat(added).sort((a, b) => a.n - b.n);
 
 D.secs = {
-  Y25: [1, 18, 'AY2024-25 final exam', '18 questions'],
-  Y21: [101, 117, 'AY2020-21 final exam', '17 questions'],
-  Y20: [201, 215, 'AY2019-20 final exam', '13 questions'],
+  Y25: [1, 18, 'AY2024-25 Final Exam', '18 questions'],
+  Y21: [101, 117, 'AY2020-21 Final Exam', '17 questions'],
+  Y20: [201, 215, 'AY2019-20 Final Exam', '13 questions'],
 };
 delete D.tabs;
 D.pastTitle = 'Past Year Papers';

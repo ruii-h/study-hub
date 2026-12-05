@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import SolToggle, { useSolutions } from './SolToggle';
+import { useSolutions } from './SolToggle';
+import { SideGroup, SideHeader, SideItem } from '../ui/SideNav';
+import PageHead from '../ui/PageHead';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { CourseMeta } from '../courses/registry';
 import { EXTRA } from './config';
@@ -15,17 +17,13 @@ import { watchHighlight } from '../course/highlight';
 
 const TAB_DEF: Record<string, [string, string, string]> = {
   theory: ['📖', 'Theory', ''], practice: ['🧠', 'Practice', ' Questions'], cards: ['🃏', 'Flashcards', ''],
-  cheat: ['📌', 'Cheat', '-sheet'], tut: ['✏️', 'Tutorials', ' & Exercises'], mock: ['🎯', 'Exam', ' Practice'], ice: ['✏️', 'ICE', ' Exercises'], past: ['📝', 'Past', ' Exam'],
+  cheat: ['📌', 'Cheat', ' Sheet'], tut: ['✏️', 'Tutorials', ' & Exercises'], mock: ['🎯', 'Exam', ' Practice'], ice: ['✏️', 'ICE', ' Exercises'], past: ['📝', 'Past', ' Exam'],
 };
 
 const tabDef = (D: Data, t: string): [string, string, string] => { const x = D.tabs?.find((y) => y.key === t); if (t === 'past' && D.pastTitle) return ['📝', 'Past', ' Papers']; return x ? [x.ico, x.label, x.x] : TAB_DEF[t]; };
 
 function navItem(ico: string, num: string | number, title: string, on: boolean, act: () => void, badge?: React.ReactNode) {
-  return (
-    <button key={String(num) + title} className={`theory-item ${on ? 'active' : ''}`} aria-current={on ? 'true' : undefined} onClick={act}>
-      <span className="theory-item-icon" aria-hidden="true">{ico}</span><span className="tn">{num}</span><span className="tt" dangerouslySetInnerHTML={{ __html: title }} />{badge}
-    </button>
-  );
+  return <SideItem key={String(num) + title} ico={ico} num={num} title={title} on={on} onClick={act} badge={badge} />;
 }
 
 /** Chapter lists, one per tab. Elements are stable React nodes, so clicking an item only changes classes and never rebuilds the list. */
@@ -34,7 +32,7 @@ export function SideList() {
   const { D, S, V, K, M, ST, tab, cur, pqSel, pastSec, cch } = g;
   const grp = (groups: { t: string; ns: number[] }[] | [string, number[]][], fn: (n: number) => React.ReactNode) =>
     (groups as any[]).map((x, i) => { const t = Array.isArray(x) ? x[0] : x.t; const ns: number[] = Array.isArray(x) ? x[1] : x.ns; return (
-      <div className="theory-group" key={i}><div className="theory-group-title static">{t}</div>{ns.map((n) => fn(n))}</div>); });
+      <SideGroup key={i} title={t}>{ns.map((n) => fn(n))}</SideGroup>); });
   const L = (n: number) => D.lessons.find((l) => l.n === n)!;
   const pqg = EXTRA[g.meta.id]?.pqg || D.pqg || D.groups.map((x) => [x.t, x.ns] as [string, number[]]);
   const mCount = Object.keys(M).length;
@@ -44,28 +42,28 @@ export function SideList() {
   if (tab === 'tut') return <TutNav />;
   if (tab === 'mock') return <MockNav />;
   if (sc && sc.groups) return (<>
-    <div className="theory-nav-header">{sc.label}{sc.x}</div>
+    <SideHeader>{sc.label + sc.x}</SideHeader>
     {grp(sc.groups, (n) => { const l = L(n); return navItem(l.icon, lessonNo(g.meta, l), l.title, cur === n, () => g.openChapter(n), V[n] ? <span className="rd" title="Read" aria-label="read">●</span> : null); })}
   </>);
   if (tab === 'practice') return (<>
-    <div className="theory-nav-header">{unitOf(g.meta)} quizzes</div>
+    <SideHeader>{unitOf(g.meta) + ' quizzes'}</SideHeader>
     {navItem('🔁', '', 'Review my mistakes', pqSel === 'mx', () => g.setPqSel('mx'), mCount ? <span className="tq sc lo">{mCount}</span> : null)}
     {grp(pqg, (n) => { const qo = (D as any).qonly?.find((x: any) => x.n === n), l = qo ? null : L(n), s = S[n]; return navItem(qo ? '📝' : l!.icon, qo ? 'Q' : lessonNo(g.meta, l!), qo ? qo.title : l!.title, pqSel === n, () => g.setPqSel(n), s ? <span className={`tq sc ${scoreClass(s)}`}>{s.s}/{s.t}</span> : null); })}
     {D.selfq ? navItem('📝', '', 'Self-check Q&amp;A', pqSel === 'sc', () => g.setPqSel('sc')) : null}
   </>);
   if (tab === 'cards' || tab === 'cheat') return (<>
-    <div className="theory-nav-header">{tab === 'cards' ? `Flashcards by ${unitOf(g.meta).toLowerCase()}` : `Cheat-sheet by ${unitOf(g.meta).toLowerCase()}`}</div>
+    <SideHeader>{tab === 'cards' ? `Flashcards by ${unitOf(g.meta).toLowerCase()}` : `Cheat-sheet by ${unitOf(g.meta).toLowerCase()}`}</SideHeader>
     {navItem('🗂️', '', `All ${unitOf(g.meta).toLowerCase()}s (${D.cards.length})`, !cch, () => g.setCch(0))}
     {grp(D.groups, (n) => { const l = L(n); if (!cnt[n]) return null; const kn = D.cards.reduce((a, c, i) => a + (cardChap(c) === n && K[i] ? 1 : 0), 0);
       return navItem(l.icon, lessonNo(g.meta, l), l.title, cch === n, () => g.setCch(n), tab === 'cards' ? <span className={`tq sc ${kn === cnt[n] ? 'ok' : 'mid'}`}>{kn}/{cnt[n]}</span> : <span className="tq sc mid">{cnt[n]}</span>); })}
   </>);
   if (tab === 'past' && D.secs) return (<>
-    <div className="theory-nav-header">{D.pastTitle || 'Past exam sections'}</div>
+    <SideHeader>{D.pastTitle || 'Past exam sections'}</SideHeader>
     {Object.keys(D.secs).map((k) => { const [a, b, label] = D.secs![k]; const mc = D.exam.mcq.filter((q) => q.n >= a && q.n <= b); const ans = mc.filter((q) => g.P[q.n] !== undefined).length;
       return navItem('', k.length > 2 ? '' : k, label.replace(/^Section [A-E] · /, ''), pastSec === k, () => g.setPastSec(k), mc.length ? <span className={`tq sc ${ans === mc.length ? 'ok' : 'mid'}`}>{ans}/{mc.length}</span> : null); })}
   </>);
   return (<>
-    <div className="theory-nav-header">{unitOf(g.meta)}s</div>
+    <SideHeader>{unitOf(g.meta) + 's'}</SideHeader>
     {grp(D.groups, (n) => { const l = L(n), s = S[n]; return navItem(l.icon, lessonNo(g.meta, l), l.title, cur === n, () => g.openChapter(n), <>{V[n] ? <span className="rd" title="Read" aria-label="read">●</span> : null}{s ? <span className="tq sc" data-c={scoreClass(s)} title="Quiz score">{s.s}/{s.t}</span> : null}</>); })}
   </>);
 }
@@ -144,8 +142,7 @@ function Ice() {
   useSolutions(body, D.ice);
   return (
     <div className="pane" id="icem" tabIndex={0}>
-      <h1 className="t-h1">In-class exercises (ICE)</h1>
-      <SolToggle label="Show solutions" />
+      <PageHead title="In-class exercises (ICE)" solutions="tsol" />
       <div className="sub">Exercises from the weekly in-class sessions, grouped by chapter. Attempt each one first, then open the answer. Lab exercises are not included: they are meant to be run against test cases.</div>
       <div ref={body} dangerouslySetInnerHTML={html} />
     </div>

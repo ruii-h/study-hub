@@ -66,6 +66,11 @@ These are the owner's standing preferences. Follow them for every change, in all
 - **Type papers out.** Questions and answers are real text, code blocks and HTML tables, not screenshots. An image is used only for a true diagram that text cannot carry.
 - Anywhere answers can be revealed (past papers, exam practice, tutorials, in-class exercises) has the "Show solutions" switch.
 
+## Shared components and names
+- UI that appears in more than one place lives in `src/ui/` and is reused, never re-written: `SideNav` (side column, header, group, item), `PageHead` (page title + "Show solutions"), `Answer` (the answer reveal). Add new shared pieces there.
+- Every revealable answer is `details.model > .ma`, so one switch and one style cover it.
+- **Capitalise names properly** (Title Case) in navigation, tabs and page titles: "2026 Lab Test", "Past Lab Papers", "Final Exam". `titleCase` in `src/ui/names.ts` does this for names that come from data.
+
 ## Animations and transitions
 - Keep all 19 original keyframe animations.
 - Page changes fade in smoothly. Never combine CSS smooth-scroll on the lesson container with a page transition (it makes the jump stutter): the container uses `scroll-behavior: auto`, and smooth scrolling is requested explicitly only for same-page moves.

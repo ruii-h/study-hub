@@ -1,6 +1,5 @@
+import { SideColumn } from '../ui/SideNav';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import MockExam from './Mock';
 import { AnimatePresence, animate, motion } from 'framer-motion';
 import { SideList } from './Guide';
 import { ChapterLoader } from './Loader';
@@ -107,7 +106,6 @@ export default function Theory() {
   const body = useRef<HTMLDivElement>(null), scroller = useRef<HTMLDivElement>(null), rp = useRef<HTMLElement>(null);
   const [toc, setToc] = useState<{ id: string; num: string; t: string }[]>([]);
   const [active, setActive] = useState('');
-  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const pend = useRef<{ sec: string; q?: string } | null>(null); // a jump waits until the chapter has finished loading, so its animation is not spent on a half-built page
   const dirRef = useRef(0); const prev = useRef(cur);
   if (prev.current !== cur) { dirRef.current = cur > prev.current ? 1 : -1; prev.current = cur; }
@@ -147,7 +145,7 @@ export default function Theory() {
     tagLeads(b); dedupeHeadings(b); transposeTables(b); stackTables(b); snakeChains(b); treeChains(b); g.wiki.autolink(sc, cur); balanceUnits(b); g.wiki.fillRows(sc);
     const stop = reveal(b, sc);
     const list = [...b.querySelectorAll<HTMLElement>('.t-section[id]')].map((s) => { const n = s.querySelector('.t-num'); const t = s.querySelector('.t-h2')!.textContent!.replace(n ? n.textContent! : '', '').trim(); return { id: s.id, num: n ? n.textContent! : '', t }; });
-    setToc(list.length >= 2 ? list : []); setActive(''); setSlot(b.querySelector<HTMLElement>('#cmock-slot'));
+    setToc(list.length >= 2 ? list : []); setActive('');
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); }), { root: sc, rootMargin: '-10% 0px -75% 0px' });
     if (list.length >= 2) b.querySelectorAll('.t-section[id]').forEach((s) => io.observe(s));
     g.api?.mountDemos?.([...b.querySelectorAll('.demo-slot')]);
@@ -158,7 +156,7 @@ export default function Theory() {
       const c = document.getElementById('theory-content');
       g.openChapter(n, { back: { tab: g.tab, sel: cur, y: c?.scrollTop || 0, label: 'Back to ' + g.wiki.wlChap(lesson), up: g.back } });
     };
-    return () => { stop(); io.disconnect(); g.api?.disposeDemos?.(); g.api?.disposeViz?.(); setSlot(null); };
+    return () => { stop(); io.disconnect(); g.api?.disposeDemos?.(); g.api?.disposeViz?.(); };
   }, [cur, ready]); // eslint-disable-line
   useEffect(() => { if (!ready || !finished || !pend.current) return; const h = setTimeout(() => { const p = pend.current; pend.current = null; if (p) scrollToId(p.sec, false, p.q); }, 200); return () => clearTimeout(h); }, [cur, ready, finished]);
   useEffect(() => { if (heavy && !finished) return; if (body.current) runMermaid(body.current, () => g.api!.loadMermaid(), theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')); }, [cur, theme, ready, finished]); // eslint-disable-line
@@ -187,7 +185,7 @@ export default function Theory() {
 
   return (
     <>
-      <div className="theory-nav" id="nav" tabIndex={0} aria-label="Chapter list"><SideList /></div>
+      <SideColumn label="Chapter list"><SideList /></SideColumn>
       <div ref={scroller} id="theory-content" className="theory-content" tabIndex={0} aria-label="Chapter content" onScroll={onScroll}>
         <motion.div key={cur} {...chapterSlide(dirRef.current)}>
           <div className="t-hero"><div className={`t-tag ${lesson.tag}`}>{meta.unit ? (lesson.dn ? `${meta.unit} ${lesson.dn} of ${D.lessons.filter((x) => x.dn).length}` : 'Course review') : `Chapter ${lesson.dn ?? cur} of ${scope.length}`}</div><h1 className="t-h1" tabIndex={-1}>{lesson.title}</h1><div className="t-subtitle" dangerouslySetInnerHTML={{ __html: lesson.goal }} /><div className="meta">⏱ about {mins} min read{nq > 0 ? ` · ${nq} exam-style questions at the end` : ''}</div></div>
@@ -204,7 +202,6 @@ export default function Theory() {
             </nav>)}
           {!finished && <ChapterLoader />}
           <div ref={body} className={finished ? '' : 'defer-hl'} onClick={onBodyClick} dangerouslySetInnerHTML={markup} />
-          {slot && D.cmock ? createPortal(<MockExam qs={D.cmock} />, slot) : null}
           {meta.tabs.includes('Practice') && (D.hard[cur]?.length || D.quiz[cur]?.length) ? <div className="endrow"><div className="endmsg">You have reached the end of {meta.unit ? (lesson.dn ? `${meta.unit} ${lesson.dn}` : 'the course review') : `Chapter ${lesson.dn ?? cur}`}. <b>Next step:</b> test yourself while it is fresh.</div><div className="row"><button className="btn" onClick={() => g.goQuiz(cur)}>🧠 Take the {meta.unit ? (lesson.dn ? `${meta.unit} ${lesson.dn}` : 'review') : `Chapter ${cur}`} quiz</button>{D.tuts?.some((t) => t.n === cur) ? <button className="btn ghost" onClick={() => g.openTut(cur)}>✏️ Tutorials &amp; exercises</button> : null}</div></div> : null}
           {!(meta.tabs.includes('Practice') && (D.hard[cur]?.length || D.quiz[cur]?.length)) && D.tuts?.some((t) => t.n === cur) ? <div className="endrow"><div className="endmsg">Ready to apply it? Work through the tutorial and in-class exercises for this chapter.</div><button className="btn" onClick={() => g.openTut(cur)}>✏️ Tutorials &amp; exercises</button></div> : null}
           <div className="t-nav-footer">

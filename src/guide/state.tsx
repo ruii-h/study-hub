@@ -13,7 +13,7 @@ export interface Data {
   lessons: Lesson[]; groups: { t: string; ns: number[]; tag: string }[]; cards: { t: string; d: string; f: string }[];
   quiz: Record<string, any[]>; hard: Record<string, any[]>; fill?: Record<string, any[]>; exam: { mcq: any[]; wr: any[] };
   selfq?: string; selfn?: number; ice?: string; pqg?: [string, number[]][]; secs?: Record<string, [number, number, string, string?]>;
-  pastNote?: string; pastTitle?: string; cmock?: any[]; pastSingle?: boolean; tabs?: TabDef[];
+  pastNote?: string; pastTitle?: string; pastSingle?: boolean; tabs?: TabDef[];
   /** tutorial + in-class exercises, one entry per chapter (shown in the Tutorials tab, not in the theory chapters) */
   tuts?: { n: number; count: number; html: string }[];
   /** full mock exams (shown in the Mock Exams tab) */

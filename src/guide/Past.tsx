@@ -6,7 +6,9 @@ import { EXTRA } from './config';
 import { useG } from './state';
 import { JumpBtn } from './Practice';
 import { Options, RetryBtn } from './Choice';
-import SolToggle from './SolToggle';
+import PageHead from '../ui/PageHead';
+import Answer from '../ui/Answer';
+import { SideColumn } from '../ui/SideNav';
 import { fade, riseSwap } from './motion';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -51,7 +53,7 @@ function Written({ q, sec }: { q: any; sec: string }) {
       <label className="sr" htmlFor={'ta' + q.n}>Your answer</label>
       <textarea id={'ta' + q.n} placeholder="Write your own answer first (saved on this device)…" value={g.PW[q.n] || ''} onChange={(e) => g.patch('PW', (o) => ({ ...o, [q.n]: e.target.value }))} />
       <div className="row"><button className="btn ghost" onClick={() => g.jumpTo(q.ch, q.q + ' ' + (q.a || ''), { tab: 'past', sel: sec, sec, q: 0, y: 0, label: 'Back to past paper', up: null })}>📖 Revise this topic</button></div>
-      <AnimatePresence initial={false}>{sol && <motion.details className="model" open {...fade}><summary>Model answer</summary><div className="ma" dangerouslySetInnerHTML={{ __html: breakText(q.a) }} /></motion.details>}</AnimatePresence>
+      <AnimatePresence initial={false}>{sol && <motion.div {...fade}><Answer html={breakText(q.a)} open /></motion.div>}</AnimatePresence>
     </div>
   );
 }
@@ -64,10 +66,9 @@ export default function Past() {
   const ex = EXTRA[g.meta.id];
   const a1 = Object.keys(P).length, c1 = Object.values(P).filter((v: any) => v).length;
   return (<>
-    <div className="theory-nav" id="nav" tabIndex={0} aria-label="Paper list"><SideList /></div>
+    <SideColumn label="Paper list"><SideList /></SideColumn>
     <div className="pane" id="pastm" key={sec} tabIndex={0}>
-      <h1 className="t-h1" style={{ margin: '0 0 6px' }}>{D.pastTitle || 'Past exam questions'}</h1>
-      <SolToggle k="psol" label="Show solutions" />
+      <PageHead title={D.pastTitle || 'Past exam questions'} solutions="psol" />
       <div className="warnbox"><b>{ex?.pastLabel || 'Important:'}</b> <span dangerouslySetInnerHTML={{ __html: D.pastNote || '' }} /></div>
       <div className="sub" style={{ margin: '8px 0 4px' }}><b>{label}</b> &nbsp;·&nbsp; <span role="status">{a1} of {D.exam.mcq.length} answered · {c1} correct</span></div>
       <AnimatePresence mode="wait" initial={false}><motion.div key={sec} {...riseSwap}>
