@@ -1,5 +1,5 @@
-// The MySQL-style SQL runner: loads the AdSphere data into an in-browser database and executes one statement at a time.
-import { INIT_SQL, SCHEMA } from './content.js';
+// The MySQL-style SQL runner: loads the chosen schema's data into an in-browser database and executes one statement at a time.
+import { ACTIVE } from './active.js';
 import { mysqlToSqlite } from './mysql.js';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -26,10 +26,10 @@ function addFunctions(db) {
   }
 }
 
-export function createDb(SQL) {
+export function createDb(SQL, data = ACTIVE.data) {
   const db = new SQL.Database();
   addFunctions(db);
-  db.run(INIT_SQL);
+  db.run(data.INIT_SQL);
   return db;
 }
 
@@ -62,7 +62,7 @@ function inspect(s) {
   let m;
   if (/^SHOW\s+TABLES\s*$/i.test(s)) return "SELECT name AS Tables_in_adsphere FROM sqlite_master WHERE type='table' ORDER BY name";
   if ((m = /^(?:DESCRIBE|DESC|SHOW\s+COLUMNS\s+FROM)\s+`?(\w+)`?\s*$/i.exec(s))) {
-    return `SELECT name AS Field, type AS Type, CASE "notnull" WHEN 1 THEN 'NO' ELSE 'YES' END AS "Null", CASE WHEN pk > 0 THEN 'PRI' ELSE '' END AS "Key", dflt_value AS "Default" FROM pragma_table_info('${SCHEMA.find((t) => t.name.toLowerCase() === m[1].toLowerCase())?.name || m[1]}')`;
+    return `SELECT name AS Field, type AS Type, CASE "notnull" WHEN 1 THEN 'NO' ELSE 'YES' END AS "Null", CASE WHEN pk > 0 THEN 'PRI' ELSE '' END AS "Key", dflt_value AS "Default" FROM pragma_table_info('${ACTIVE.data.SCHEMA.find((t) => t.name.toLowerCase() === m[1].toLowerCase())?.name || m[1]}')`;
   }
   return null;
 }

@@ -20,7 +20,7 @@ export interface CourseMeta {
 export const COURSES: CourseMeta[] = [
   {
     id: 'dbm', code: 'IS112', short: 'IS112', title: 'Data Management',
-    blurb: 'Relational databases and MySQL: queries, joins, subqueries, DDL, stored procedures and triggers, with a SQL playground over the AdSphere database.',
+    blurb: 'Relational databases and MySQL: queries, joins, subqueries, DDL, stored procedures and triggers, with a SQL playground over two databases you can swap between: AdSphere and University.',
     chapters: 31, cards: 0, storageKey: 'dbm_', accent: ['#a5b4fc', '#4f46e5'],
     tabs: ['Theory', 'Browse Data', 'Schema', 'Practice Questions', 'Best Practices', 'Playground'],
   },

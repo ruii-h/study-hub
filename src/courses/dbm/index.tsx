@@ -1,6 +1,8 @@
 // IS112 Data Management: theory runs on the shared guide; the SQL tabs are this course's own views.
-import { THEORY, THEORY_GROUPS, THEORY_ICONS } from './content.js';
-import { mountTheory, Bridge, VIEWS } from './views';
+import { ACTIVE } from './active.js';
+import { mountTheory, Bridge, SchemaSwitch, VIEWS } from './views';
+
+const { THEORY, THEORY_GROUPS, THEORY_ICONS } = ACTIVE.data;
 
 const TAG_COLOURS = ['blue', 'yellow', 'orange', 'red', 'purple', 'green', 'yellow'];
 
@@ -20,4 +22,4 @@ export const D = {
   cards: [], quiz: {}, hard: {}, exam: { mcq: [], wr: [] },
 };
 
-export const api = { views: VIEWS, Bridge, mountViz: mountTheory };
+export const api = { views: VIEWS, Bridge, Banner: SchemaSwitch, mountViz: mountTheory };

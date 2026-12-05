@@ -204,7 +204,7 @@ function Shell({ meta }: { meta: CourseMeta }) {
           <span className="ti">{tabDef(D, t, viewsOf(g.api))[0]}</span><span className="tl">{tabDef(D, t, viewsOf(g.api))[1]}<span className="x">{tabDef(D, t, viewsOf(g.api))[2]}</span></span>
         </button>))}
     </div></nav>
-    <main id="main"><div id="content">
+    <main id="main">{g.api?.Banner && <g.api.Banner />}<div id="content">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={tab} className="tab-view active" role="tabpanel" id={'tab-' + tab}
           {...tabSwap}>

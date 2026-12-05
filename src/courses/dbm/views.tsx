@@ -1,4 +1,4 @@
-// The five SQL tabs: Browse Data, Schema, Practice Questions, Best Practices and Playground.
+// The SQL tabs: Browse Data, Schema, Exercises (University schema only), Practice Questions, Best Practices and Playground.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useG } from '../../guide/state';
@@ -6,22 +6,25 @@ import { enter, fade, riseSwap, slideX } from '../../guide/motion';
 import FlipCard from '../../ui/FlipCard';
 import type { CourseView } from '../../guide/Guide';
 import { SideGroup, SideHeader, SideItem } from '../../ui/SideNav';
-import { BEST_PRACTICES, LESSONS, PQ_CATS, PRACTICE_QUESTIONS, SCHEMA, SCHEMA_NOTES } from './content.js';
+import { ACTIVE, SCHEMAS, chooseSchema } from './active.js';
 import { statementAtCursor } from './engine.js';
-import { resetDb, run, set, ui, useDb, useStore, type Outcome, type ResultSet } from './db';
+import { resetDb, run, set, ui, useDb, useStore, type Bank, type Outcome, type ResultSet } from './db';
 
 type Col = { name: string; type: string; pk?: boolean; fk?: string };
+const DATA = ACTIVE.data as Record<string, unknown>;
+const BEST_PRACTICES = DATA.BEST_PRACTICES as string;
 type Table = { name: string; icon: string; cols: Col[] };
 type Item = { color: string; text: string };
 type Note = { desc?: string; relationships?: Item[]; rules?: Item[] };
 type Lesson = { title: string; desc: string; tip: string; query: string };
 type Question = { cat: string; q: string; sol: string };
-const TABLES = SCHEMA as Table[];
-const NOTES = SCHEMA_NOTES as unknown as Record<string, Note>;
-const EXAMPLES = LESSONS as Lesson[];
-const QUESTIONS = PRACTICE_QUESTIONS as Question[];
-const CATS = PQ_CATS as string[];
+const TABLES = DATA.SCHEMA as Table[];
+const NOTES = (DATA.SCHEMA_NOTES ?? {}) as Record<string, Note>;
+const EXAMPLES = DATA.LESSONS as Lesson[];
+const QUESTIONS = DATA.PRACTICE_QUESTIONS as Question[];
+const CATS = DATA.PQ_CATS as string[];
 const plain = (s: string) => s.replace(/^[^A-Za-z]+/, '');
+const FIRST = TABLES[0].name;
 
 /** Called after every theory render: a Copy button on each code block. */
 export function mountTheory(root: HTMLElement) {
@@ -32,6 +35,23 @@ export function mountTheory(root: HTMLElement) {
     b.onclick = () => { navigator.clipboard.writeText(block.querySelector<HTMLElement>('.t-code-body')?.innerText ?? '').then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); }, () => {}); };
     block.appendChild(b);
   });
+}
+
+/** Swaps the whole course (theory, data, questions) between the schemas. */
+export function SchemaSwitch() {
+  const g = useG();
+  const swap = (key: string) => {
+    if (key === ACTIVE.key) return;
+    chooseSchema(key);
+    if (g.tab === 'ex') g.setTab('sql'); // the other schema has no Exercises tab
+    setTimeout(() => location.reload(), 250); // after the open tab has been saved (150ms delay)
+  };
+  return (
+    <div className="sq-schemas" role="group" aria-label="Database schema">
+      <span>Schema</span>
+      {SCHEMAS.map((s) => <button key={s.key} type="button" aria-pressed={s.key === ACTIVE.key} onClick={() => swap(s.key)}>{s.name}</button>)}
+    </div>
+  );
 }
 
 /** The "try it" buttons under a theory chapter open the Playground with that example, with a way back. */
@@ -126,20 +146,23 @@ function SchemaCard({ t }: { t: Table }) {
     <div className="schema-back-section">{title}</div>
     <ul className="dots">{items.map((x, i) => <li key={i} className={x.color || undefined} dangerouslySetInnerHTML={{ __html: x.text }} />)}</ul>
   </>);
+  const columns = t.cols.map((c) => (
+    <div key={c.name} className="schema-col">
+      <span className="cn">{c.name}{c.pk && <b className="pk"> PK</b>}{c.fk && <span className="fk"> →{c.fk}</span>}</span>
+      <span className="ct">{c.type}</span>
+    </div>
+  ));
+  const name = <span><span aria-hidden="true">{t.icon}</span> {t.name}</span>;
+  if (!NOTES[t.name]) return <div className="bp-card flip still"><div className="flip-head">{name}</div>{columns}</div>;
   return (
     <FlipCard className="bp-card flip">
       {(back) => (<>
-        <div className="flip-head"><span><span aria-hidden="true">{t.icon}</span> {t.name}</span><span className="flip-badge">{back ? '← Columns' : 'Explain →'}</span></div>
+        <div className="flip-head">{name}<span className="flip-badge">{back ? '← Columns' : 'Explain →'}</span></div>
         {back ? (<div>
           {n.desc && <p className="schema-desc" dangerouslySetInnerHTML={{ __html: n.desc }} />}
           {list('Relationships', n.relationships)}
           {list('Key rules', n.rules)}
-        </div>) : t.cols.map((c) => (
-          <div key={c.name} className="schema-col">
-            <span className="cn">{c.name}{c.pk && <b className="pk"> PK</b>}{c.fk && <span className="fk"> →{c.fk}</span>}</span>
-            <span className="ct">{c.type}</span>
-          </div>
-        ))}
+        </div>) : columns}
       </>)}
     </FlipCard>
   );
@@ -155,7 +178,7 @@ function Schema() {
 
 type BpSection = { title: string; cards: { front: string; back: string; size: number }[] };
 function bpSections(): BpSection[] {
-  const doc = new DOMParser().parseFromString((BEST_PRACTICES as string).replace(/examples →/g, 'Examples →').replace(/← back/g, '← Back').replace(/ style="display:none"/g, ''), 'text/html');
+  const doc = new DOMParser().parseFromString(BEST_PRACTICES.replace(/examples →/g, 'Examples →').replace(/← back/g, '← Back').replace(/ style="display:none"/g, ''), 'text/html');
   const out: BpSection[] = [];
   doc.querySelectorAll('.bp-section-header, .bp-card').forEach((el) => {
     if (el.classList.contains('bp-section-header')) { out.push({ title: el.textContent!.trim(), cards: [] }); return; }
@@ -173,7 +196,7 @@ function BestPractices() {
   const sections = useMemo(bpSections, []);
   return (
     <div className="pane dbm sq-best" tabIndex={0}>
-      <div className="bp-title">📐 AdSphere quick reference · tap any card to see code examples</div>
+      <div className="bp-title">📐 {ACTIVE.name} quick reference · tap any card to see code examples</div>
       {sections.map((s, i) => (
         <section key={i}>
           {s.title && <h2 className="bp-section-header">{s.title}</h2>}
@@ -191,7 +214,7 @@ function Editor({ value, onChange, onRun, label }: { value: string; onChange: (v
   return (
     <div className="sqled">
       <pre ref={nums} className="sqled-nums" aria-hidden="true">{Array.from({ length: lines }, (_, i) => i + 1).join('\n')}</pre>
-      <textarea aria-label={label} spellCheck={false} autoCapitalize="off" autoCorrect="off" wrap="off" value={value} placeholder={'-- Write your SQL here\nSELECT * FROM advertiser;'}
+      <textarea aria-label={label} spellCheck={false} autoCapitalize="off" autoCorrect="off" wrap="off" value={value} placeholder={`-- Write your SQL here\nSELECT * FROM ${FIRST};`}
         onChange={(e) => onChange(e.target.value)} onScroll={(e) => { if (nums.current) nums.current.scrollTop = e.currentTarget.scrollTop; }}
         onKeyDown={(e) => {
           if (!(e.ctrlKey || e.metaKey) || e.key !== 'Enter') return;
@@ -265,32 +288,45 @@ function Playground() {
         onPointerDown={(e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); }}
         onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) size(e.clientY - box.current!.getBoundingClientRect().top); }}
         onKeyDown={(e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); size(height + (e.key === 'ArrowUp' ? -20 : 20)); } }} />
-      <ResultsPanel out={ui.playOut} error={error} loading={!db} hint={<><span className="icon" aria-hidden="true">🗄️</span>Run a query to see results here<small>Try: SELECT * FROM advertiser</small></>} />
+      <ResultsPanel out={ui.playOut} error={error} loading={!db} hint={<><span className="icon" aria-hidden="true">🗄️</span>Run a query to see results here<small>Try: SELECT * FROM {FIRST}</small></>} />
     </div>
   );
 }
 
-const inCat = (c: number) => QUESTIONS.filter((q) => q.cat === CATS[c]);
-const pick = (cat: number, q: number, view = ui.view) => set({ cat, q, view, sql: view ? inCat(cat)[q].sol : '', sol: false, qOut: null });
+type QSet = { name: string; title: string; labels?: string[]; qs: { q: string; sol: string }[] };
+type QBank = { id: 'pq' | 'ex'; header: string; sets: QSet[] };
+const PRACTICE: QBank = { id: 'pq', header: 'Practice questions', sets: CATS.map((c) => ({ name: c, title: c, qs: QUESTIONS.filter((q) => q.cat === c) })) };
+type Exercise = { title: string; subtitle: string; qs: { label: string; question: string; solution: string }[] };
+const EXERCISES: QBank | null = DATA.EXERCISES ? { id: 'ex', header: 'Exercises', sets: Object.values(DATA.EXERCISES as Record<string, Exercise>).map((x) => ({
+  name: x.title.startsWith('Extra') ? `${x.title.replace('Extra ', '')} — ${x.subtitle}` : x.title, title: x.subtitle,
+  labels: x.qs.map((q) => q.label.toUpperCase()), qs: x.qs.map((q) => ({ q: q.question.replace(/</g, '&lt;').replace(/\n/g, '<br>'), sol: q.solution })),
+})) } : null;
 
-function PracticeNav() {
+const put = (bank: QBank, patch: Partial<Bank>) => set({ [bank.id]: { ...ui[bank.id], ...patch } });
+const pickIn = (bank: QBank, cat: number, q: number, view: boolean) => put(bank, { cat, q, view, sql: view ? bank.sets[cat].qs[q].sol : '', sol: false, out: null });
+
+function BankNav({ bank }: { bank: QBank }) {
   useStore();
   const g = useG();
+  const at = ui[bank.id];
   return (<>
-    <SideHeader>Practice questions</SideHeader>
-    {CATS.map((c, ci) => (
-      <SideGroup key={c} title={plain(c)}>
-        {inCat(ci).map((q, i) => <SideItem key={i} raw num={i + 1} title={q.q.replace(/</g, '&lt;').slice(0, 60) + (q.q.length > 60 ? '…' : '')} on={ui.cat === ci && ui.q === i} onClick={() => { pick(ci, i); g.setNavOpen(false); }} />)}
+    <SideHeader>{bank.header}</SideHeader>
+    {bank.sets.map((c, ci) => (
+      <SideGroup key={c.name} title={plain(c.name)}>
+        {c.qs.map((q, i) => <SideItem key={i} raw num={c.labels?.[i] ?? i + 1} title={q.q.replace(/<br>/g, ' ').slice(0, 60) + (q.q.length > 60 ? '…' : '')} on={at.cat === ci && at.q === i} onClick={() => { pickIn(bank, ci, i, at.view); g.setNavOpen(false); }} />)}
       </SideGroup>
     ))}
   </>);
 }
 
-function Practice() {
+function BankPage({ bank }: { bank: QBank }) {
   useStore();
   const { db, error } = useDb();
-  const list = inCat(ui.cat);
-  const q = list[ui.q];
+  const at = ui[bank.id];
+  const list = bank.sets[at.cat].qs;
+  const q = list[at.q];
+  const label = (i: number) => bank.sets[at.cat].labels?.[i] ?? String(i + 1).padStart(2, '0');
+  const pick = (cat: number, i: number, view = at.view) => pickIn(bank, cat, i, view);
   const main = useRef<HTMLDivElement>(null);
   const side = useRef<HTMLDivElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
@@ -306,71 +342,77 @@ function Practice() {
     };
     reveal(side.current, false);
     reveal(tabs.current, true);
-  }, [ui.cat, ui.q]);
-  const go = (sql: string, all: boolean) => set({ qOut: run(sql, all) });
+  }, [at.cat, at.q]);
+  const go = (sql: string, all: boolean) => put(bank, { out: run(sql, all) });
   const step = (d: number) => {
-    let c = ui.cat, i = ui.q + d;
-    if (i < 0) { c--; if (c < 0) return; i = inCat(c).length - 1; } else if (i >= list.length) { c++; if (c >= CATS.length) return; i = 0; }
+    let c = at.cat, i = at.q + d;
+    if (i < 0) { c--; if (c < 0) return; i = bank.sets[c].qs.length - 1; } else if (i >= list.length) { c++; if (c >= bank.sets.length) return; i = 0; }
     pick(c, i);
   };
   return (
     <div className="dbm sq">
       <div className="sq-tabs">
         <div ref={tabs} className="sq-cats" role="tablist" aria-label="Question category">
-          {CATS.map((c, i) => <button key={c} type="button" role="tab" aria-selected={ui.cat === i} onClick={() => pick(i, 0)}>{c}</button>)}
+          {bank.sets.map((c, i) => <button key={c.name} type="button" role="tab" aria-selected={at.cat === i} onClick={() => pick(i, 0)}>{c.name}</button>)}
         </div>
         <div className="sq-mode" role="group" aria-label="Editor mode">
-          <button type="button" aria-pressed={!ui.view} onClick={() => pick(ui.cat, ui.q, false)}>✏ Practice</button>
-          <button type="button" aria-pressed={ui.view} onClick={() => pick(ui.cat, ui.q, true)}>👁 View</button>
+          <button type="button" aria-pressed={!at.view} onClick={() => pick(at.cat, at.q, false)}>✏ Practice</button>
+          <button type="button" aria-pressed={at.view} onClick={() => pick(at.cat, at.q, true)}>👁 View</button>
         </div>
       </div>
       <div className="sq-body">
         <div ref={side} className="sq-list" role="navigation" aria-label="Questions">
-          <motion.div key={ui.cat} {...enter(slideX)}>
+          <motion.div key={at.cat} {...enter(slideX)}>
           {list.map((x, i) => (
-            <button key={i} type="button" aria-current={ui.q === i ? 'true' : undefined} onClick={() => pick(ui.cat, i)}>
-              <b>{String(i + 1).padStart(2, '0')}</b><span dangerouslySetInnerHTML={{ __html: x.q }} />
+            <button key={i} type="button" aria-current={at.q === i ? 'true' : undefined} onClick={() => pick(at.cat, i)}>
+              <b>{label(i)}</b><span dangerouslySetInnerHTML={{ __html: x.q }} />
             </button>
           ))}
           </motion.div>
         </div>
         <div ref={main} className="sq-main">
           <div className="sq-question">
-            <motion.div key={ui.cat + '-' + ui.q} {...enter(slideX)}>
-            <div className="q-label">Question {ui.q + 1} of {list.length} — {CATS[ui.cat]}</div>
+            <motion.div key={at.cat + '-' + at.q} {...enter(slideX)}>
+            <div className="q-label">Question {bank.sets[at.cat].labels ? label(at.q) : `${at.q + 1} of ${list.length}`} — {bank.sets[at.cat].title}</div>
             <div className="q-text" dangerouslySetInnerHTML={{ __html: q.q }} />
             </motion.div>
           </div>
           <div className="sq-strip">
-            <ResetButton onReset={() => set({ qOut: null })} />
+            <ResetButton onReset={() => put(bank, { out: null })} />
             <EditorTitle />
           </div>
-          <div className="sq-q-editor"><Editor label="Your answer" value={ui.sql} onChange={(v) => set({ sql: v })} onRun={go} /></div>
+          <div className="sq-q-editor"><Editor label="Your answer" value={at.sql} onChange={(v) => put(bank, { sql: v })} onRun={go} /></div>
           <div className="sq-toolbar">
-            <button type="button" className="btn sm" disabled={!db} onClick={() => go(ui.sql, true)}>▶ Run</button>
-            <button type="button" className="btn ghost sm" aria-expanded={ui.sol} onClick={() => set({ sol: !ui.sol })}>{ui.sol ? 'Hide Solution' : 'Show Solution'}</button>
+            <button type="button" className="btn sm" disabled={!db} onClick={() => go(at.sql, true)}>▶ Run</button>
+            <button type="button" className="btn ghost sm" aria-expanded={at.sol} onClick={() => put(bank, { sol: !at.sol })}>{at.sol ? 'Hide Solution' : 'Show Solution'}</button>
             <span className="sq-hint">Ctrl+Enter to run</span>
             <span className="sq-step">
-              <button type="button" className="btn ghost sm" aria-label="Previous question" disabled={ui.cat === 0 && ui.q === 0} onClick={() => step(-1)}>‹</button>
-              <button type="button" className="btn ghost sm" aria-label="Next question" disabled={ui.cat === CATS.length - 1 && ui.q === list.length - 1} onClick={() => step(1)}>›</button>
+              <button type="button" className="btn ghost sm" aria-label="Previous question" disabled={at.cat === 0 && at.q === 0} onClick={() => step(-1)}>‹</button>
+              <button type="button" className="btn ghost sm" aria-label="Next question" disabled={at.cat === bank.sets.length - 1 && at.q === list.length - 1} onClick={() => step(1)}>›</button>
             </span>
           </div>
-          {ui.sol && (
+          {at.sol && (
             <motion.div className="sq-solution" {...enter(fade)}>
-              <div className="sq-sol-head"><b>✦ Solution</b><button type="button" className="btn ghost sm" disabled={!db} onClick={() => set({ sql: q.sol, qOut: run(q.sol, true) })}>▶ Run solution</button></div>
+              <div className="sq-sol-head"><b>✦ Solution</b><button type="button" className="btn ghost sm" disabled={!db} onClick={() => put(bank, { sql: q.sol, out: run(q.sol, true) })}>▶ Run solution</button></div>
               <pre tabIndex={0}>{q.sol}</pre>
             </motion.div>
           )}
-          <ResultsPanel out={ui.qOut} error={error} loading={!db} hint="Run a query to see results" />
+          <ResultsPanel out={at.out} error={error} loading={!db} hint="Run a query to see results" />
         </div>
       </div>
     </div>
   );
 }
 
+const Practice = () => <BankPage bank={PRACTICE} />;
+const PracticeNav = () => <BankNav bank={PRACTICE} />;
+const Exercises = () => <BankPage key="ex" bank={EXERCISES!} />;
+const ExercisesNav = () => <BankNav bank={EXERCISES!} />;
+
 export const VIEWS: CourseView[] = [
   { key: 'data', ico: '🗃', label: 'Browse', x: ' Data', View: BrowseData },
   { key: 'schema', ico: '📐', label: 'Schema', x: '', View: Schema },
+  ...(EXERCISES ? [{ key: 'ex', ico: '📝', label: 'Exercises', x: '', View: Exercises, Nav: ExercisesNav }] : []),
   { key: 'sql', ico: '🧠', label: 'Practice', x: ' Questions', View: Practice, Nav: PracticeNav },
   { key: 'best', ico: '👍', label: 'Best', x: ' Practices', View: BestPractices },
   { key: 'play', ico: '⚡', label: 'Playground', x: '', View: Playground },

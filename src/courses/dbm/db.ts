@@ -53,9 +53,13 @@ export function run(sql: string, all: boolean): Outcome | null {
   return out;
 }
 
+/** Where you are in a question bank (Practice Questions, Exercises). */
+export type Bank = { cat: number; q: number; view: boolean; sql: string; sol: boolean; out: Outcome | null };
+function bank(): Bank { return { cat: 0, q: 0, view: false, sql: '', sol: false, out: null }; }
+
 /** What each tab is showing, kept while you move between tabs. */
 export const ui = {
   lesson: -1, play: '', back: 0, panel: true, playOut: null as Outcome | null,
-  cat: 0, q: 0, view: false, sql: '', sol: false, qOut: null as Outcome | null,
+  pq: bank(), ex: bank(),
 };
 export function set(patch: Partial<typeof ui>) { Object.assign(ui, patch); emit(); }

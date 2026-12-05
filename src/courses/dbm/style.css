@@ -29,6 +29,12 @@
 .sq .run-all { margin-left: auto; }
 .sq .theory { color: var(--purple) !important; }
 
+.sq-schemas { flex: none; display: flex; justify-content: flex-end; align-items: center; gap: 6px; padding: 5px 12px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.sq-schemas span { margin-right: 4px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.sq-schemas button { min-height: 30px; padding: 3px 12px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--muted); font: 600 13px system-ui, sans-serif; cursor: pointer; }
+.sq-schemas button[aria-pressed=true] { border-color: var(--accent); background: var(--surface2); color: var(--accent); }
+.flip.still { cursor: default; }
+
 .sq-tabs { flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 10px 16px 0; background: var(--surface); border-bottom: 1px solid var(--border); }
 .sq-cats { flex: 1; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; }
 .sq-cats button { flex: none; min-height: 38px; padding: 6px 14px; border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; background: transparent; color: var(--muted); font: 600 13px system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
@@ -152,7 +158,13 @@
 @media (max-width: 860px) {
   .sq-list, .sq-hint { display: none; }
   .sq-step { display: flex; }
-  .sq-tabs { flex-wrap: wrap-reverse; padding: 6px 10px 0; }
+  .sq-schemas { flex: none; display: flex; justify-content: flex-end; align-items: center; gap: 6px; padding: 5px 12px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.sq-schemas span { margin-right: 4px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.sq-schemas button { min-height: 30px; padding: 3px 12px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--muted); font: 600 13px system-ui, sans-serif; cursor: pointer; }
+.sq-schemas button[aria-pressed=true] { border-color: var(--accent); background: var(--surface2); color: var(--accent); }
+.flip.still { cursor: default; }
+
+.sq-tabs { flex-wrap: wrap-reverse; padding: 6px 10px 0; }
   .sq-cats { flex-basis: 100%; }
   .sq-mode { margin-left: auto; }
   .sq-title { display: none; }
@@ -161,6 +173,8 @@
   .sq-main .sq-results { flex: 1 0 200px; }
 }
 @media (max-width: 860px), (pointer: coarse) {
+  .sq-schemas { justify-content: center; }
+  .sq-schemas button { min-height: 44px; }
   .sq .btn, .sq-data .btn, .sq-cats button, .sq-mode button, .sq-list button, .sq-strip select { min-height: 44px; }
   .sq .btn { min-width: 44px; }
   .sq-handle { height: 18px; }
