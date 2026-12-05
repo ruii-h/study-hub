@@ -20,9 +20,9 @@ export interface CourseMeta {
 export const COURSES: CourseMeta[] = [
   {
     id: 'wad1', code: 'IS113', short: 'IS113', title: 'Web Application Development 1',
-    blurb: 'HTML and forms, JavaScript, Node and Express, EJS, files and MVC, MongoDB with Mongoose, sessions and authentication, with worked exercises.',
+    blurb: 'HTML and forms, JavaScript, Node and Express, EJS, files and MVC, MongoDB with Mongoose, sessions and authentication, with the weekly examples and exercise code.',
     chapters: 12, cards: 96, storageKey: 'wad1_', accent: ['#ff7b9c', '#bf3f66'],
-    tabs: ['Theory', 'Practice', 'Flashcards', 'ICE'],
+    tabs: ['Theory', 'Practice', 'Flashcards', 'Code Archive'],
   },
   {
     id: 'cf', code: 'IS114', short: 'IS114', title: 'Computing Fundamentals',
@@ -56,9 +56,9 @@ export const COURSES: CourseMeta[] = [
   },
   {
     id: 'wad2', code: 'IS216', short: 'IS216', title: 'Web Application Development 2',
-    blurb: 'HTML, JavaScript and APIs, CSS and Bootstrap, Vue, Axios and testing, with scenario cheat sheets, and the full course code archive with every page runnable and editable.',
+    blurb: 'HTML, JavaScript and APIs, CSS and Bootstrap, Vue, Axios and testing, with scenario cheat sheets, and the full course Code Archive with every page runnable and editable.',
     chapters: 30, cards: 0, storageKey: 'wad2_', accent: ['#2ec4b6', '#0f766e'],
-    tabs: ['Theory', 'Exam Practice', 'Cheat sheets', 'Code archive'],
+    tabs: ['Theory', 'Exam Practice', 'Cheat sheets', 'Code Archive'],
   },
 ];
 
@@ -67,7 +67,12 @@ export const byId = (id?: string) => COURSES.find((c) => c.id === id);
 /** Lazy loaders: every course's data and stylesheet is its own chunk, fetched only when the course is opened. */
 type Loaded = { D: unknown; css: string; api?: Record<string, unknown> };
 export const loaders: Record<CourseId, () => Promise<Loaded>> = {
-  wad1: async () => { const [D, css] = await Promise.all([import('./wad1/data.json'), import('./wad1/style.css?inline')]); return { D: D.default, css: css.default }; },
+  wad1: async () => {
+    const [D, css, run] = await Promise.all([import('./wad1/data.json'), import('./wad1/style.css?inline'), import('./wad2/run')]);
+    let stop = () => {};
+    const disposeViz = () => { stop(); stop = () => {}; };
+    return { D: D.default, css: css.default, api: { mountViz: (root: HTMLElement, chapter: string) => { disposeViz(); stop = run.mountRun(root, chapter); }, disposeViz } }; // Run & edit under the plain HTML pages of Weeks 1 to 3
+  },
   cf: async () => { const [D, css] = await Promise.all([import('./cf/data.json'), import('./cf/style.css?inline')]); return { D: D.default, css: css.default }; },
   algo: async () => {
     const [D, css] = await Promise.all([import('./algo/data.json'), import('./algo/style.css?inline')]);

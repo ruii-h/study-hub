@@ -291,7 +291,7 @@ select option{background:var(--surface,#161b22);color:var(--text,var(--ink));pad
 .t-h2 .t-num{display:inline-block;margin:0 10px 0 0;vertical-align:baseline;align-self:auto;line-height:1.4}
 .t-h2 code{vertical-align:baseline;font-size:.85em;line-height:1.2}
 
-/* Chapters flagged pick (the WAD2 code archive): one dropdown with previous / next instead of a wall of pills */
+/* Chapters flagged pick (the WAD2 Code Archive): one dropdown with previous / next instead of a wall of pills */
 .toc .tocsel { display:flex; align-items:center; gap:8px; width:100%; max-width:760px; min-width:0; }
 .toc .tocsel select { flex:1 1 auto; min-width:0; width:100%; height:40px; min-height:40px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .toc .tocsel select selectedcontent { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -347,4 +347,63 @@ details.model > .ma > :last-child { margin-bottom:0; }
   @layer legacy { :root .t-table-wrap.ptable.ptable table.t-mini-table td { border:0!important; padding:3px 0!important; background:none!important; overflow-wrap:anywhere; } }
   .t-table-wrap.ptable td:empty { display:none; }
   .t-table-wrap.ptable td::before { content:attr(data-h); display:block; font-size:13px; font-weight:700; color:var(--ye); }
+}
+
+/* Code Archive file cards and the Run & edit playground (WAD1 and WAD2) */
+@layer legacy {
+/* Code Archive: one compact card per file (title and path live in the code header) */
+.t-code.filecode{margin:18px 0 0;border-left:3px solid var(--accent)}
+.t-code.filecode .t-code-header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:8px 14px}
+.t-code.filecode .t-code-header span{order:3;margin-left:auto;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.t-code.filecode .ft{order:1;color:var(--ink);font-size:13.5px;font-weight:700;font-family:inherit}
+.t-code.filecode .fp{order:2;color:var(--muted);background:none;padding:0;font-size:12px}
+.t-code.filecode .t-code-body{padding:10px 14px 12px;font-size:13px;line-height:1.5}
+.t-section .t-code{margin-top:12px}
+.t-section .t-code-body{line-height:1.55}
+.t-section .t-code.filecode + .t-code.filecode{margin-top:14px}
+/* live playground */
+.pgm{display:flex;flex-direction:column;gap:12px}
+.pg-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.pg-sp{flex:1}
+.pg-auto{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer}
+.pg-state{font-size:12.5px;color:var(--muted);min-width:96px;transition:color .2s}
+.pg-state.on{color:var(--accent)}
+.pg-seg{display:inline-flex;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.pg-seg button{background:var(--surface);color:var(--muted);border:0;padding:6px 11px;font-size:12.5px;cursor:pointer;transition:background .2s,color .2s}
+.pg-seg button.on{background:var(--accent);color:#06201d;font-weight:700}
+.pg-split{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:1100px){.pg-split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:calc(var(--app-h,100vh) - 330px);min-height:420px}}
+.pg-edwrap{position:relative;height:min(52vh,460px);border-radius:12px;background:#000;border:1px solid #1f1f1f;overflow:hidden}
+@media(min-width:1100px){.pg-edwrap{height:100%}}
+.pg-hl,.pg-ta{position:absolute;inset:0;margin:0;padding:14px 16px;border:0;font:13px/1.6 'JetBrains Mono','Cascadia Code','Fira Code',Consolas,monospace;tab-size:2;white-space:pre;overflow:auto;letter-spacing:0;word-spacing:0}
+.pg-hl{color:#F8F8F2;pointer-events:none;background:transparent}
+.pg-ta{background:transparent;color:transparent;caret-color:#F8F8F2;resize:none;outline:none;-webkit-text-fill-color:transparent}
+.pg-ta::selection{background:rgba(98,114,164,.45);-webkit-text-fill-color:transparent}
+.pg-edwrap:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.pg-pvwrap{height:min(52vh,460px);border-radius:12px;border:1px solid var(--border);background:var(--surface2);overflow:auto;display:flex;justify-content:center}
+@media(min-width:1100px){.pg-pvwrap{height:100%}}
+.pg-pvbox{position:relative;max-width:100%;min-height:100%;background:#fff;transition:width .3s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.pg-fr{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;transition:opacity .18s ease}
+@media(max-width:700px){.pg-hl,.pg-ta{font-size:12px}.pg-seg button{padding:6px 8px}}
+.pg-pvwrap{position:relative}
+.pg-sk{position:absolute;inset:0;z-index:2;border-radius:0;pointer-events:none}
+.pgm{padding-bottom:40px}
+
+/* playground: the page container is a flex column with auto margins (guide-base), which shrink-wrapped the editor/preview split to nothing */
+.theory-content.pgm>*{max-width:none;width:100%;margin-left:0;margin-right:0}
+.pg-seg button small{opacity:.75;font-weight:400}
+.pg-hint{font-size:var(--fs-xs);color:var(--muted)}
+@media(max-width:700px){.pg-hint{display:none}}
+
+.runhost{margin:-6px 0 16px}
+.runbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-weight:600;font-size:14px;line-height:1.2;font-family:inherit;cursor:pointer;transition:background .2s,color .2s}
+.runbtn.on{background:var(--accent);color:#06201d}
+@media (hover:hover){.runbtn:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}.runbtn.on:hover{background:var(--accent);filter:brightness(1.08)}}
+.runpanel{margin-top:10px;display:grid;gap:10px;min-width:0}
+.runpanel .pg-edwrap,.runpanel .pg-pvwrap{height:min(46vh,380px)}
+@media(min-width:1100px){.runpanel .pg-split{height:auto}.runpanel .pg-edwrap,.runpanel .pg-pvwrap{height:420px}}
+.runslot{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .38s cubic-bezier(.2,.8,.2,1),opacity .28s ease,visibility 0s .38s}
+.runslot.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .38s cubic-bezier(.2,.8,.2,1),opacity .3s ease .05s,visibility 0s}
+.runinner{min-height:0;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.runslot,.runslot.open{transition:none}}
 }

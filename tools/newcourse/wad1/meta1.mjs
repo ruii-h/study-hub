@@ -1,4 +1,4 @@
-// IS113 chapters 1-4: goals, key terms, summaries, cards, questions and in-class exercises.
+// IS113 chapters 1-4: goals, key terms, summaries, cards and questions.
 export default {
   1: {
     goal: 'Build a static page with headings, lists, links, images and tables, and get the paths right.',
@@ -34,11 +34,6 @@ export default {
       ['Which tags belong in a data row of a table?', ['`<tr>` :: It wraps the row.', '`<td>` :: It holds each value.', '`<li>` :: That belongs in a list.', '`<option>` :: That belongs in a select.', '`<caption>` :: It titles the whole table, not a row.'], 'AB', 'A row holds cells.'],
       ['What does `<a href="#top">Back</a>` need to work?', ['An element with `id="top"` on the page. :: The hash looks for that id.', 'A file named top.html. :: No file is involved.', 'A folder named top. :: Paths are not involved.', '`name="top"` on a form. :: This is not a form submission.', 'A server route `/top`. :: The browser does not request anything new.'], 'A', 'A hash link jumps to an id.'],
       ['Where does a comment `<!-- hi -->` appear?', ['In the page source. :: View Source shows it.', 'Not on the rendered page. :: The browser skips it.', 'On the browser tab. :: Only the title goes there.', 'Nowhere at all, it is removed by the browser. :: The source still has it.', 'In the console. :: Comments are not logged.'], 'AB', 'Hidden from view, not secret.'],
-    ],
-    exr: [
-      ['Write a page with a level 2 heading, a paragraph, and one word in bold.', '```html\n<!DOCTYPE html>\n<html>\n  <head><title>Exercise</title></head>\n  <body>\n    <h2>About Me</h2>\n    <p>I am learning <strong>HTML</strong>.</p>\n  </body>\n</html>\n```'],
-      ['A dog page lists two dog names as links. Clicking a name jumps to that dog’s section lower down, which shows a 200 by 200 image.', '```html\n<a href="#cotton">Cotton</a><br>\n<a href="#biscuit">Biscuit</a>\n\n<p id="cotton">Name: Cotton</p>\n<img src="dog1.jpg" alt="Cotton" width="200" height="200">\n\n<p id="biscuit">Name: Biscuit</p>\n<img src="dog2.jpg" alt="Biscuit" width="200" height="200">\n```\n\nIf the page is too short to scroll, the jump is not visible.'],
-      ['Make a two-day timetable where one lesson lasts two time slots.', '```html\n<table border="1">\n  <tr><th>Time</th><th>Mon</th><th>Tue</th></tr>\n  <tr><td>09:00</td><td rowspan="2">IS113</td><td>IS115</td></tr>\n  <tr><td>10:00</td><td>Free</td></tr>\n</table>\n```\n\n`rowspan="2"` fills the Monday cell of both rows, so the second row has one cell fewer.'],
     ],
   },
   2: {
@@ -76,10 +71,6 @@ export default {
       ['Which are true of `<textarea name="c">Hi</textarea>`?', ['It starts with the text Hi. :: Content between the tags is the default.', 'It is sent under the key `c`. :: The name is the key.', 'It needs `value="Hi"` to show text. :: textarea has no value attribute in HTML.', 'It is a void element. :: It has a closing tag.', 'It can only hold one line. :: It is multi-line.'], 'AB', 'Default text goes between the tags.'],
       ['Which makes a label work for a text box?', ['`<label for="n">` with `<input id="n">`. :: for matches id.', '`<label for="n">` with `<input name="n">` only. :: for looks for an id.', '`<label name="n">` with `<input id="n">`. :: Labels use for.', '`<label id="n">` with `<input for="n">`. :: Reversed.', '`<label value="n">` :: Not an attribute for this.'], 'A', 'for points to the id of the control.'],
     ],
-    exr: [
-      ['Build a registration form: first name, email, password, gender (radios) and interests (checkboxes).', '```html\n<form action="/register" method="post">\n  <label for="first">First name:</label>\n  <input type="text" id="first" name="firstName"><br>\n  <label for="email">Email:</label>\n  <input type="email" id="email" name="email"><br>\n  <label for="pw">Password:</label>\n  <input type="password" id="pw" name="password"><br>\n  <input type="radio" name="gender" value="female"> Female\n  <input type="radio" name="gender" value="male"> Male<br>\n  <input type="checkbox" name="games" value="mobile"> Mobile Games\n  <input type="checkbox" name="games" value="pc"> PC Games<br>\n  <button type="submit">Register</button>\n</form>\n```'],
-      ['Build a feedback form with a title, a name, a type drop-down (Inquiries, Feedback, Suggestions) and a comment box.', '```html\n<form action="/feedback" method="post">\n  Title: <input type="text" name="title"><br>\n  Name: <input type="text" name="name"><br>\n  Type:\n  <select name="type">\n    <option value="inquiry">Inquiries</option>\n    <option value="feedback">Feedback</option>\n    <option value="suggestion">Suggestions</option>\n  </select><br>\n  <textarea name="comment" rows="4" cols="30"></textarea><br>\n  <button type="submit">Submit</button>\n</form>\n```'],
-    ],
   },
   3: {
     goal: 'Declare variables properly, predict type conversions and write conditions and loops.',
@@ -116,10 +107,6 @@ export default {
       ['`console.log(x); var x = 5;` prints what, and why?', ['`undefined`, because the declaration is hoisted. :: Only the declaration moves.', '`5`, because the whole line is hoisted. :: The assignment stays.', 'A ReferenceError. :: That happens with let.', '`null`. :: Unassigned variables are undefined.', 'Nothing. :: Something is printed.'], 'A', 'var is declared early and assigned later.'],
       ['Which give `NaN`?', ['`Number("10,33")` :: The comma is invalid.', '`parseInt("years 10")` :: It must start with a number.', '`parseInt("10 years")` :: It reads the leading 10.', '`100 / "y"` :: "y" is not a number.', '`Number("")` :: An empty string converts to 0.'], 'ABD', 'Number is strict; parseInt reads from the start.'],
     ],
-    exr: [
-      ['Ask for two numbers and show their sum, or an error if either is not a number.', '```js\nconst first = prompt("First number");\nconst second = prompt("Second number");\n\nif (isNaN(first) || isNaN(second)) {\n  alert("Please provide numbers only!");\n} else {\n  alert(Number(first) + Number(second));\n}\n```\n\nWithout `Number()`, `+` would join the two strings.'],
-      ['Given an array of people, print the name and age of the one titled "The Chosen One".', '```js\nfor (const p of people) {\n  if (p.title === "The Chosen One") {\n    console.log(p.name, p.age);\n  }\n}\n```'],
-    ],
   },
   4: {
     goal: 'Use string and array methods confidently and know when two names share one object.',
@@ -155,10 +142,6 @@ export default {
       ['Which read the name from `const u = {name: "M"}`?', ['`u.name` :: Dot notation.', '`u["name"]` :: Bracket notation.', '`u[name]` :: This looks for a variable called name.', '`u->name` :: Not JavaScript.', '`u("name")` :: u is not a function.'], 'AB', 'Quotes matter in brackets.'],
       ['`[45, 4, 25].forEach(v => v > 18)` evaluates to?', ['`undefined` :: forEach returns nothing.', '`[45, 25]` :: That is filter.', '`45` :: That is find.', '`true` :: No boolean is returned.', '`[true, false, true]` :: That is map.'], 'A', 'forEach is for side effects.'],
       ['What does `Object.entries({a: 1, b: 2})` return?', ['`[["a", 1], ["b", 2]]` :: Pairs.', '`["a", "b"]` :: That is keys.', '`[1, 2]` :: That is values.', '`{a: 1, b: 2}` :: It returns an array.', '`2` :: It is not a count.'], 'A', 'entries pairs each key with its value.'],
-    ],
-    exr: [
-      ['What are `newPerson.firstName` and `newCars[0]`?\n\n```js\nconst cars = ["Saab", "Volvo"];\nconst newCars = cars;\nconst person = { firstName: "Ariana" };\nconst newPerson = person;\nperson.firstName = "Prince";\ncars[0] = "Honda";\n```', '`"Prince"` and `"Honda"`. Each pair of names points to one object.'],
-      ['Check whether a string is a palindrome, ignoring spaces and case.', '```js\nlet str = prompt("Enter a string");\nstr = str.toLowerCase().replaceAll(" ", "");\nconst reversed = str.split("").reverse().join("");\nalert(str === reversed ? "Palindrome!" : "Not palindrome!");\n```'],
     ],
   },
 };

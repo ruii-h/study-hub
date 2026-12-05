@@ -5,6 +5,7 @@ import m1 from './meta1.mjs';
 import m2 from './meta2.mjs';
 import m3 from './meta3.mjs';
 import { fill } from './fill.mjs';
+import { addArchive } from './code-archive.mjs';
 
 const meta = { ...m1, ...m2, ...m3 };
 for (const [n, f] of Object.entries(fill)) meta[n].fill = f;
@@ -46,5 +47,5 @@ export default {
   },
   template: { teach: 'none', glance: false, quick: false, namesTitle: 'Key terms', namesCols: ['Term', 'Meaning', 'Example or note'], summaryTitle: 'Chapter summary' },
   // notes are hand written for this guide: no source-tag or LaTeX cleaning (it would mangle ${...} in code)
-  raw: true, minHard: 6, meta, codeQuestions: true,
+  raw: true, minHard: 6, meta, codeQuestions: true, post: addArchive,
 };

@@ -408,7 +408,7 @@ button.theory-item,button.pq-item { width:100%; text-align:left; background:none
 @media (hover:hover) {
 button.theory-item:hover,button.pq-item:hover { background:var(--surface2); color:var(--ink); }
 }
-button.theory-item.active,button.pq-item.active { background:rgba(103,212,245,.1); color:var(--cy); border-left-color:var(--cy); font-weight:700; }
+button.theory-item.active,button.pq-item.active { background:rgba(103,212,245,.1); color:var(--cy); border-left-color:var(--cy); }
 .theory-item .tt,.pq-item .tt { flex:1; line-height:1.35; }
 .theory-item .rd { font-size:8px; color:var(--gr); margin-left:auto; }
 .theory-item .tq,.pq-item .sc { margin-left:6px; font-size:var(--fs-xs); font-weight:700; }

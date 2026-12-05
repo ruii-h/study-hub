@@ -1,4 +1,4 @@
-// Refreshes the Week 11 code archive blocks from the cleaned course folder (new look/wk11). The app there is the finished
+// Refreshes the Week 11 Code Archive blocks from the cleaned course folder (new look/wk11). The app there is the finished
 // solution, so it replaces the solution files (sx21) and only the starting-point files whose change is pure cleanup. Re-runnable.
 import fs from 'fs';
 const R = (process.argv[2] || 'C:/Users/legen/VS CODE/WAD2/new look') + '/wk11/app/';

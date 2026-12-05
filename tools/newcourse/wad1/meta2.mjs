@@ -35,11 +35,6 @@ export default {
       ['In `introduce() { console.log(name); }` inside a class that sets `this.name`, what is wrong?', ['It must use `this.name`. :: The data is on the object.', 'Classes cannot have methods. :: They can.', '`console.log` is not allowed in a class. :: It is.', 'The method needs the `function` keyword. :: Class methods omit it.', 'Nothing is wrong. :: Plain name does not refer to the property.'], 'A', 'Properties are reached through this.'],
       ['Which are true of CommonJS and ES Modules?', ['Node uses CommonJS by default. :: Yes.', '`require` belongs to CommonJS. :: Yes.', '`export default` belongs to CommonJS. :: It is ESM.', 'Browsers use `require` natively. :: They use import.', 'ESM files often use `.mjs`. :: Yes.'], 'ABE', 'Two systems, different keywords.'],
     ],
-    exr: [
-      ['Write `apply(f, arr)` that returns a new array with `f` applied to each item.', '```js\nfunction apply(f, arr) {\n  const result = [];\n  for (const item of arr) {\n    result.push(f(item));\n  }\n  return result;\n}\n\napply((x) => 2 * x, [1, 2, 3]); // [2, 4, 6]\n```'],
-      ['Export `add` and `multiply` from `mathUtils.js` and use them in `app.js`.', '```js\n// mathUtils.js\nfunction add(x, y) { return x + y; }\nfunction multiply(x, y) { return x * y; }\nmodule.exports = { add, multiply };\n\n// app.js\nconst { add, multiply } = require("./mathUtils");\nconsole.log(add(2, 3));      // 5\nconsole.log(multiply(4, 5)); // 20\n```'],
-      ['Import `areaCircle` under the name `circleArea`, and also the whole module.', '```js\nconst { areaCircle: circleArea } = require("./shapes");\nconst shapes = require("./shapes");\nconsole.log(circleArea(3));\nconsole.log(shapes.areaSquare(4));\n```'],
-    ],
   },
   6: {
     goal: 'Set up an Express project, define routes, serve static files and split routes into routers.',
@@ -75,9 +70,6 @@ export default {
       ['Which belong to `res`?', ['`send` :: Sends a response.', '`redirect` :: Redirects.', '`query` :: That is on req.', '`status` :: Sets the status code.', '`body` :: That is on req.'], 'ABD', 'req carries input, res sends output.'],
       ['A GET to `/x` has no matching route or static file. What happens?', ['Express replies that it cannot GET it (404). :: Default behaviour.', 'The server crashes. :: It keeps running.', 'The `/` route runs instead. :: No fallback like that.', 'The browser waits forever. :: Express answers.', 'A POST route for `/x` runs. :: Method must match.'], 'A', 'Unmatched requests get 404.'],
       ['Which are true of nodemon and `node server.js`?', ['`node` needs a manual restart after edits. :: Yes.', 'nodemon restarts on file changes. :: Yes.', 'Ctrl + C stops either. :: Yes.', 'nodemon is part of Express. :: A separate package.', '`node` restarts automatically by default. :: It does not.'], 'ABC', 'nodemon is a development convenience.'],
-    ],
-    exr: [
-      ['A cafe app serves `menu.html` from `public`, with "Welcome to our Cafe!" at `/` and a line about the cafe at `/about`.', '```js\nconst express = require("express");\nconst path = require("path");\nconst server = express();\n\nserver.use(express.static(path.join(__dirname, "public")));\n\nserver.get("/", (req, res) => res.send("Welcome to our Cafe!"));\nserver.get("/about", (req, res) =>\n  res.send("We serve delicious food and drinks."));\n\nserver.listen(8000, "localhost");\n```'],
     ],
   },
   7: {
@@ -115,9 +107,6 @@ export default {
       ['A form has `method="post"` but the code has only `server.get`. What happens?', ['The route does not match. :: Method differs.', 'The reply is a 404. :: No POST handler.', 'The GET handler runs anyway. :: It does not.', '`req.query` receives the data. :: Nothing handles it.', 'Express converts it to GET. :: It never does.'], 'AB', 'Method and path must both match.'],
       ['A drop-down’s first option is `<option value="">--select--</option>` and is left chosen. What arrives?', ['The key with value `""`. :: The empty value is sent.', 'No key at all. :: A select always sends one.', 'The text `--select--`. :: The value is sent.', '`undefined`. :: The key is present.', 'The next option’s value. :: Only the chosen one.'], 'A', 'The chosen option’s value is sent, even if empty.'],
     ],
-    exr: [
-      ['A registration form posts first name and gender. Reply "Ms." or "Mr." plus the name, listing any missing fields instead.', '```js\nserver.use(express.urlencoded({ extended: true }));\n\nserver.post("/process-form", (req, res) => {\n  const { firstName, gender } = req.body;\n  const missing = [];\n  if (!firstName) missing.push("First Name");\n  if (!gender) missing.push("Gender");\n\n  if (missing.length > 0) {\n    return res.send(`Missing: ${missing.join(", ")}`);\n  }\n  const title = gender === "Female" ? "Ms." : "Mr.";\n  res.send(`Welcome, ${title} ${firstName}`);\n});\n```'],
-    ],
   },
   8: {
     goal: 'Generate pages with template literals and EJS, safely, and keep the user’s input on errors.',
@@ -153,10 +142,6 @@ export default {
       ['Which keep input after a failed submission?', ['`value="<%= name %>"` on a text box. :: Refills it.', '`<%= ok ? "checked" : "" %>` on a checkbox. :: Restores the tick.', '`selected` on the matching option. :: Restores the choice.', '`method="get"` alone. :: Does not refill fields.', '`<%# name %>` :: A comment.'], 'ABC', 'Write the values back into the HTML.'],
       ['When is `<%- %>` acceptable?', ['HTML you built yourself from trusted text. :: Safe source.', 'A comment typed by a visitor. :: Dangerous.', 'A username from a form. :: Dangerous.', 'A value from the query string. :: Dangerous.', 'Any value, if the page uses POST. :: Method does not matter.'], 'A', 'Only trusted HTML.'],
       ['Which are needed to render EJS views?', ['`npm install ejs` :: The package.', '`server.set("view engine", "ejs")` :: The setting.', 'A `.ejs` file in `views` :: The template.', '`express.static("views")` :: Views are not served as files.', '`require("fs")` :: Express reads them itself.'], 'ABC', 'Package, setting, template.'],
-    ],
-    exr: [
-      ['A course registration page has a drop-down and Full Time / Part Time radios. Show errors and keep the selections.', '```js\nserver.set("view engine", "ejs");\nserver.use(express.urlencoded({ extended: true }));\n\nserver.get("/register-course", (req, res) =>\n  res.render("register-form", { course: "", type: "", errors: [] }));\n\nserver.post("/register-course", (req, res) => {\n  const course = req.body.course;\n  const type = req.body.type || "";\n  const errors = [];\n  if (!course) errors.push("Please select a course.");\n  if (!type) errors.push("Please select a course type.");\n  if (errors.length === 0) {\n    return res.send(`Registered for ${course} (${type})`);\n  }\n  res.render("register-form", { course, type, errors });\n});\n```\n\nEach radio then uses `<%= type === "Full Time" ? "checked" : "" %>`, and each option the same idea with `selected`.'],
-      ['Users tick countries and see a table of capitals.', '```js\nconst capitals = { Singapore: "Singapore", Thailand: "Bangkok" };\n\nserver.post("/country-form", (req, res) => {\n  const picked = req.body.countries || [];\n  const list = Array.isArray(picked) ? picked : [picked];\n  res.render("result", { list, capitals });\n});\n```\n\n```html\n<% if (list.length === 0) { %>\n  <p>No country selected.</p>\n<% } else { %>\n  <table border="1">\n    <% list.forEach((c) => { %>\n      <tr><td><%= c %></td><td><%= capitals[c] %></td></tr>\n    <% }) %>\n  </table>\n<% } %>\n```'],
     ],
   },
 };

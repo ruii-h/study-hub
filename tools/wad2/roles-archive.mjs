@@ -1,4 +1,4 @@
-// Code archive (tools/wad2/code-new.json): under each component file, says whether it is the PARENT or the CHILD,
+// Code Archive (tools/wad2/code-new.json): under each component file, says whether it is the PARENT or the CHILD,
 // which props it receives, which events it sends up, and who uses it. Re-runnable (marker data-r; the old note is replaced).
 import fs from 'fs';
 import { splitBlocks } from './blocks.mjs';

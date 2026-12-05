@@ -153,7 +153,7 @@ function fix(html) {
 }
 
 // ---- assemble lessons
-// short overview shown at the top of each code archive chapter (replaces the "In this chapter" tiles)
+// short overview shown at the top of each Code Archive chapter (replaces the "In this chapter" tiles)
 const OVERVIEW = {
   'Week 1 HTML & JS': 'Five small pages: HTML tags and forms, semantic tags, a default select option, debugging with DevTools and a fetch() GET and POST. Each Q shows the slide question above its code, and <strong>Run &amp; edit</strong> under every page opens an editable copy with a live preview.',
   'Week 2 CSS': 'Thirty-one pages in the order of the lecture: the three ways to attach CSS, selectors and the cascade, text, colours and the box model, then tables, links, positioning, Flexbox and Grid. Use the dropdown to jump to a Q. <strong>Run &amp; edit</strong> under every page opens an editable copy with a live preview.',
@@ -202,7 +202,7 @@ if (fs.existsSync('tools/wad2/practice-src.json')) {
 const D = { fill: {}, ice: '', hard: {}, lessons, groups, quiz: {}, cards: [], selfq: '', exam: { mcq: [], wr: [] },
   tabs: [
     { key: 'cheat', ico: '📌', label: 'Cheat', x: ' sheets', ns: cheatNs, groups: [{ t: '⚡ Scenario lookups', ns: cheatNs, tag: 'orange' }] },
-    { key: 'code', ico: '📦', label: 'Code', x: ' archive', ns: codeNs, groups: codeGrp },
+    { key: 'code', ico: '📦', label: 'Code', x: ' Archive', ns: codeNs, groups: codeGrp },
   ] };
 fs.mkdirSync(out, { recursive: true });
 if (fs.existsSync('tools/wad2/mocks.json')) D.mocks = [...(fs.existsSync('tools/wad2/samples.json') ? JSON.parse(fs.readFileSync('tools/wad2/samples.json', 'utf8')) : []), ...practiceMocks, ...JSON.parse(fs.readFileSync('tools/wad2/mocks.json', 'utf8'))]; // Exam Practice tab: node tools/wad2/quizzes.mjs

@@ -106,6 +106,7 @@ raw.forEach(({ ch, secs }) => {
 if (C.bank) { const b = C.bank(bq); D.quiz = b.quiz; D.hard = b.hard; D.fill = b.fill; problems.push(...b.problems); }
 if (C.exam) { D.exam = C.exam(refMap); }
 Object.assign(D, C.extra || {});
+if (C.post) C.post(D);
 if (C.selfq && D.selfq) D.selfn = C.selfq.count;
 if (problems.length) { console.error('PROBLEMS:\n' + problems.join('\n')); process.exit(1); }
 

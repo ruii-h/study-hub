@@ -1,8 +1,8 @@
-// Applies the "Week N Qn" naming to the WAD2 notes and swaps in the regenerated code archive.
+// Applies the "Week N Qn" naming to the WAD2 notes and swaps in the regenerated Code Archive.
 //   node tools/wad2/apply-q.mjs
 // Reads the pristine data (tools/wad2/data-before-q.json), writes tools/wad2/data.json. Re-runnable.
 // In prose every old name (wk2example3.html, Example3.vue, Ex2, Exercise 4 ...) becomes "Week 2 Q3", and where the text
-// points at code that is in the Code archive the name is a wiki-style link to that Q's section.
+// points at code that is in the Code Archive the name is a wiki-style link to that Q's section.
 // Inside code blocks a file name becomes the real new file name (wk2ex4.css -> q4.css, Example10.vue -> q14.vue) and a
 // [bracket] source tag becomes "Week N Qn", so the code still matches the files in the course folder.
 import fs from 'fs';
@@ -76,7 +76,7 @@ const cheat = W.CHEAT.map(fixT);
 
 // hand-written replacements in the two archive notes (the old file-by-file index no longer applies)
 const idx = theory.find((t) => t.id === 'sx0');
-idx.html = '<p>The Code archive has one section per question: <strong>Week 2 Q1</strong>, <strong>Week 2 Q2</strong> and so on. Each section shows every file of that question, in the order of the course folder. The numbers match the slides and the notes, so a name such as <em>Week 4 Q10</em> means the same thing everywhere.</p>'
+idx.html = '<p>The Code Archive has one section per question: <strong>Week 2 Q1</strong>, <strong>Week 2 Q2</strong> and so on. Each section shows every file of that question, in the order of the course folder. The numbers match the slides and the notes, so a name such as <em>Week 4 Q10</em> means the same thing everywhere.</p>'
   + '<h3>How to find a file</h3><p>Every file has a plain-English title plus its path in the course folder, so you can search by what it does (<em>carousel</em>, <em>v-for</em>, <em>watch</em>, <em>grid areas</em>) or by file name. Search results under <strong>Code files</strong> jump straight to the file. In the notes, any code that also lives in the archive carries a link such as <em>Week 3 Q16</em>.</p>'
   + '<h3>What is where</h3><table><thead><tr><th>Chapter</th><th>Contains</th></tr></thead><tbody><tr><td>Week 1 to Week 3</td><td>one HTML or CSS page (or a few linked pages) per question</td></tr><tr><td>Week 4 to Week 6</td><td>one Vue view or component per question, plus the components it imports, and the app shell (menu, router, main file)</td></tr><tr><td>Week 10</td><td>unit, component, integration and Playwright tests per question</td></tr><tr><td>Week 11</td><td>the MiniShop app, grouped by what the files do (stores, views, router)</td></tr></tbody></table>'
   + idx.html.slice(idx.html.indexOf('<h3>Shared Bootstrap shell</h3>'), idx.html.indexOf('<h3>Files not repeated'));

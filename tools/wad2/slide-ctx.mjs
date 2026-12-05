@@ -1,4 +1,4 @@
-// Question context for the code archive: the task wording from the lecture slides (tools/wad2/slide-q.json, built by slide-q.mjs)
+// Question context for the Code Archive: the task wording from the lecture slides (tools/wad2/slide-q.json, built by slide-q.mjs)
 import fs from 'fs';
 const SQ = JSON.parse(fs.readFileSync('tools/wad2/slide-q.json', 'utf8'));
 // slide text that mixes in lecture material: hand-trimmed to the actual task

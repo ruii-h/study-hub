@@ -104,7 +104,7 @@ add('w10f', 'Unit testing with Vitest', 'Running Vitest', 'Install, run one file
     ['<code>pnpm vitest</code>', 'with no file, runs every <code>*.spec.js</code> and <code>*.test.js</code> file in the folder'],
     ['<code>pnpm exec vitest run src/components/__tests__/StudentGrade.spec.js</code>', 'runs once (no watch) a named spec inside a Vue project. Without a file name it runs all specs in <code>__tests__</code>'],
   ]) +
-  `<p>Put the function file and its spec in the same folder, and name the spec after the file (<code>SimpleFunction.js</code> and <code>SimpleFunction.spec.js</code>). The code is in the ${link('sx12', 'Week 10 code archive')}.</p>` +
+  `<p>Put the function file and its spec in the same folder, and name the spec after the file (<code>SimpleFunction.js</code> and <code>SimpleFunction.spec.js</code>). The code is in the ${link('sx12', 'Week 10 Code Archive')}.</p>` +
   co('gap', 'Both <code>import { add } from &quot;./SimpleFunction&quot;</code> and the file name must match in case on case-sensitive systems. The archive spec imports <code>./simplefunction</code> in lowercase while the file is <code>SimpleFunction.js</code>; this works on Windows, so type the exact file name to be safe.'));
 
 add('w10g', 'Unit testing with Vitest', 'Matchers: toBe, toEqual and the rest', 'Pick the matcher that fits the data',
@@ -129,7 +129,7 @@ add('w10g', 'Unit testing with Vitest', 'Matchers: toBe, toEqual and the rest', 
 // PASSES: toEqual compares the contents recursively
 expect(makeStudent('Alice', 101)).toEqual({ name: 'Alice', id: 101, courses: [] })`) +
   co('tip', '<strong>Rule of thumb:</strong> primitives use <code>toBe()</code>; objects and arrays use <code>toEqual()</code>. <code>toBe()</code> is one cheap value comparison; <code>toEqual()</code> runs a recursive deep-equality check, which is wasted effort on a simple number or string.') +
-  co('mistake', `JavaScript's falsy values are <code>false</code>, <code>0</code>, <code>''</code>, <code>null</code>, <code>undefined</code> and <code>NaN</code>. <code>toBeTruthy()</code> passes for <code>1</code>, <code>'yes'</code> and even <code>[]</code>. The matcher examples ${src('Wk10a slides, MoreFunctions.spec.js')} are in the ${link('sx12', 'code archive')}.`));
+  co('mistake', `JavaScript's falsy values are <code>false</code>, <code>0</code>, <code>''</code>, <code>null</code>, <code>undefined</code> and <code>NaN</code>. <code>toBeTruthy()</code> passes for <code>1</code>, <code>'yes'</code> and even <code>[]</code>. The matcher examples ${src('Wk10a slides, MoreFunctions.spec.js')} are in the ${link('sx12', 'Code Archive')}.`));
 
 add('w10i', 'Unit testing with Vitest', 'Choosing good test cases', 'Cover categories of input, then edges',
   `<p>Three tests for <code>add</code> cover three <strong>categories of input</strong> ${src('Wk10a slides')}: positive + positive, negative + positive, negative + negative. That is good input coverage, but the suite can be better with <strong>edge cases</strong>:</p>` +
@@ -175,7 +175,7 @@ describe('StudentGrade', () => {
     ['<code>await el.trigger(&quot;click&quot;)</code>', 'simulate a user event; <code>await</code> it so the DOM updates before you assert'],
     ['<code>wrapper.emitted(&quot;event-name&quot;)</code>', 'events the component emitted, as an array of argument arrays'],
   ]) +
-  co('tip', `Code: ${link('sx13', 'Ex2 Student components')} and ${link('sx14', 'Ex2a CourseReview and RatingSelector')} in the code archive.`));
+  co('tip', `Code: ${link('sx13', 'Ex2 Student components')} and ${link('sx14', 'Ex2a CourseReview and RatingSelector')} in the Code Archive.`));
 
 add('w10j', 'Component & integration testing', 'Stubs: testing a parent without its children', 'Replace children with lightweight fakes',
   `<p>When the component under test contains child components, a <strong>stub</strong> replaces a child with a lightweight “fake” so only the parent’s own job is tested ${src('Wk10b slides (optional)')}. <code>StudentProfile</code> only <em>passes props</em> to <code>StudentName</code> and <code>StudentGrade</code>, so the test checks exactly that.</p>` +
@@ -271,7 +271,7 @@ it('updates when the child emits rating-selected', async () => {
   `<p>The last test is a contract test: it talks to the parent the way the real child would (by emitting), rather than reaching inside and calling its methods. Tests 2 and 3 in the archive call <code>wrapper.vm.updateRating()</code> directly, which depends on the implementation and is more fragile.</p>` +
   `<h3>Integration test</h3>` +
   `<p>Mount <code>CourseReview</code> without stubs and click the real buttons: click 5 gives “Your rating: 5” and the positive message; click 4 the same; clicks on 3, 2 and 1 give the improvement message. It verifies the whole chain: <strong>user click → child emits event → parent updates state → DOM shows the result</strong>.</p>` +
-  co('tip', `Full files: ${link('sx14', 'Ex2a in the code archive')}.`));
+  co('tip', `Full files: ${link('sx14', 'Ex2a in the Code Archive')}.`));
 
 add('w10m', 'E2E testing with Playwright', 'End-to-end testing and the tool landscape', 'The whole app from the user’s view',
   `<p><strong>End-to-end (E2E) testing</strong> verifies that the entire application works from the user’s perspective by testing complete workflows across the frontend, backend, database and APIs, in a production-like environment ${src('Wk10c slides')}. It tests complete user workflows, simulates real user interactions and runs against the app as a whole.</p>` +
@@ -344,7 +344,7 @@ import { useCounter } from '../composables/useCounter'
 const { count, doubleCount, increment, decrement, reset } = useCounter(10)   // destructure state and methods
 </script>`) +
   co('mistake', '<strong>Composables do NOT share state.</strong> Every call to <code>useCounter()</code> creates its own new <code>count</code>, so two components each calling it have separate counters. To share one piece of state across components, use a <strong>store</strong> (Pinia).') +
-  `<p>Full files in the ${link('sx16', 'code archive')}.</p>`);
+  `<p>Full files in the ${link('sx16', 'Code Archive')}.</p>`);
 
 add('w11b', 'Vue composables & Pinia', 'Why state management: prop drilling', 'Shared data needs one source of truth',
   `<p><strong>State</strong> is data that affects what the UI displays: the logged-in user and token, cart items and quantities, a products list from an API, loading and error flags ${src('Wk11 slides')}. Key idea: <em>state changes → the UI updates automatically</em>. Every component already manages its own state with <code>ref</code>.</p>` +
@@ -512,7 +512,7 @@ add('w11j', 'Vue routing & guards', 'Week 11 exercises and model solutions', 'De
     ['<strong>3</strong> Login persistence', 'stay logged in after a refresh', '<code>stores/auth.js</code> save/restore/clear; <code>LoginView</code> redirects if already logged in'],
     ['<strong>4</strong> Orders', 'checkout creates an order; past orders at the protected <code>/orders</code>', '(A) <code>CartView.checkout()</code> posts to <code>/orders</code>; (B) new <code>stores/orders.js</code> with <code>fetchOrders()</code> sending <code>Authorization: Bearer ${token}</code>; (C) new <code>OrdersView.vue</code>; (D) <code>/orders</code> route with <code>meta.requiresAuth</code>; (E) an Orders link in <code>NavBar</code>'],
   ]) +
-  `<p>All the model solutions are in the ${link('sx21', 'code archive')}. An optional extension adds roles and an admin route: ${link('w11l', 'role-based authorisation')}.</p>` +
+  `<p>All the model solutions are in the ${link('sx21', 'Code Archive')}. An optional extension adds roles and an admin route: ${link('w11l', 'role-based authorisation')}.</p>` +
   co('gap', '(added context) In the archive’s <code>orders.js</code> the action starts with <code>this.loading = true</code>. That style belongs to Options-API stores. In a <strong>setup store</strong> use the refs directly: <code>loading.value = true</code>. The rest of the action (<code>loading.value = false</code> in <code>finally</code>) already does this, so rewrite the first two lines to match.') +
   `<p>The solution <code>auth.js</code> also adds <code>role</code> and an <code>isAdmin</code> getter (<code>user.value?.role === &quot;admin&quot;</code>) for an optional role-based Exercise 5, and a <code>clearError()</code> action.</p>`);
 
@@ -557,7 +557,7 @@ add('w11l', 'Vue routing & guards', 'Role-based authorisation: an admin-only rou
 })`) +
   `<p>Test flow: log in as <code>student</code>, who can open <code>/cart</code> but not <code>/admin</code>; log in as <code>admin</code>, who can open <code>/admin</code> too. The archive version shows an <code>alert(&quot;Access denied: admin only&quot;)</code>; a toast component is nicer in a real app.</p>` +
   co('mistake', 'This is <strong>UI control only</strong>. Hiding <code>/admin</code> in the browser does not protect admin data: the Express API must check the token and the role on every admin request. See ' + link('w11i', 'Navigation guards') + '.') +
-  `<p>Files: ${link('sx22', 'extended exercise guide in the code archive')}.</p>`);
+  `<p>Files: ${link('sx22', 'extended exercise guide in the Code Archive')}.</p>`);
 
 // =====================================================================================
 // CODE ARCHIVE
