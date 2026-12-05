@@ -1,4 +1,4 @@
-export type CourseId = 'cf' | 'algo' | 'bpas' | 'idp' | 'ctp' | 'wad2';
+export type CourseId = 'wad1' | 'cf' | 'algo' | 'bpas' | 'idp' | 'ctp' | 'wad2';
 
 export interface CourseMeta {
   id: CourseId;
@@ -18,6 +18,12 @@ export interface CourseMeta {
 }
 
 export const COURSES: CourseMeta[] = [
+  {
+    id: 'wad1', code: 'IS113', short: 'IS113', title: 'Web Application Development 1',
+    blurb: 'HTML and forms, JavaScript, Node and Express, EJS, files and MVC, MongoDB with Mongoose, sessions and authentication, with worked exercises.',
+    chapters: 12, cards: 96, storageKey: 'wad1_', accent: ['#ff7b9c', '#bf3f66'],
+    tabs: ['Theory', 'Practice', 'Flashcards', 'ICE'],
+  },
   {
     id: 'cf', code: 'IS114', short: 'IS114', title: 'Computing Fundamentals',
     blurb: 'Hardware, operating systems, Linux pipelines, file systems, networks, the Web, LANs and NAT, cloud computing and information security.',
@@ -61,6 +67,7 @@ export const byId = (id?: string) => COURSES.find((c) => c.id === id);
 /** Lazy loaders: every course's data and stylesheet is its own chunk, fetched only when the course is opened. */
 type Loaded = { D: unknown; css: string; api?: Record<string, unknown> };
 export const loaders: Record<CourseId, () => Promise<Loaded>> = {
+  wad1: async () => { const [D, css] = await Promise.all([import('./wad1/data.json'), import('./wad1/style.css?inline')]); return { D: D.default, css: css.default }; },
   cf: async () => { const [D, css] = await Promise.all([import('./cf/data.json'), import('./cf/style.css?inline')]); return { D: D.default, css: css.default }; },
   algo: async () => {
     const [D, css] = await Promise.all([import('./algo/data.json'), import('./algo/style.css?inline')]);

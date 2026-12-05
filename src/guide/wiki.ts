@@ -10,7 +10,7 @@ const STOP=new Set('the a an and or of to in is are was were be been it its that
 let SECIDF=null;
 const secTok=s=>(String(s).toLowerCase().match(/[a-z][a-z0-9'-]{2,}/g)||[]).filter(w=>!STOP.has(w));
 function bestSection(n,text){buildIdx();const secs=IDX.filter(e=>!e.term&&e.id);
- if(!SECIDF){SECIDF={};secs.forEach(e=>{e._t=secTok(e.text);e._f={};e._t.forEach(w=>e._f[w]=(e._f[w]||0)+1);Object.keys(e._f).forEach(w=>SECIDF[w]=(SECIDF[w]||0)+1)});SECIDF._N=secs.length}
+ if(!SECIDF){SECIDF=Object.create(null);secs.forEach(e=>{e._t=secTok(e.text);e._f=Object.create(null);e._t.forEach(w=>e._f[w]=(e._f[w]||0)+1);Object.keys(e._f).forEach(w=>SECIDF[w]=(SECIDF[w]||0)+1)});SECIDF._N=secs.length}
  const q=new Set(secTok(text));let best=null,bs=0;
  secs.filter(e=>e.n==n).forEach(e=>{let s=0;q.forEach(w=>{if(e._f[w])s+=(1+Math.log(e._f[w]))*Math.log(SECIDF._N/(SECIDF[w]||1))});s/=Math.sqrt(e._t.length+60);if(s>bs){bs=s;best=e}});return best}
 let IDX=null;
@@ -35,7 +35,7 @@ function buildIdx(){if(IDX)return;IDX=[];const t=document.createElement('div');
     const parts=raw.split(/\s+(?:\/|vs\.?)\s+/);
     parts.forEach(p=>{if(/\((preview|extra|variants)\)/.test(p))return;const q=p.replace(/\s*\([^)]*\)\s*/g,' ').trim();if(parts.length>1&&q.split(/\s+/).length==1&&q.length<12)return;add(p);if(q!==p&&q.split(/\s+/).length>1)add(q);const ac=p.match(/\(([A-Z][A-Z0-9]{1,7})\)/);if(ac)cand.push({a:ac[1],ti})});
     if(/Fitt/.test(raw))add("Fitts's Law");
-    const AL={'gestalt principles':['Gestalt'],'design thinking cycle':['Design Thinking'],"nielsen's 10 heuristics":["Nielsen's heuristics",'usability heuristics'],'model human processor (mhp)':['Model Human Processor'],'a/b testing vs. multivariate testing':['A/B test','A/B tests','multivariate testing']};(AL[raw.toLowerCase()]||[]).forEach(add)});
+    const AL={'gestalt principles':['Gestalt'],'design thinking cycle':['Design Thinking'],"nielsen's 10 heuristics":["Nielsen's heuristics",'usability heuristics'],'model human processor (mhp)':['Model Human Processor'],'a/b testing vs. multivariate testing':['A/B test','A/B tests','multivariate testing']};(Object.hasOwn(AL,raw.toLowerCase())?AL[raw.toLowerCase()]:[]).forEach(add)});
    secs.forEach(e=>{let t=e.title.replace(/^[^A-Za-z]+/,'').replace(/^(the|a|an)\s+/i,'').replace(/\s*[?:—–(].*$/,'').trim();const w=t.split(/\s+/).length;if(w<2||w>4||t.length<8||/^(worked|step|summary|overview|roadmap|key|extra|additional|example|case|common|why|how)\b/i.test(t))return;
     const ti=T.length;T.push({t:t,d:e.text.slice(0,170).replace(/\s+\S*$/,'')+'…',f:'§'+e.id.slice(1).replace('-','.'),n:e.n,id:e.id});cand.push({a:t,ti})});
    // keep only main topics: any spelling of the topic must be referenced from at least 2 other sections; then every spelling is kept
@@ -44,7 +44,7 @@ function buildIdx(){if(IDX)return;IDX=[];const t=document.createElement('div');
    byT.forEach((list,ti)=>{const h=T[ti];const res=list.map(x=>new RegExp("(?<![\\w’'-])"+wlRx(x.a)+"(?![\\w-])",'i'));let cnt=0;
     for(const e of secs){if(e.id===h.id||(!h.id&&e.n==h.n))continue;if(res.some(re=>re.test(e.text))&&++cnt>=MINREF)break}
     if(cnt>=MINREF)keep.push(...list)});
-   WL=T;WLMAP={};keep.forEach(x=>{WLMAP[wlNorm(x.a)]=x.ti});
+   WL=T;WLMAP=Object.create(null);keep.forEach(x=>{WLMAP[wlNorm(x.a)]=x.ti});
    keep.sort((a,b)=>b.a.length-a.a.length);
    WLRE=keep.length?new RegExp("(?<![\\w\u2019'-])("+keep.map(x=>wlRx(x.a)).join('|')+")(?![\\w-])",'gi'):null}
   function wlLookup(t){const k=wlNorm(t);if(k in WLMAP)return WLMAP[k];const k2=k.replace(/s$/,'');return k2 in WLMAP?WLMAP[k2]:-1}

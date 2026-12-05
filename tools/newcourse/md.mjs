@@ -40,7 +40,7 @@ export function makeMarked() {
     renderer: {
       heading({ tokens, depth }) { return `<h3 class="t-h3">${this.parser.parseInline(tokens)}</h3>\n`; },
       strong({ tokens }) { return `<strong class="k-c">${this.parser.parseInline(tokens)}</strong>`; },
-      codespan({ text }) { return `<code>${text}</code>`; },
+      codespan({ text }) { return `<code>${text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code>`; },
       code({ text, lang }) {
         if (lang === 'mermaid') return `<pre class="mermaid">${esc(text.replace(/^\s*%%\{init:.*\}%%\s*\n?/m, ''))}</pre>\n`;
         const l = (lang || 'text').replace('text', 'output').replace(/^(bash|sh|shell|console)$/, 'powershell');

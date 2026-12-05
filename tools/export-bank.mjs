@@ -2,7 +2,7 @@
 import fs from 'fs';
 const NL = String.fromCharCode(10);
 const s = (x) => String(x || '').replace(/<code>([^<]*)<\/code>/g, '`$1`').replace(/<[^>]+>/g, '').replace(/&(\w+);/g, (m, a) => ({ lt: '<', gt: '>', amp: '&', quot: '"' }[a] || m)).trim();
-const names = { cf: 'IS114 Computing Fundamentals', algo: 'IS115 Algorithms & Programming', bpas: 'IS210 Business Process Analysis & Solutioning', idp: 'IS211 Interaction Design & Prototyping', ctp: 'IS1704 Computational Thinking & Programming' };
+const names = { wad1: 'IS113 Web Application Development 1', cf: 'IS114 Computing Fundamentals', algo: 'IS115 Algorithms & Programming', bpas: 'IS210 Business Process Analysis & Solutioning', idp: 'IS211 Interaction Design & Prototyping', ctp: 'IS1704 Computational Thinking & Programming' };
 fs.mkdirSync('exports', { recursive: true });
 for (const c of Object.keys(names)) {
   const d = JSON.parse(fs.readFileSync(`src/courses/${c}/data.json`, 'utf8'));

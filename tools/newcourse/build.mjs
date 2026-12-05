@@ -25,6 +25,7 @@ raw.forEach(({ ch, secs }) => {
   let k = 0;
   secs.forEach((s) => { if (!s.unnumbered) { s.m = ++k; if (s.label) refMap[s.label] = `${ch.n}.${s.m}`; } });
 });
+const cl = (md, m) => (C.raw ? md : clean(md, m));
 const fixTitle = (t) => (C.titleFix ? C.titleFix(t) : t).replace(/\s*`\[[^\]]*\]`/g, '');
 const bq = (s) => (C.codeQuestions ? s.replace(/`([^`]+)`/g, (m, a) => '<code>' + esc(a) + '</code>') : s);
 const SKIP_Q = /^(Quick examples|Flip to recall)/;
@@ -33,7 +34,8 @@ function chapterHtml(ch, secs) {
   const h = [];
   const titles = secs.filter((s) => !s.unnumbered).map((s) => ({ m: s.m, t: stripEmoji(fixTitle(s.title)).replace(/`/g, '') }));
   const T = C.template || {};
-  if (T.teach === 'intro') h.push(`<div class="t-section reveal"><p>${il(ch.intro || ch.goal)}</p></div>`);
+  if (T.teach === 'none') { /* the page header already shows the goal */ }
+  else if (T.teach === 'intro') h.push(`<div class="t-section reveal"><p>${il(ch.intro || ch.goal)}</p></div>`);
   else if (T.teach === 'why') h.push(`<div class="teach"><div class="tc why"><b>💡 Overview</b>${il(ch.why)}</div></div>`);
   else h.push(`<div class="teach"><div class="tc why"><b>💡 Why it matters</b>${il(ch.why)}</div><div class="tc hook"><b>🧠 Memory hook</b>${il(ch.hook)}</div></div>`);
   h.push(`<div class="road"><div class="road-t">🗺️ Roadmap of this chapter</div><div class="flow">${titles.map((x, i) => `${i ? '<i>→</i>' : ''}<span><b>${x.m}</b>${esc(x.t.length > 46 ? x.t.slice(0, 44) + '…' : x.t)}</span>`).join('')}</div></div>`);
@@ -42,7 +44,7 @@ function chapterHtml(ch, secs) {
     h.push(`<div class="t-section names reveal"><div aria-level="2" class="t-h2" role="heading">${T.namesTitle ? esc(T.namesTitle) : '🔤 Exact names — know these word for word'}</div>${ch.namesNote ? `<div class="sub">${il(ch.namesNote)}</div>` : ''}<div class="t-table-wrap" tabindex="0"><table class="t-mini-table"><thead><tr>${(T.namesCols || ['Exact name', 'What it does', 'How to tell it apart']).map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${ch.names.map((r) => `<tr><td><b>${il(r[0])}</b></td><td>${il(r[1])}</td><td>${il(r[2])}</td></tr>`).join('')}</tbody></table></div></div>`);
   }
   secs.forEach((s) => {
-    const body = (ch.leads && ch.leads[s.m] ? `<p class="lead">${il(ch.leads[s.m])}</p>` : '') + mdToHtml(clean(s.md, refMap));
+    const body = (ch.leads && ch.leads[s.m] ? `<p class="lead">${il(ch.leads[s.m])}</p>` : '') + mdToHtml(cl(s.md, refMap));
     if (s.unnumbered) h.push(`<div class="t-section reveal"><div aria-level="2" class="t-h2" role="heading">${s.title}</div>${body}</div>`);
     else h.push(`<div class="t-section reveal" id="s${ch.n}-${s.m}"><div aria-level="2" class="t-h2" role="heading"><span class="t-num">${ch.n}.${s.m}</span>${il(stripEmoji(fixTitle(s.title)))}</div>${body}</div>`);
     if (ch.recall && ch.recall[0] === s.m) h.push(`<details class="recall"><summary>🧩 Pause &amp; recall — ${il(ch.recall[1])}</summary><div class="ans"><b>Answer:</b> ${il(ch.recall[2])}</div></details>`);
@@ -58,7 +60,7 @@ function chapterHtml(ch, secs) {
   return h.join('');
 }
 
-const iceBlock = (ch) => `<div class="t-section"><div aria-level="2" class="t-h2" role="heading"><span class="t-num">${ch.n}</span>${esc(ch.title)}</div>${ch.exr.map((e, i) => `<div class="exr"><div class="exr-q"><span class="exr-n">${i + 1}</span><div>${mdToHtml(clean(e[0])).replace(/^<p>|<\/p>\s*$/g, '')}</div></div><details class="model"><summary>Show answer</summary><div class="ma">${mdToHtml(clean(e[1]))}</div></details></div>`).join('')}</div>`;
+const iceBlock = (ch) => `<div class="t-section"><div aria-level="2" class="t-h2" role="heading"><span class="t-num">${ch.n}</span>${esc(ch.title)}</div>${ch.exr.map((e, i) => `<div class="exr"><div class="exr-q"><span class="exr-n">${i + 1}</span><div>${mdToHtml(cl(e[0])).replace(/^<p>|<\/p>\s*$/g, '')}</div></div><details class="model"><summary>Show answer</summary><div class="ma">${mdToHtml(cl(e[1]))}</div></details></div>`).join('')}</div>`;
 const D = { fill: {}, ice: '', hard: {}, lessons: [], groups: C.groups, quiz: {}, cards: [], selfq: C.selfq ? C.selfq(refMap) : '', exam: { mcq: [], wr: [] } };
 const problems = [];
 raw.forEach(({ ch, secs }) => {
@@ -99,7 +101,7 @@ raw.forEach(({ ch, secs }) => {
     return { q: stem, o, a, e, w };
   });
   (m.multi || []).forEach((q) => D.hard[ch.n].push({ q: bq(q[0]), o: q[1].map(bq), a: q[2], e: bq(q[3] || ''), w: null }));
-  if (!C.bank && D.hard[ch.n].length < 10) problems.push(`ch${ch.n} has ${D.hard[ch.n].length} exam-style questions (need 10)`);
+  if (!C.bank && D.hard[ch.n].length < (C.minHard || 10)) problems.push(`ch${ch.n} has ${D.hard[ch.n].length} exam-style questions (need ${C.minHard || 10})`);
 });
 if (C.bank) { const b = C.bank(bq); D.quiz = b.quiz; D.hard = b.hard; D.fill = b.fill; problems.push(...b.problems); }
 if (C.exam) { D.exam = C.exam(refMap); }
@@ -112,4 +114,4 @@ console.log(id, 'chapters', D.lessons.length, 'cards', D.cards.length, 'hard', O
 
 // ---------- style: the shared guide stylesheet (the guide UI itself is the React app in src/guide)
 const idp = path.join(root, 'src', 'courses', 'idp');
-fs.writeFileSync(path.join(out, 'style.css'), fs.readFileSync(path.join(root, 'tools', 'newcourse', 'exr.css'), 'utf8')); // shared rules live in src/course/guide-base.css
+if (!fs.existsSync(path.join(out, 'style.css'))) fs.writeFileSync(path.join(out, 'style.css'), '/* course-specific rules only; shared rules live in src/course/ */');

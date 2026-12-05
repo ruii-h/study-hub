@@ -143,7 +143,7 @@ function Ice() {
   return (
     <div className="pane" id="icem" tabIndex={0}>
       <PageHead title="In-class exercises (ICE)" solutions="tsol" />
-      <div className="sub">Exercises from the weekly in-class sessions, grouped by chapter. Attempt each one first, then open the answer. Lab exercises are not included: they are meant to be run against test cases.</div>
+      <div className="sub">Exercises from the weekly in-class sessions, grouped by chapter. Attempt each one first, then open the answer.{document.documentElement.dataset.course === 'ctp' && ' Lab exercises are not included: they are meant to be run against test cases.'}</div>
       <div ref={body} dangerouslySetInnerHTML={html} />
     </div>
   );
