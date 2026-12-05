@@ -62,3 +62,5 @@ a.wl::after { inset:0; }
 @media (max-width:900px) {
 .theory-content>.backbar { bottom:calc(14px + env(safe-area-inset-bottom)); }
 }
+/* the number in a chapter roadmap tile stands apart from its title */
+.road .flow b { margin-right: 8px; }

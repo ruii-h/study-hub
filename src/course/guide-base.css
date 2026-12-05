@@ -421,7 +421,6 @@ button.theory-item.active,button.pq-item.active { background:rgba(103,212,245,.1
 .sc.mid { color:var(--ye); }
 .sc.lo { color:var(--rd); }
 .pq-head { padding:12px 14px; font-size:var(--fs-xs); font-weight:700; letter-spacing:.14em; color:var(--muted); }
-.course { font-size:12px; color:var(--muted); }
 .searchbox { position:relative; flex:0 1 320px; min-width:120px; }
 .searchbox input { width:100%; background:var(--surface2); border:1px solid var(--border); color:var(--ink); border-radius:99px; padding:7px 14px; font:inherit; font-size:13px; }
 .searchbox input::placeholder { color:var(--muted); }
@@ -506,7 +505,7 @@ button.theory-item,button.pq-item { min-height:48px; }
 .btn,.fsz button,.pills button { min-height:44px; }
 }
 @media (max-width:860px) {
-.course,.badge,.status-dot { display:none; }
+.status-dot { display:none; }
 .topbar { padding:0 10px; gap:8px; height:52px; }
 #menu { display:inline-block; }
 .logo { font-size:16px; }

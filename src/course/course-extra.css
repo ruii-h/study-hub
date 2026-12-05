@@ -19,10 +19,9 @@
 /* code fonts: IS1704 = Python editor font, IS114 = terminal font */
 :root[data-course=ctp] .t-code-body,:root[data-course=ctp] code,:root[data-course=ctp] pre{font-family:'JetBrains Mono','Cascadia Code','Fira Code',Consolas,'Liberation Mono',monospace;font-size:max(.92em,var(--fs-xs))}
 :root[data-course=cf] .t-code-body,:root[data-course=cf] code,:root[data-course=cf] pre:not(.mermaid){font-family:'Cascadia Mono','Cascadia Code',Consolas,'Lucida Console','Liberation Mono',monospace;font-size:max(.92em,var(--fs-xs))}
-/* header: never wrap the logo or the chapters pill; let the long course name truncate instead */
-.logo,.badge{white-space:nowrap;flex:none}
-.course{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:1000px){.course{display:none}}
+/* header: course code then course name; a long name truncates, and on phones it sits under the code */
+.logo{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:860px){.topbar .logo{flex:none;width:max-content;max-width:108px;display:flex;flex-direction:column;gap:1px;white-space:normal;font-size:13px;line-height:1.1}.topbar .logo span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:10.5px;letter-spacing:0}}
 .figcap{font-size:13px;color:var(--muted);font-style:italic;margin:4px 0 14px;padding-left:10px;border-left:2px solid var(--border)}
 
 /* Obsidian code theme (all guides): black editor, #F8F8F2 text, pink keywords, green strings, purple numbers, blue-grey comments, yellow functions, cyan built-ins/variables, red operators */
@@ -427,3 +426,13 @@ details.model > .ma > :last-child { margin-bottom:0; }
 pre.mermaid.er :is(.row-rect-odd,.row-rect-even) path[stroke="none"]{fill:transparent!important}
 /* a line label measured a little narrow must not lose its last letters */
 pre.mermaid.er foreignObject{overflow:visible}
+
+/* phones: the search box may be narrow beside a long course name, so it takes the whole bar while in use; results stack */
+@media (max-width:640px){
+  .topbar{position:relative}
+  .topbar .searchbox{min-width:44px}
+  .topbar .searchbox:focus-within{position:absolute;left:8px;right:8px;top:50%;translate:0 -50%;z-index:60}
+  #sr .sri{grid-template-columns:1fr}
+  #sr .srs{grid-column:auto}
+}
+@media (max-width:420px){.topbar{gap:6px}.topbar .logo{max-width:100px!important}.topbar .searchbox:not(:focus-within) input{color:transparent;background:var(--surface2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-5-5'/%3E%3C/svg%3E") center/18px no-repeat}.topbar .searchbox:not(:focus-within) input::placeholder{color:transparent}}

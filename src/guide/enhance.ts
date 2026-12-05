@@ -194,6 +194,43 @@ function longEnds(pts: Pt[]) {
   if (len2 < room) pts[n - 2][k] = pts[n - 3][k] = z[k] + d2 * room;
 }
 
+/** Extra room put into every gap between rows of ER boxes: Mermaid's layout has no setting for it. */
+const ROOM = 110;
+const AT = /translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)\s*\)/;
+
+/** Returns where each height moves to: boxes keep their size, the gaps between rows of boxes grow. */
+function spreadRows(root: HTMLElement): (y: number) => number {
+  const nodes = [...root.querySelectorAll<SVGGElement>('g.node')].flatMap((g) => {
+    const m = AT.exec(g.getAttribute('transform') || ''); if (!m) return [];
+    const b = g.getBBox(); return [{ g, x: +m[1], y: +m[2], top: +m[2] + b.y, bottom: +m[2] + b.y + b.height }];
+  });
+  const rows: [number, number][] = [];
+  for (const n of [...nodes].sort((a, b) => a.top - b.top)) {
+    const last = rows[rows.length - 1];
+    if (last && n.top <= last[1] + 1) last[1] = Math.max(last[1], n.bottom); else rows.push([n.top, n.bottom]);
+  }
+  const move = (y: number) => rows.slice(1).reduce((out, [top], i) => {
+    const from = rows[i][1];
+    return out + ROOM * Math.min(1, Math.max(0, (y - from) / (top - from)));
+  }, y);
+  for (const n of nodes) n.g.setAttribute('transform', `translate(${n.x}, ${move(n.y)})`);
+  return move;
+}
+
+/** Moves the line labels with the gaps, then steps apart any two that touch. */
+function placeLabels(root: HTMLElement, move: (y: number) => number) {
+  const placed: { x: number; y: number; w: number }[] = [];
+  const labels = [...root.querySelectorAll<SVGGElement>('g.edgeLabel')].flatMap((g) => {
+    const m = AT.exec(g.getAttribute('transform') || ''); if (!m) return [];
+    return [{ g, x: +m[1], y: move(+m[2]), w: g.querySelector<HTMLElement>('foreignObject > *')?.scrollWidth || 0 }];
+  });
+  for (const l of labels.sort((a, b) => a.x - b.x)) {
+    while (l.w && placed.some((p) => Math.abs(p.y - l.y) < 28 && Math.abs(p.x - l.x) < (p.w + l.w) / 2 + 14)) l.y += 32;
+    placed.push(l);
+    l.g.setAttribute('transform', `translate(${l.x}, ${l.y})`);
+  }
+}
+
 /** Mermaid always curves the lines of an ER diagram: redraw each one as straight segments through the same points.
  *  The "_" that stands in for "plain attribute" is hidden too. */
 function straightLines(root: HTMLElement) {
@@ -201,12 +238,14 @@ function straightLines(root: HTMLElement) {
     const name = Object.keys(FEET).find((k) => m.id.endsWith(k));
     if (name) m.querySelector('path')?.setAttribute('d', FEET[name]);
   });
+  const move = spreadRows(root);
   root.querySelectorAll<SVGPathElement>('path.relationshipLine[data-points]').forEach((path) => {
     try {
       const raw = JSON.parse(atob(path.getAttribute('data-points')!)) as Pt[];
       // drop points in the middle of a straight run, so each segment is one whole stretch of line
       const same = (p: number, q: number) => Math.abs(p - q) < 1;
       const pts = raw.filter((p, i) => { const a = raw[i - 1], b = raw[i + 1]; return !a || !b || !((same(a.x, p.x) && same(p.x, b.x)) || (same(a.y, p.y) && same(p.y, b.y))); });
+      pts.forEach((p) => { p.y = move(p.y); });
       longEnds(pts);
       path.setAttribute('d', pts.map((p, i) => `${i ? 'L' : 'M'}${p.x},${p.y}`).join(''));
     } catch { /* keep Mermaid's own line */ }
@@ -220,6 +259,7 @@ function straightLines(root: HTMLElement) {
     fo.setAttribute('width', String(need));
     fo.setAttribute('x', String(fo.x.baseVal.value - (need - have) / 2));
   });
+  placeLabels(root, move);
   growViewBox(root);
 }
 

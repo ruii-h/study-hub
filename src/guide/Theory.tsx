@@ -99,7 +99,15 @@ export function WikiLayer() {
 
 export default function Theory() {
   const g = useG();
-  const { D, cur, ST, meta } = g;
+  const { D, ST, meta } = g;
+  // each tab gets its own Theory; the one fading out keeps showing its chapter (swapping it mid-exit left it stuck)
+  const home = useRef(g.tab), kept = useRef(g.cur);
+  if (g.tab === home.current) kept.current = g.cur;
+  const cur = kept.current;
+  useEffect(() => {
+    const jump = (e: Event) => { const d = (e as CustomEvent).detail; if (g.tab === home.current) scrollToId(d.sec, false, d.q); };
+    window.addEventListener('jump-here', jump); return () => window.removeEventListener('jump-here', jump);
+  });
   const lesson = D.lessons.find((l) => l.n === cur)!;
   const scope = useMemo(() => D.lessons.filter((l) => g.tabOf(l.n) === g.tabOf(cur)), [D, cur]); // eslint-disable-line
   const i = scope.findIndex((l) => l.n === cur), pv = scope[i - 1], nx = scope[i + 1];
@@ -140,7 +148,9 @@ export default function Theory() {
 
   useLayoutEffect(() => {
     const b = body.current, sc = scroller.current; if (!b || !sc || !ready) return;
-    const p = g.pendingScroll.current; g.pendingScroll.current = null;
+    // a jump into another tab re-renders the outgoing view first: leave the jump for the incoming one
+    let p: typeof g.pendingScroll.current = null;
+    if (g.tab === home.current) { p = g.pendingScroll.current; g.pendingScroll.current = null; }
     sc.scrollTop = 0;
     tagLeads(b); dedupeHeadings(b); transposeTables(b); stackTables(b); snakeChains(b); treeChains(b); g.wiki.autolink(sc, cur); balanceUnits(b); g.wiki.fillRows(sc);
     const stop = reveal(b, sc);

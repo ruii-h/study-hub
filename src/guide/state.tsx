@@ -93,7 +93,9 @@ export function GuideProvider({ meta, D, api, children }: { meta: CourseMeta; D:
     const t = tabOf(n);
     setCur(n); setBack(o?.back ?? null); setTabRaw(t); setNavOpen(false);
     patch('V', (v) => ({ ...v, [n]: 1 })); patch('ST', (s) => ({ ...s, last: n, tab: t, ['last_' + t]: n }));
-  }, [patch, tabOf]);
+    // already on that chapter: nothing reloads, so ask the open page to jump
+    if (n === cur && t === tab && o?.sec) { pendingScroll.current = null; setTimeout(() => window.dispatchEvent(new CustomEvent('jump-here', { detail: { sec: o.sec, q: o.q } })), 0); }
+  }, [patch, tabOf, cur, tab]);
   const jumpTo = useCallback((n: number, text: string, back?: Back) => {
     const s = wiki.bestSection(n, text) as { id: string } | null;
     openChapter(n, { back, sec: s?.id || undefined, q: text });

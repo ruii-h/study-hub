@@ -38,7 +38,7 @@ export default function CourseApp() {
     document.head.appendChild(style);
     document.documentElement.dataset.course = meta.id;
     const prevTitle = document.title;
-    document.title = 'Recap';
+    document.title = 'Vault';
     return () => {
       style.remove();
       delete document.documentElement.dataset.course;
