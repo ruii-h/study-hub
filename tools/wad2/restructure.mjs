@@ -84,4 +84,14 @@ for (const l of D.lessons) {
     .replace(/has the past lab papers, challenges, a blog walkthrough and self-check questions\./, 'has the sample finals, past lab papers, challenges and quizzes. Short “Check yourself” questions sit under the Theory sections they test.')
     .replace(/<li><strong>Definitions<\/strong>[\s\S]*?<\/li>\n?/, '').replace('Those are your four Definitions topics, and Exam Practice', 'Exam Practice');
 }
+// chapter 1 is about HTML: drop "About these notes", the glossary and the exam overview that opened it
+const html1 = D.lessons.find((l) => l.html.includes('" id="s1-1">'));
+if (html1) {
+  const parts = html1.html.split(/(?=<div class="t-section)/).slice(1).filter((p) => !/^<div class="t-section[^"]*" id="s1-[123]">/.test(p));
+  const names = [];
+  const body = parts.map((p, i) => p.replace(/(<span class="t-num">)[^<]*(<\/span>)([\s\S]*?)(<\/div>)/, (m, a, b, title, c) => { names.push(title); return `${a}1.${i + 1}${b}${title}${c}`; })).join('');
+  const road = `<div class="road"><div class="road-t">🗺️ In this chapter</div><div class="flow">${names.map((n, i) => `${i ? '<i>→</i>' : ''}<span><b>${i + 1}</b>${n}</span>`).join('')}</div></div>`;
+  html1.html = road + body;
+  html1.goal = html1.subtitle = 'The full stack, then HTML tags, inputs and meta tags.';
+}
 fs.writeFileSync(file, JSON.stringify(D));

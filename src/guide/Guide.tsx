@@ -164,7 +164,9 @@ function Shell({ meta }: { meta: CourseMeta }) {
   const dlg = useRef<HTMLDialogElement>(null);
   const theme: string = ST.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
-  useEffect(() => { if (!tabs.includes(tab)) g.setTab('theory'); }, [tabs, tab]); // eslint-disable-line
+  // the remembered tab may not exist here (IS112 schemas share their settings): never draw it, even for the first render
+  const known = tabs.includes(tab);
+  useEffect(() => { if (!known) g.setTab('theory'); }, [known]); // eslint-disable-line
   // one marker under the open tab: measured here, slid by CSS
   const tablist = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -225,16 +227,16 @@ function Shell({ meta }: { meta: CourseMeta }) {
     </div></nav>
     <main id="main"><div id="content">
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={tab} className="tab-view active" role="tabpanel" id={'tab-' + tab}
+        <motion.div key={known ? tab : 'theory'} className="tab-view active" role="tabpanel" id={'tab-' + tab}
           {...tabSwap}>
-          {(tab === 'theory' || !!D.tabs?.some((x) => x.key === tab && x.ns)) && <Theory />}
-          {tab === 'practice' && <Practice />}
-          {tab === 'tut' && <Tutorials />}
-          {tab === 'mock' && <Mocks />}
-          {tab === 'cards' && <Cards />}
+          {(!known || tab === 'theory' || !!D.tabs?.some((x) => x.key === tab && x.ns)) && <Theory />}
+          {known && tab === 'practice' && <Practice />}
+          {known && tab === 'tut' && <Tutorials />}
+          {known && tab === 'mock' && <Mocks />}
+          {known && tab === 'cards' && <Cards />}
           {tab === 'cheat' && !D.tabs?.some((x) => x.key === 'cheat') && <Cheat />}
-          {tab === 'ice' && <Ice />}
-          {tab === 'past' && <Past />}
+          {known && tab === 'ice' && <Ice />}
+          {known && tab === 'past' && <Past />}
           {viewsOf(g.api).map((v) => (v.key === tab ? <v.View key={v.key} /> : null))}
         </motion.div>
       </AnimatePresence>
