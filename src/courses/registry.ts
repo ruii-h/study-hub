@@ -1,4 +1,4 @@
-export type CourseId = 'wad1' | 'cf' | 'algo' | 'bpas' | 'idp' | 'ctp' | 'wad2';
+export type CourseId = 'dbm' | 'wad1' | 'cf' | 'algo' | 'bpas' | 'idp' | 'ctp' | 'wad2';
 
 export interface CourseMeta {
   id: CourseId;
@@ -18,6 +18,12 @@ export interface CourseMeta {
 }
 
 export const COURSES: CourseMeta[] = [
+  {
+    id: 'dbm', code: 'IS112', short: 'IS112', title: 'Data Management',
+    blurb: 'Relational databases and MySQL: queries, joins, subqueries, DDL, stored procedures and triggers, with a SQL playground over the AdSphere database.',
+    chapters: 31, cards: 0, storageKey: 'dbm_', accent: ['#a5b4fc', '#4f46e5'],
+    tabs: ['Theory', 'Browse Data', 'Schema', 'Practice Questions', 'Best Practices', 'Playground'],
+  },
   {
     id: 'wad1', code: 'IS113', short: 'IS113', title: 'Web Application Development 1',
     blurb: 'HTML and forms, JavaScript, Node and Express, EJS, files and MVC, MongoDB with Mongoose, sessions and authentication, with the weekly examples and exercise code.',
@@ -67,6 +73,10 @@ export const byId = (id?: string) => COURSES.find((c) => c.id === id);
 /** Lazy loaders: every course's data and stylesheet is its own chunk, fetched only when the course is opened. */
 type Loaded = { D: unknown; css: string; api?: Record<string, unknown> };
 export const loaders: Record<CourseId, () => Promise<Loaded>> = {
+  dbm: async () => {
+    const [mod, css] = await Promise.all([import('./dbm'), import('./dbm/style.css?inline')]);
+    return { D: mod.D, css: css.default, api: mod.api };
+  },
   wad1: async () => {
     const [D, css, run] = await Promise.all([import('./wad1/data.json'), import('./wad1/style.css?inline'), import('./wad2/run')]);
     let stop = () => {};

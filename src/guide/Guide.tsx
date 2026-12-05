@@ -20,7 +20,11 @@ const TAB_DEF: Record<string, [string, string, string]> = {
   cheat: ['📌', 'Cheat', ' Sheet'], tut: ['✏️', 'Tutorials', ' & Exercises'], mock: ['🎯', 'Exam', ' Practice'], ice: ['✏️', 'ICE', ' Exercises'], past: ['📝', 'Past', ' Exam'],
 };
 
-const tabDef = (D: Data, t: string): [string, string, string] => { const x = D.tabs?.find((y) => y.key === t); if (t === 'past' && D.pastTitle) return ['📝', 'Past', ' Papers']; return x ? [x.ico, x.label, x.x] : TAB_DEF[t]; };
+/** A tab a course brings itself (its own page and, optionally, its own side list). */
+export type CourseView = { key: string; ico: string; label: string; x: string; View: React.ComponentType; Nav?: React.ComponentType };
+const viewsOf = (api?: Record<string, any>): CourseView[] => api?.views ?? [];
+
+const tabDef = (D: Data, t: string, views: CourseView[] = []): [string, string, string] => { const v = views.find((y) => y.key === t); if (v) return [v.ico, v.label, v.x]; const x = D.tabs?.find((y) => y.key === t); if (t === 'past' && D.pastTitle) return ['📝', 'Past', ' Papers']; return x ? [x.ico, x.label, x.x] : TAB_DEF[t]; };
 
 function navItem(ico: string, num: string | number, title: string, on: boolean, act: () => void, badge?: React.ReactNode) {
   return <SideItem key={String(num) + title} ico={ico} num={num} title={title} on={on} onClick={act} badge={badge} />;
@@ -39,6 +43,8 @@ export function SideList() {
   const cnt: Record<number, number> = {};
   D.cards.forEach((c) => { const k = cardChap(c); cnt[k] = (cnt[k] || 0) + 1; });
   const sc = D.tabs?.find((x) => x.key === tab);
+  const own = viewsOf(g.api).find((x) => x.key === tab);
+  if (own?.Nav) return <own.Nav />;
   if (tab === 'tut') return <TutNav />;
   if (tab === 'mock') return <MockNav />;
   if (sc && sc.groups) return (<>
@@ -120,7 +126,7 @@ function Help({ dlg }: { dlg: React.RefObject<HTMLDialogElement | null> }) {
 }
 
 function useTabs() {
-  const { D, meta } = useG();
+  const { D, meta, api } = useG();
   return useMemo(() => {
     const t = ['theory'];
     if (meta.tabs.includes('Practice')) t.push('practice');
@@ -131,8 +137,9 @@ function useTabs() {
     D.tabs?.forEach((x) => { if (!t.includes(x.key)) t.push(x.key); });
     if (D.ice) t.push('ice');
     if ((D.exam.mcq.length || D.exam.wr.length) && D.secs) t.push('past');
+    viewsOf(api).forEach((v) => t.push(v.key));
     return t;
-  }, [D, meta]);
+  }, [D, meta, api]);
 }
 
 function Ice() {
@@ -194,7 +201,7 @@ function Shell({ meta }: { meta: CourseMeta }) {
     <nav className="tab-bar" aria-label="Study sections"><div className="tablist" role="tablist">
       {tabs.map((t) => (
         <button key={t} className={`tab ${tab === t ? 'active' : ''}`} role="tab" aria-selected={tab === t} data-t={t} onClick={() => g.setTab(t)}>
-          <span className="ti">{tabDef(D, t)[0]}</span><span className="tl">{tabDef(D, t)[1]}<span className="x">{tabDef(D, t)[2]}</span></span>
+          <span className="ti">{tabDef(D, t, viewsOf(g.api))[0]}</span><span className="tl">{tabDef(D, t, viewsOf(g.api))[1]}<span className="x">{tabDef(D, t, viewsOf(g.api))[2]}</span></span>
         </button>))}
     </div></nav>
     <main id="main"><div id="content">
@@ -209,6 +216,7 @@ function Shell({ meta }: { meta: CourseMeta }) {
           {tab === 'cheat' && !D.tabs?.some((x) => x.key === 'cheat') && <Cheat />}
           {tab === 'ice' && <Ice />}
           {tab === 'past' && <Past />}
+          {viewsOf(g.api).map((v) => (v.key === tab ? <v.View key={v.key} /> : null))}
         </motion.div>
       </AnimatePresence>
     </div></main>
@@ -216,6 +224,7 @@ function Shell({ meta }: { meta: CourseMeta }) {
     <div id="scrim" className={g.navOpen ? 'on' : ''} onClick={() => g.setNavOpen(false)} />
     <Help dlg={dlg} />
     <WikiLayer />
+    {g.api?.Bridge && <g.api.Bridge />}
   </>);
 }
 

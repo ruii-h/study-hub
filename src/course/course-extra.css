@@ -12,6 +12,8 @@
 :root[data-course=cf][data-theme=light]{--accent:#bc4c00}
 :root[data-course=ctp][data-theme=dark]{--accent:#e3b341}
 :root[data-course=ctp][data-theme=light]{--accent:#9a6700}
+:root[data-course=dbm][data-theme=dark]{--accent:#a5b4fc}
+:root[data-course=dbm][data-theme=light]{--accent:#4f46e5}
 :root[data-course=wad1][data-theme=dark]{--accent:#ff7b9c}
 :root[data-course=wad1][data-theme=light]{--accent:#bf3f66}
 /* code fonts: IS1704 = Python editor font, IS114 = terminal font */

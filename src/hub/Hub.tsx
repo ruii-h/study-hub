@@ -33,7 +33,7 @@ function useTheme() {
 
 export default function Hub() {
   const [theme, toggle] = useTheme();
-  useEffect(() => { document.title = 'Study Hub — IS113 · IS114 · IS115 · IS210 · IS211 · IS1704'; }, []);
+  useEffect(() => { document.title = 'Study Hub — IS112 · IS113 · IS114 · IS115 · IS210 · IS211 · IS1704'; }, []);
 
   return (
     <div className="hub min-h-dvh bg-bg text-ink font-sans">

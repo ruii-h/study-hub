@@ -1,0 +1,89 @@
+/* IS112 only: theory pieces and the SQL tabs */
+.dbm { min-width: 0; }
+.dbm > * { max-width: 980px; margin-left: auto; margin-right: auto; }
+.t-section code, .dbm code { overflow-wrap: anywhere; }
+.tables-side-by-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+.tables-side-by-side > *, .t-compare > * { min-width: 0; }
+.t-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; margin: 12px 0; }
+.t-compare-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--surface); }
+.t-compare-card .t-code { margin: 8px 0 0; }
+.t-compare-label { font-weight: 700; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .5px; }
+.t-code { position: relative; }
+.copy-btn { position: absolute; top: 6px; right: 6px; min-height: 32px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface2); color: var(--muted); font: 600 var(--fs-xs) system-ui, sans-serif; cursor: pointer; }
+.t-code-body { padding-right: 76px; }
+.sql-kw, .bp-code-kw { color: var(--cy); font-weight: 700; }
+.sql-fn, .bp-code-fn { color: var(--pk); }
+.sql-str, .bp-code-str, .bp-code-ok { color: var(--gr); }
+.sql-num, .bp-code-num, .sql-alias, .sql-tbl { color: var(--ye); }
+.sql-cmt, .bp-code-cmt { color: var(--muted); font-style: italic; }
+.bp-code-bad { color: var(--red); }
+.trybar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
+.btn.try, .dbm .btn { min-height: 44px; font-size: 14px; }
+.dbm .btn:disabled { opacity: .5; cursor: default; }
+
+.bar, .stepper { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.bar .run { margin-left: auto; }
+.stepper { justify-content: space-between; margin-top: 24px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { min-height: 42px; padding: 0 14px; border: 0; background: var(--surface); color: var(--muted); font: 600 14px system-ui, sans-serif; cursor: pointer; }
+.seg button[aria-pressed=true] { background: var(--accent); color: var(--bg); }
+.q-label { color: var(--muted); font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .8px; margin-bottom: 6px; }
+.q-text { font-size: 16px; line-height: 1.7; margin-bottom: 14px; overflow-wrap: anywhere; }
+
+.sqled { display: flex; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow: hidden; height: 240px; min-height: 140px; resize: vertical; }
+.sqled-nums, .sqled textarea { margin: 0; padding: 12px 8px; font: 14px/1.6 'Cascadia Code', Consolas, 'Liberation Mono', monospace; }
+.sqled-nums { flex: none; min-width: 38px; text-align: right; color: var(--muted); background: var(--surface2); overflow: hidden; user-select: none; }
+.sqled textarea { flex: 1; min-width: 0; border: 0; resize: none; background: transparent; color: var(--text); white-space: pre; overflow: auto; tab-size: 2; }
+.hintline { color: var(--muted); font-size: var(--fs-xs); margin-top: 6px; margin-bottom: 12px; }
+@media (hover: none) { .hintline { display: none; } .sqled { margin-bottom: 12px; } }
+.solution { margin-top: 12px; }
+.solution pre, .lesson pre { max-width: 100%; overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font: 13px/1.6 'Cascadia Code', Consolas, monospace; margin: 0 0 10px; }
+.lesson { border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+.lesson p { font-size: 15px; line-height: 1.7; margin: 8px 0; }
+.lesson-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.picker { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-weight: 700; font-size: 14px; }
+.picker select { flex: 1; min-width: 0; height: 44px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); padding: 0 10px; font: inherit; font-weight: 400; }
+
+.res-title { font-size: 15px; margin-top: 20px; margin-bottom: 8px; }
+.res-note { color: var(--muted); font-size: 14px; padding: 10px 0; }
+.res-set { margin-bottom: 16px; min-width: 0; }
+.res-count { color: var(--muted); font-size: var(--fs-xs); margin-bottom: 4px; }
+.res-scroll { overflow: auto; max-height: 420px; border: 1px solid var(--border); border-radius: 8px; }
+.result-table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.result-table th, .result-table td { padding: 7px 12px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--border); }
+.result-table th { position: sticky; top: 0; background: var(--surface2); color: var(--accent); }
+.result-null { color: var(--muted); font-style: italic; }
+.result-num { font-variant-numeric: tabular-nums; }
+.success-msg, .error-msg { border: 1px solid var(--gr); border-radius: 8px; padding: 10px 12px; font-size: 14px; overflow-wrap: anywhere; }
+.error-msg { border-color: var(--red); color: var(--red); }
+.data-table { margin-bottom: 8px; }
+.data-table h2 { font-size: 16px; margin-bottom: 6px; }
+
+.cardgrid, .bp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; align-items: start; }
+.flip, .bp-card { min-width: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow: hidden; cursor: pointer; }
+@media (hover: hover) { .flip:hover, .bp-card:hover { border-color: var(--accent); } .copy-btn:hover { color: var(--text); } }
+.flip-head, .bp-card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: var(--surface2); font-weight: 700; font-size: 15px; }
+.flip-badge, .bp-flip-badge { flex: none; font-size: var(--fs-xs); color: var(--accent); border: 1px solid var(--border); border-radius: 20px; padding: 2px 9px; }
+.schema-col { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 14px; border-top: 1px solid var(--border); font-size: 14px; }
+.schema-col .cn { overflow-wrap: anywhere; }
+.schema-col .ct { margin-left: auto; color: var(--muted); font-size: var(--fs-xs); }
+.key { font-size: 11px; font-weight: 700; border-radius: 4px; padding: 1px 6px; border: 1px solid currentColor; }
+.key.pk { color: var(--ye); }
+.key.fk { color: var(--cy); }
+.schema-desc, .bp-card-desc { padding: 12px 14px 0; font-size: 14px; line-height: 1.7; margin: 0; }
+.schema-back-section { padding: 12px 14px 0; font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; color: var(--muted); }
+.dots, .bp-rules { list-style: none; margin: 0; padding: 8px 14px 14px; }
+.dots li, .bp-rules li { position: relative; padding-left: 18px; margin-top: 8px; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+.dots li::before, .bp-rules li::before { content: ''; position: absolute; left: 2px; top: .65em; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.dots li.yellow::before, .bp-rules li.yellow::before { background: var(--ye); }
+.dots li.green::before, .bp-rules li.green::before { background: var(--gr); }
+.dots li.red::before, .bp-rules li.red::before { background: var(--red); }
+.dots li.orange::before, .bp-rules li.orange::before { background: var(--orange); }
+.dots li.purple::before, .bp-rules li.purple::before { background: var(--purple); }
+.bp-section-header { grid-column: 1 / -1; font-weight: 700; font-size: 16px; margin-top: 10px; }
+.bp-card-back, .bp-card.flipped .bp-card-front { display: none; }
+.bp-card.flipped .bp-card-back { display: block; }
+.bp-card.flipped { grid-column: 1 / -1; }
+.bp-code-block { margin: 10px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.bp-code-label { padding: 6px 10px; background: var(--surface2); font-size: var(--fs-xs); font-weight: 700; }
+.bp-code-body { padding: 10px; white-space: pre; overflow-x: auto; font: 13px/1.6 'Cascadia Code', Consolas, monospace; }
