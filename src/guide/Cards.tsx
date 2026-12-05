@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 import { cardChap, lessonNo, shuffle, useG } from './state';
-import { flipTiming } from './motion';
+import FlipCard from '../ui/FlipCard';
 import { breakAny } from './paragraphs';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -16,19 +15,12 @@ function ChapterSelect() {
   </>);
 }
 
-/** One flashcard: squeeze to the centre, swap the face, open again. A tiny state machine means exactly one flip per click. */
 function Card({ c, i }: { c: { t: string; d: string; f: string }; i: number }) {
   const g = useG();
-  const [back, setBack] = useState(false);
-  const [phase, setPhase] = useState<'idle' | 'close' | 'open'>('idle');
   const known = !!g.K[i];
-  const flip = () => { if (phase === 'idle') setPhase('close'); };
   return (
-    <motion.div className={`bp-card ${known ? 'known' : ''}`} role="button" tabIndex={0} aria-label={`Flashcard: ${c.t.replace(/<[^>]+>/g, '')}. Press Enter to flip.`}
-      onClick={flip} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } }}
-      animate={{ scaleX: phase === 'close' ? 0 : 1 }} whileHover={{ y: -3 }} transition={{ duration: phase === 'close' ? flipTiming.close : flipTiming.open, ease: 'easeInOut' }}
-      onAnimationComplete={() => { if (phase === 'close') { setBack((b) => !b); setPhase('open'); } else if (phase === 'open') setPhase('idle'); }}>
-      {back ? (<>
+    <FlipCard className={`bp-card ${known ? 'known' : ''}`} aria-label={`Flashcard: ${c.t.replace(/<[^>]+>/g, '')}. Press Enter to flip.`}>
+      {(back) => back ? (<>
         <div className="bp-card-header bp-card-back"><div className="bp-card-header-title" dangerouslySetInnerHTML={{ __html: c.t }} /><span className="bp-flip-badge">Definition</span></div>
         <div className="fc-b" dangerouslySetInnerHTML={{ __html: breakAny(c.d) }} />
         <div style={{ padding: '0 16px 12px' }}><button className="btn ghost" onClick={(e) => { e.stopPropagation(); g.patch('K', (k) => ({ ...k, [i]: k[i] ? 0 : 1 })); }}>{known ? '✓ Known (undo)' : 'Mark as known'}</button></div>
@@ -36,7 +28,7 @@ function Card({ c, i }: { c: { t: string; d: string; f: string }; i: number }) {
         <div className="bp-card-header"><div className="bp-card-header-title" dangerouslySetInnerHTML={{ __html: c.t }} /><span className="bp-flip-badge">Term · {g.wiki.wlRefLabel(c.f, c)}</span></div>
         <div className="fc-b" style={{ color: 'var(--muted)', fontStyle: 'italic' }}>Tap to reveal the definition…</div>
       </>)}
-    </motion.div>
+    </FlipCard>
   );
 }
 

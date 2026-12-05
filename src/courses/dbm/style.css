@@ -25,12 +25,9 @@
 .sq { flex: 1; min-width: 0; min-height: 0; height: 100%; display: flex; flex-direction: column; overflow-y: auto; }
 .sq kbd, .sq pre, .sqled-nums, .sqled textarea { font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', monospace; }
 
-.sq-btn { flex: none; min-height: 32px; padding: 4px 12px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--muted); font: 600 13px system-ui, sans-serif; cursor: pointer; }
-.sq-btn.run { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; padding-inline: 16px; }
-.sq-btn.run-all { margin-left: auto; background: var(--green); border-color: var(--green); color: var(--bg); font-weight: 700; }
-.sq-btn.theory { color: var(--purple); border-color: var(--purple); }
-.sq-btn.showing { color: var(--yellow); border-color: var(--yellow); }
-.sq-btn:disabled { opacity: .5; cursor: default; }
+.sq .btn, .sq-data .btn { flex: none; }
+.sq .run-all { margin-left: auto; }
+.sq .theory { color: var(--purple) !important; }
 
 .sq-tabs { flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 10px 16px 0; background: var(--surface); border-bottom: 1px solid var(--border); }
 .sq-cats { flex: 1; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; }
@@ -53,7 +50,7 @@
 .q-text { font-size: 15px; line-height: 1.65; overflow-wrap: anywhere; }
 
 .sq-strip { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 40px; padding: 5px 12px; background: var(--surface2); border-bottom: 1px solid var(--border); font-size: 13px; }
-.sq-strip select { min-width: 0; max-width: 260px; flex: 1 1 140px; height: 32px; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: 13px system-ui, sans-serif; }
+.sq-strip select { min-width: 0; max-width: 280px; flex: 1 1 160px; font-size: 13px; }
 .sq-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 auto; }
 .sq-hint { color: var(--muted); font-size: 12px; }
 .sq kbd { display: inline-block; padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); font-size: 11px; }
@@ -105,20 +102,20 @@
 .success-msg, .error-msg { border: 1px solid var(--gr); border-radius: 8px; padding: 10px 12px; font-size: 14px; overflow-wrap: anywhere; }
 .error-msg { border-color: var(--red); color: var(--red); }
 
-.sq-data > section, .sq-data > .sq-btn { max-width: 1200px; margin-inline: auto; }
+.sq-data > section, .sq-data > .btn { max-width: 1200px; margin-inline: auto; }
 .sq-data > section { margin-bottom: 26px; }
 .sq-data h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--accent); font-size: 15px; }
 .data-rows { color: var(--muted); font-size: 12px; font-weight: 400; }
 .sq-data .res-count { display: none; }
-.sq-data > .sq-btn { display: block; }
+.sq-data > .btn { display: flex; }
 
 .sq-schema > *, .sq-best > * { max-width: 1200px; margin-inline: auto; }
 .masonry { display: flex; align-items: flex-start; gap: 16px; }
 .masonry-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.flip, .bp-card { min-width: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); overflow: hidden; cursor: pointer; }
+.flip, .bp-card { min-width: 0; min-height: 0 !important; /* beats the flashcard minimum height: no blank space under short tables */ border: 1px solid var(--border); background: var(--surface); overflow: hidden; cursor: pointer; }
 @media (hover: hover) {
   .flip:hover, .bp-card:hover { border-color: var(--muted); }
-  .copy-btn:hover, .sq-btn:not(.run, .run-all, .theory, .showing):hover, .sq-cats button:hover, .sq-mode button:hover { color: var(--text); }
+  .copy-btn:hover, .sq-cats button:hover, .sq-mode button:hover { color: var(--text); }
   .sq-list button:hover { background: var(--surface2); }
   .sq-list button[aria-current]:hover { color: var(--accent); }
   .sq-handle:hover { background: var(--accent); }
@@ -164,8 +161,7 @@
   .sq-main .sq-results { flex: 1 0 200px; }
 }
 @media (max-width: 860px), (pointer: coarse) {
-  .sq-btn, .sq-cats button, .sq-mode button, .sq-list button { min-height: 44px; }
-  .sq-btn { min-width: 44px; }
-  .sq-strip select { height: 44px; }
+  .sq .btn, .sq-data .btn, .sq-cats button, .sq-mode button, .sq-list button, .sq-strip select { min-height: 44px; }
+  .sq .btn { min-width: 44px; }
   .sq-handle { height: 18px; }
 }

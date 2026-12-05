@@ -1,6 +1,9 @@
 // The five SQL tabs: Browse Data, Schema, Practice Questions, Best Practices and Playground.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { useG } from '../../guide/state';
+import { enter, fade, riseSwap, slideX } from '../../guide/motion';
+import FlipCard from '../../ui/FlipCard';
 import type { CourseView } from '../../guide/Guide';
 import { SideGroup, SideHeader, SideItem } from '../../ui/SideNav';
 import { BEST_PRACTICES, LESSONS, PQ_CATS, PRACTICE_QUESTIONS, SCHEMA, SCHEMA_NOTES } from './content.js';
@@ -88,7 +91,7 @@ function BrowseData() {
           {rows ? <ResultTable set={rows} label="" /> : <div className="res-note">This table was dropped. Reset the database to restore it.</div>}
         </section>
       ))}
-      {db && <button type="button" className="sq-btn" onClick={resetDb}>↺ Reset DB</button>}
+      {db && <ResetButton />}
     </div>
   );
 }
@@ -117,30 +120,28 @@ function Masonry({ min, items }: { min: number; items: { key: string; size: numb
   return <div ref={ref} className="masonry">{cols.map((c, i) => <div key={i} className="masonry-col">{c.nodes}</div>)}</div>;
 }
 
-const pressKey = (f: () => void) => (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } };
-
 function SchemaCard({ t }: { t: Table }) {
-  const [back, setBack] = useState(false);
   const n = NOTES[t.name] ?? {};
   const list = (title: string, items?: Item[]) => !!items?.length && (<>
     <div className="schema-back-section">{title}</div>
     <ul className="dots">{items.map((x, i) => <li key={i} className={x.color || undefined} dangerouslySetInnerHTML={{ __html: x.text }} />)}</ul>
   </>);
-  const flip = () => setBack(!back);
   return (
-    <div className="flip" role="button" tabIndex={0} aria-pressed={back} onClick={flip} onKeyDown={pressKey(flip)}>
-      <div className="flip-head"><span><span aria-hidden="true">{t.icon}</span> {t.name}</span><span className="flip-badge">{back ? '← Columns' : 'Explain →'}</span></div>
-      {back ? (<div>
-        {n.desc && <p className="schema-desc" dangerouslySetInnerHTML={{ __html: n.desc }} />}
-        {list('Relationships', n.relationships)}
-        {list('Key rules', n.rules)}
-      </div>) : t.cols.map((c) => (
-        <div key={c.name} className="schema-col">
-          <span className="cn">{c.name}{c.pk && <b className="pk"> PK</b>}{c.fk && <span className="fk"> →{c.fk}</span>}</span>
-          <span className="ct">{c.type}</span>
-        </div>
-      ))}
-    </div>
+    <FlipCard className="bp-card flip">
+      {(back) => (<>
+        <div className="flip-head"><span><span aria-hidden="true">{t.icon}</span> {t.name}</span><span className="flip-badge">{back ? '← Columns' : 'Explain →'}</span></div>
+        {back ? (<div>
+          {n.desc && <p className="schema-desc" dangerouslySetInnerHTML={{ __html: n.desc }} />}
+          {list('Relationships', n.relationships)}
+          {list('Key rules', n.rules)}
+        </div>) : t.cols.map((c) => (
+          <div key={c.name} className="schema-col">
+            <span className="cn">{c.name}{c.pk && <b className="pk"> PK</b>}{c.fk && <span className="fk"> →{c.fk}</span>}</span>
+            <span className="ct">{c.type}</span>
+          </div>
+        ))}
+      </>)}
+    </FlipCard>
   );
 }
 
@@ -152,24 +153,21 @@ function Schema() {
   );
 }
 
-type BpSection = { title: string; cards: { html: string; size: number }[] };
+type BpSection = { title: string; cards: { front: string; back: string; size: number }[] };
 function bpSections(): BpSection[] {
   const doc = new DOMParser().parseFromString((BEST_PRACTICES as string).replace(/examples →/g, 'Examples →').replace(/← back/g, '← Back').replace(/ style="display:none"/g, ''), 'text/html');
   const out: BpSection[] = [];
   doc.querySelectorAll('.bp-section-header, .bp-card').forEach((el) => {
     if (el.classList.contains('bp-section-header')) { out.push({ title: el.textContent!.trim(), cards: [] }); return; }
     if (!out.length) out.push({ title: '', cards: [] });
-    out[out.length - 1].cards.push({ html: el.innerHTML, size: (el.querySelector('.bp-card-front')?.textContent?.length ?? 200) + 150 });
+    out[out.length - 1].cards.push({ front: el.querySelector('.bp-card-front')!.innerHTML, back: el.querySelector('.bp-card-back')!.innerHTML, size: (el.querySelector('.bp-card-front')?.textContent?.length ?? 200) + 150 });
   });
   return out;
 }
 
-function BpCard({ html }: { html: string }) {
-  const [back, setBack] = useState(false);
-  const inner = useMemo(() => ({ __html: html }), [html]);
-  const flip = () => { if (!window.getSelection()?.toString()) setBack((b) => !b); };
-  return <div className={back ? 'bp-card flipped' : 'bp-card'} role="button" tabIndex={0} aria-pressed={back} onClick={flip} onKeyDown={pressKey(flip)} dangerouslySetInnerHTML={inner} />;
-}
+const BpCard = ({ front, back }: { front: string; back: string }) => (
+  <FlipCard className="bp-card">{(turned) => <div dangerouslySetInnerHTML={{ __html: turned ? back : front }} />}</FlipCard>
+);
 
 function BestPractices() {
   const sections = useMemo(bpSections, []);
@@ -179,7 +177,7 @@ function BestPractices() {
       {sections.map((s, i) => (
         <section key={i}>
           {s.title && <h2 className="bp-section-header">{s.title}</h2>}
-          <Masonry min={340} items={s.cards.map((c, j) => ({ key: String(j), size: c.size, node: <BpCard html={c.html} /> }))} />
+          <Masonry min={340} items={s.cards.map((c, j) => ({ key: String(j), size: c.size, node: <BpCard front={c.front} back={c.back} /> }))} />
         </section>
       ))}
     </div>
@@ -206,13 +204,25 @@ function Editor({ value, onChange, onRun, label }: { value: string; onChange: (v
   );
 }
 
+/** Reset DB, saying so for a moment once it has happened. */
+function ResetButton({ onReset }: { onReset?: () => void }) {
+  const [done, setDone] = useState(false);
+  useEffect(() => { if (!done) return; const t = setTimeout(() => setDone(false), 1500); return () => clearTimeout(t); }, [done]);
+  return <button type="button" className="btn ghost sm" onClick={() => { resetDb(); onReset?.(); setDone(true); }}>{done ? '✓ Done' : '↺ Reset DB'}</button>;
+}
+
+const runs = new WeakMap<Outcome, number>();
+let runCount = 0;
+/** A new number for every run, so each new result animates in. */
+const runId = (o: Outcome) => { if (!runs.has(o)) runs.set(o, ++runCount); return runs.get(o)!; };
+
 /** The Results strip and the table(s) under it. */
 function ResultsPanel({ out, error, loading, hint }: { out: Outcome | null; error: string; loading: boolean; hint: React.ReactNode }) {
   const last = out?.sets[out.sets.length - 1];
   return (<>
     <div className="sq-strip"><b>Results</b>{last && <span className="sq-count">{last.values.length} row{last.values.length === 1 ? '' : 's'}</span>}</div>
     <div className="sq-results" aria-live="polite" tabIndex={0}>
-      {loading ? <Loading error={error} /> : out ? <Results out={out} hint="" /> : <div className="sq-empty">{hint}</div>}
+      {loading ? <Loading error={error} /> : out ? <motion.div key={runId(out)} {...enter(riseSwap)}><Results out={out} hint="" /></motion.div> : <div className="sq-empty">{hint}</div>}
     </div>
   </>);
 }
@@ -234,19 +244,19 @@ function Playground() {
     <div className="dbm sq">
       {lesson && (
         <div className={ui.panel ? 'sq-lesson' : 'sq-lesson closed'} tabIndex={0}>
-          <div className="sq-lesson-head"><p>{ui.panel ? lesson.desc : 'About this example'}</p><button type="button" className="sq-btn" aria-expanded={ui.panel} onClick={() => set({ panel: !ui.panel })}>{ui.panel ? '▲ Hide' : '▼ Show'}</button></div>
-          {ui.panel && <pre tabIndex={0}>{lesson.tip}</pre>}
+          <div className="sq-lesson-head"><p>{ui.panel ? lesson.desc : 'About this example'}</p><button type="button" className="btn ghost sm" aria-expanded={ui.panel} onClick={() => set({ panel: !ui.panel })}>{ui.panel ? '▲ Hide' : '▼ Show'}</button></div>
+          {ui.panel && <motion.pre key={ui.lesson} tabIndex={0} {...enter(fade)}>{lesson.tip}</motion.pre>}
         </div>
       )}
       <div className="sq-strip">
-        {ui.back > 0 && <button type="button" className="sq-btn theory" onClick={() => { const n = ui.back; set({ back: 0 }); g.openChapter(n); }}>← Back to Theory</button>}
-        <button type="button" className="sq-btn" onClick={() => { resetDb(); set({ playOut: null }); }}>↺ Reset DB</button>
+        {ui.back > 0 && <button type="button" className="btn ghost sm theory" onClick={() => { const n = ui.back; set({ back: 0 }); g.openChapter(n); }}>← Back to Theory</button>}
+        <ResetButton onReset={() => set({ playOut: null })} />
         <select aria-label="Example" value={ui.lesson} onChange={(e) => { const i = +e.target.value; set({ lesson: i, play: i < 0 ? '' : EXAMPLES[i].query, panel: true, playOut: null, back: 0 }); }}>
           <option value={-1}>Blank editor</option>
           {EXAMPLES.map((l, i) => <option key={i} value={i}>{l.title}</option>)}
         </select>
         <EditorTitle />
-        <button type="button" className="sq-btn run-all" disabled={!db} onClick={() => go(ui.play, true)}>▶ Run All</button>
+        <button type="button" className="btn go sm run-all" disabled={!db} onClick={() => go(ui.play, true)}>▶ Run All</button>
       </div>
       <div ref={box} className="sq-play-editor" style={{ height }}>
         <Editor label="SQL editor" value={ui.play} onChange={(v) => set({ play: v })} onRun={go} />
@@ -316,36 +326,40 @@ function Practice() {
       </div>
       <div className="sq-body">
         <div ref={side} className="sq-list" role="navigation" aria-label="Questions">
+          <motion.div key={ui.cat} {...enter(slideX)}>
           {list.map((x, i) => (
             <button key={i} type="button" aria-current={ui.q === i ? 'true' : undefined} onClick={() => pick(ui.cat, i)}>
               <b>{String(i + 1).padStart(2, '0')}</b><span dangerouslySetInnerHTML={{ __html: x.q }} />
             </button>
           ))}
+          </motion.div>
         </div>
         <div ref={main} className="sq-main">
           <div className="sq-question">
+            <motion.div key={ui.cat + '-' + ui.q} {...enter(slideX)}>
             <div className="q-label">Question {ui.q + 1} of {list.length} — {CATS[ui.cat]}</div>
             <div className="q-text" dangerouslySetInnerHTML={{ __html: q.q }} />
+            </motion.div>
           </div>
           <div className="sq-strip">
-            <button type="button" className="sq-btn" onClick={() => { resetDb(); set({ qOut: null }); }}>↺ Reset DB</button>
+            <ResetButton onReset={() => set({ qOut: null })} />
             <EditorTitle />
           </div>
           <div className="sq-q-editor"><Editor label="Your answer" value={ui.sql} onChange={(v) => set({ sql: v })} onRun={go} /></div>
           <div className="sq-toolbar">
-            <button type="button" className="sq-btn run" disabled={!db} onClick={() => go(ui.sql, true)}>▶ Run</button>
-            <button type="button" className={ui.sol ? 'sq-btn showing' : 'sq-btn'} aria-expanded={ui.sol} onClick={() => set({ sol: !ui.sol })}>{ui.sol ? 'Hide Solution' : 'Show Solution'}</button>
+            <button type="button" className="btn sm" disabled={!db} onClick={() => go(ui.sql, true)}>▶ Run</button>
+            <button type="button" className="btn ghost sm" aria-expanded={ui.sol} onClick={() => set({ sol: !ui.sol })}>{ui.sol ? 'Hide Solution' : 'Show Solution'}</button>
             <span className="sq-hint">Ctrl+Enter to run</span>
             <span className="sq-step">
-              <button type="button" className="sq-btn" aria-label="Previous question" disabled={ui.cat === 0 && ui.q === 0} onClick={() => step(-1)}>‹</button>
-              <button type="button" className="sq-btn" aria-label="Next question" disabled={ui.cat === CATS.length - 1 && ui.q === list.length - 1} onClick={() => step(1)}>›</button>
+              <button type="button" className="btn ghost sm" aria-label="Previous question" disabled={ui.cat === 0 && ui.q === 0} onClick={() => step(-1)}>‹</button>
+              <button type="button" className="btn ghost sm" aria-label="Next question" disabled={ui.cat === CATS.length - 1 && ui.q === list.length - 1} onClick={() => step(1)}>›</button>
             </span>
           </div>
           {ui.sol && (
-            <div className="sq-solution">
-              <div className="sq-sol-head"><b>✦ Solution</b><button type="button" className="sq-btn" disabled={!db} onClick={() => set({ sql: q.sol, qOut: run(q.sol, true) })}>▶ Run solution</button></div>
+            <motion.div className="sq-solution" {...enter(fade)}>
+              <div className="sq-sol-head"><b>✦ Solution</b><button type="button" className="btn ghost sm" disabled={!db} onClick={() => set({ sql: q.sol, qOut: run(q.sol, true) })}>▶ Run solution</button></div>
               <pre tabIndex={0}>{q.sol}</pre>
-            </div>
+            </motion.div>
           )}
           <ResultsPanel out={ui.qOut} error={error} loading={!db} hint="Run a query to see results" />
         </div>
