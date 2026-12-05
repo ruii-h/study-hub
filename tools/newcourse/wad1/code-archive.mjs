@@ -4,86 +4,42 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { CTX } from './context.mjs';
 
 const SRC = path.join(import.meta.dirname, 'code-src.json');
 const WEEKS = [1, 2, 3, 4, 5, 9, 10, 11];
 
-// [title, task]  (task only for exercises, in our own words)
+// titles; the context for each item is in context.mjs
 const E = {
   1: {
     example: ['HTML Structure, Text and Lists', 'Relative Links and Images', 'Relative and Root Paths', 'Jumping to an id', 'Tables', 'Form Controls'],
-    exercise: [
-      ['Headings and Paragraphs', 'Complete the page with a heading and a paragraph.'],
-      ['Emphasised Text', 'Complete the page using headings, paragraphs and strong text.'],
-      ['Images, Links and Jumps', 'Show two dogs with 200 by 200 images, with links that jump to each name.'],
-      ['Timetable', 'Build your timetable as a table, trying colspan and rowspan.'],
-      ['Registration Form', 'Collect names, email, password, gender (radios) and game interests (checkboxes).'],
-      ['Feedback Form', 'Collect a title, name, feedback type (drop-down) and comments, each with a label.'],
-    ],
+    exercise: ['Headings and Paragraphs', 'Emphasised Text', 'Images, Links and Jumps', 'Timetable', 'Registration Form', 'Feedback Form'],
   },
   2: {
-    exercise: [
-      ['Object References', 'Say what each variable holds after the original array and object are changed.'],
-      ['Comparisons', 'Evaluate a list of comparisons and conversions and check them against your guesses.'],
-      ['Calculator', 'Build a simple calculator that handles bad input.'],
-      ['Finding a Person', 'Loop through an array, find "The Chosen One" and log the name and age.'],
-      ['Palindrome Check', 'Check whether the entered text is a palindrome, ignoring spaces.'],
-      ['Your Own forEach', 'Write a function that applies a function to every item of an array.', 'The file shows two ways of writing each function side by side. Keep only one of each when you run it: declaring the same name twice is an error.'],
-    ],
+    exercise: ['Object References', 'Comparisons', 'Calculator', 'Finding a Person', 'Palindrome Check', 'Functions as Parameters'],
   },
   3: {
-    exercise: {
-      7: ['Named Exports', 'Export two functions from one module and use both in app.js.'],
-      8: ['A Single Main Export', 'Export log as the main export and also expose warn.'],
-      9: ['Renaming and Whole-Module Import', 'Import one function under a new name, and also import the whole module.'],
-      10: ['Combining Modules', 'Use three modules together to calculate and format a result.'],
-    },
+    exercise: { 7: 'Named Exports', 8: 'A Single Main Export', 9: 'Renaming and Whole-Module Import', 10: 'Combining Modules' },
   },
   4: {
     example: ['Node HTTP Server', 'npm Packages and Scripts', 'Express Server', 'Serving Static Files', 'Basic Routing', 'Express Router', 'Text Input with GET', 'Radio Buttons with POST', 'Drop-down with Redirect', 'Validating Checkboxes'],
-    exercise: [
-      ['Installing nodemon', 'Initialise a project, install nodemon and start the server through an npm script.'],
-      ['Cafe Pages and Routes', 'Serve a static menu page with links to two routes.'],
-      ['Form with Multiple Inputs', 'Process a registration form with several fields.'],
-      ['Server-Side Validation', 'Report missing fields instead of accepting the form.'],
-    ],
+    exercise: ['Installing nodemon', 'Cafe Pages and Routes', 'Form with Multiple Inputs', 'Server-Side Validation'],
   },
   5: {
     example: ['Separate Form and Process Routes', 'One Route for Form and Result', 'Form Handling with EJS', 'Validation and Display with EJS', 'Options from an Array', 'Options from an Object'],
-    exercise: [
-      ['Course Registration with Template Literals', 'Build a course drop-down form that validates the choice.'],
-      ['Course Registration with EJS', 'Move the form to EJS, add Full Time / Part Time radios and validate both.'],
-      ['Country and Capital Lookup', 'Tick countries and show their capitals.'],
-    ],
+    exercise: ['Course Registration with Template Literals', 'Course Registration with EJS', 'Country and Capital Lookup'],
   },
   9: {
     example: ['Displaying JSON Data', 'Writing Form Data to a File', 'Reading and Displaying a File', 'The Same App in MVC'],
-    exercise: [
-      ['Five API Requests', 'Fetch five pieces of advice and show them in a numbered table.'],
-      ['File-Based Blog', 'Save blog posts to a JSON file and show the newest first.'],
-      ['Blog in MVC', 'Split the blog into routes, controller, model and view.'],
-    ],
+    exercise: ['Five API Requests', 'File-Based Blog', 'Blog in MVC'],
   },
   10: {
     example: ['Connecting to MongoDB', 'Reading All Books'],
-    exercise: [
-      ['Searching by ISBN', 'Find one book by ISBN, or say it was not found.'],
-      ['Adding a Book', 'Create a book from a form and report failures such as a repeated ISBN.'],
-      ['Updating a Book', 'Edit the rating and price of an existing book.'],
-      ['Deleting a Book', 'Confirm, then delete a book.'],
-    ],
+    exercise: ['Searching by ISBN', 'Adding a Book', 'Updating a Book', 'Deleting a Book'],
   },
   11: {
-    example: ['Setting Up Sessions', 'Reading and Destroying a Session', 'Sessions in MVC', 'Hashing with bcrypt', 'Login with Middleware', 'Environment Variables'],
-    exercise: [
-      ['Page Visit Counter', 'Count visits to /stats in the session.'],
-      ['Registration', 'Register a user, then redirect to login (or back on failure).'],
-      ['Login', 'Check the credentials and redirect to the profile.'],
-      ['Sessions after Login', 'Remember the logged-in user in the session.'],
-      ['Admin Page by Role', 'Send admins to their own profile page.'],
-      ['Protecting Routes', 'Use middleware so only the right users reach each page.'],
-      ['Logout', 'Destroy the session and return to login.'],
-    ],
+    example: ['Page Visit Counter with Sessions', 'Destroying a Session', 'Saving Form Data to MongoDB', 'Checking Objects in the Session', 'Middleware for Authorization', 'Hashing and Comparing'],
+    exercise: ['Page Visit Counter', 'Registration', 'Login', 'Protecting the Profile', 'Admin Page by Role', 'Logout', 'Hashing Passwords'],
   },
 };
 const WEEK_NOTE = {
@@ -130,13 +86,17 @@ export function addArchive(D) {
     ns.push(n);
     const mine = items.filter((x) => x.wk === wk);
     const html = mine.map((x, k) => {
-      const info = x.kind === 'example' ? [E[wk].example?.[x.n - 1]] : (Array.isArray(E[wk].exercise) ? E[wk].exercise[x.n - 1] : E[wk].exercise[x.n]);
-      if (!info || !info[0]) throw new Error(`no title for week ${wk} ${x.kind} ${x.n}`);
-      const [title, task, note] = info;
+      const ex = x.kind === 'example';
+      const title = ex ? E[wk].example?.[x.n - 1] : (Array.isArray(E[wk].exercise) ? E[wk].exercise[x.n - 1] : E[wk].exercise[x.n]);
+      const ctx = ex ? CTX[wk].example?.[x.n - 1] : CTX[wk].exercise[x.n];
+      if (!title || !ctx) throw new Error(`no title or context for week ${wk} ${x.kind} ${x.n}`);
+      const [page, text, ...points] = ctx;
+      const box = `<div class="t-callout info"><p><strong>${ex ? 'What it shows' : 'The task'}</strong> · <em>Week ${wk} Slides, page ${page}</em></p><p>${text}</p>${points.length ? `<ul>${points.map((p) => `<li>${p}</li>`).join('')}</ul>` : ''}</div>`;
+      const note = wk === 2 && !ex && x.n === 6 ? 'The file shows two ways of writing each function side by side. Keep only one of each when you run it: declaring the same name twice is an error.' : '';
       const name = `Week ${wk} ${x.kind === 'example' ? 'Example' : 'Ex'} ${x.n}`;
       const id = `c-w${wk}-${x.kind}${x.n}`;
       const files = x.files.map(([f, code]) => `<div class="t-code filecode"><div class="t-code-header"><span>${LANG[f.split('.').pop()]}</span><strong class="ft">${f.split('/').pop()}</strong><code class="fp">wk${wk}/${x.kind}${x.n}/${f}</code></div><div class="t-code-body" tabindex="0">${esc(code)}</div></div>`).join('');
-      return `<div class="t-section reveal" id="${id}"><div aria-level="2" class="t-h2" role="heading"><span class="t-num">${dn}.${k + 1}</span>${name}: ${esc(title)}</div>${task ? `<p>${esc(task)}</p>` : ''}${note ? `<div class="t-callout warn"><p>${esc(note)}</p></div>` : ''}${files}</div>`;
+      return `<div class="t-section reveal" id="${id}"><div aria-level="2" class="t-h2" role="heading"><span class="t-num">${dn}.${k + 1}</span>${name}: ${esc(title)}</div>${box}${note ? `<div class="t-callout warn"><p>${esc(note)}</p></div>` : ''}${files}</div>`;
     }).join('');
     const count = (k) => mine.filter((x) => x.kind === k).length;
     const blurb = [count('example') && `${count('example')} examples`, count('exercise') && `${count('exercise')} exercises`].filter(Boolean).join(' and ') + ' with their full source.';
