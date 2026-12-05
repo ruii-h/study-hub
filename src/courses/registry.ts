@@ -43,6 +43,12 @@ export const COURSES: CourseMeta[] = [
     tabs: ['Theory', 'Practice', 'Flashcards', 'Cheat-sheet'],
   },
   {
+    id: 'ctp', code: 'IS1704', short: 'IS1704', title: 'Computational Thinking & Programming',
+    blurb: 'Python from variables to dictionaries: functions, loops, lists, tuples, files, scope and computational efficiency, with past exam papers.',
+    storageKey: 'ctp1_', accent: ['#e3b341', '#9a6700'],
+    tabs: ['Theory', 'Practice', 'Flashcards', 'ICE', 'Past Year Papers'],
+  },
+  {
     id: 'bpas', code: 'IS210', short: 'IS210', title: 'Business Process Analysis & Solutioning',
     blurb: 'Business-IT alignment, BPMN, static and dynamic analysis, requirements, blueprints and process innovation.',
     storageKey: 'bpas4_', unit: 'Module', accent: ['#3fb950', '#1a7f37'],
@@ -53,12 +59,6 @@ export const COURSES: CourseMeta[] = [
     blurb: 'Design thinking, prototyping, interaction models, evaluation, experiments and human-AI interaction.',
     storageKey: 'idp6_', accent: ['#bc8cff', '#8250df'],
     tabs: ['Theory', 'Practice', 'Flashcards', 'Cheat-sheet', 'Past Exam'],
-  },
-  {
-    id: 'ctp', code: 'IS1704', short: 'IS1704', title: 'Computational Thinking & Programming',
-    blurb: 'Python from variables to dictionaries: functions, loops, lists, tuples, files, scope and computational efficiency, with past exam papers.',
-    storageKey: 'ctp1_', accent: ['#e3b341', '#9a6700'],
-    tabs: ['Theory', 'Practice', 'Flashcards', 'ICE', 'Past Year Papers'],
   },
   {
     id: 'wad2', code: 'IS216', short: 'IS216', title: 'Web Application Development 2',
@@ -80,10 +80,10 @@ export const loaders: Record<CourseId, () => Promise<Loaded>> = {
     return { ...mod.current(), css: css.default, live: mod.current, subscribe: mod.onSchema };
   },
   wad1: async () => {
-    const [D, css, run] = await Promise.all([import('./wad1/data.json'), import('./wad1/style.css?inline'), import('./wad2/run')]);
+    const [D, css, run, map] = await Promise.all([import('./wad1/data.json'), import('./wad1/style.css?inline'), import('./wad2/run'), import('./wad1/skeleton')]);
     let stop = () => {};
     const disposeViz = () => { stop(); stop = () => {}; };
-    return { D: D.default, css: css.default, api: { mountViz: (root: HTMLElement, chapter: string) => { disposeViz(); stop = run.mountRun(root, chapter); }, disposeViz } }; // Run & edit under the plain HTML pages of Weeks 1 to 3
+    return { D: D.default, css: css.default, api: { views: map.VIEWS, mountViz: (root: HTMLElement, chapter: string) => { disposeViz(); stop = run.mountRun(root, chapter); }, disposeViz } }; // Run & edit under the plain HTML pages of Weeks 1 to 3
   },
   cf: async () => { const [D, css] = await Promise.all([import('./cf/data.json'), import('./cf/style.css?inline')]); return { D: D.default, css: css.default }; },
   algo: async () => {

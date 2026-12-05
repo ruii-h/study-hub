@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MotionConfig, animate, motion, useReducedMotion } from 'framer-motion';
+import { MotionConfig, motion } from 'framer-motion';
 import lessonIds from 'virtual:lesson-ids';
 import { COURSES, type CourseMeta } from '../courses/registry';
 import Scene from './scenes';
@@ -43,18 +43,6 @@ function useTheme() {
   return [theme, () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))] as const;
 }
 
-/** A number that counts up when the page opens. */
-function CountUp({ to }: { to: number }) {
-  const still = useReducedMotion();
-  const [n, setN] = useState(still ? to : 0);
-  useEffect(() => {
-    if (still) { setN(to); return; }
-    const run = animate(0, to, { duration: 1.1, ease: 'easeOut', onUpdate: (v) => setN(Math.round(v)) });
-    return () => run.stop();
-  }, [to, still]);
-  return <>{n}</>;
-}
-
 /** The card leans towards the mouse and a light follows it (mouse only: touch never moves it). */
 const lean = (e: React.PointerEvent<HTMLElement>) => {
   if (e.pointerType !== 'mouse') return;
@@ -65,22 +53,20 @@ const lean = (e: React.PointerEvent<HTMLElement>) => {
 };
 const settle = (e: React.PointerEvent<HTMLElement>) => { e.currentTarget.style.removeProperty('--rx'); e.currentTarget.style.removeProperty('--ry'); };
 
-const TITLE = ['What', 'are', 'you', 'studying', 'today?'];
+const TITLE = ['Finals', 'are', 'coming.', 'Come', 'ready.'];
 
 export default function Hub() {
   const [theme, toggle] = useTheme();
-  useEffect(() => { document.title = `Study Hub — ${COURSES.map((c) => c.code).join(' · ')}`; }, []);
+  useEffect(() => { document.title = `LastLap — ${COURSES.map((c) => c.code).join(' · ')}`; }, []);
   const accent = (c: CourseMeta) => ({ ['--card-accent' as string]: theme === 'dark' ? c.accent[0] : c.accent[1] });
   const all = COURSES.map((c) => ({ c, p: progress(c) }));
-  const read = all.reduce((a, x) => a + x.p.read, 0);
-  const total = all.reduce((a, x) => a + x.p.total, 0);
   const last = COURSES.find((c) => c.id === localStorage.getItem('studyhub_last'));
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="hub min-h-dvh bg-bg text-ink font-sans">
         <header className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-4 sm:px-6">
-          <div className="text-lg font-bold tracking-tight">Study<span className="text-accent">Hub</span></div>
+          <div className="text-lg font-bold tracking-tight">Last<span className="text-accent">Lap</span></div>
           <button onClick={toggle} className="ml-auto min-h-11 cursor-pointer rounded-full border border-line bg-surface px-4 text-sm text-ink transition hover:border-accent" aria-label="Switch between light and dark mode">
             {theme === 'dark' ? 'Light mode' : 'Dark mode'}
           </button>
@@ -90,29 +76,19 @@ export default function Hub() {
           <h1 className="hub-title m-0 text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl">
             {TITLE.map((w, i) => (
               <motion.span key={w} className="word" initial={{ opacity: 0, y: 28, rotate: 3 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 20, delay: i * 0.07 }}>
-                {w === 'studying' ? <span className="key">{w}</span> : w}
+                {w === 'ready.' ? <span className="key">{w}</span> : w}
               </motion.span>
             ))}
           </h1>
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
             <p className="mb-0 mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-              Read the notes, test yourself, and run the code. Your progress stays in this browser.
+              Notes, quizzes and practice papers for every course. Pick one and take the next chapter.
             </p>
             {last && (
               <div className="mt-6" style={accent(last)}>
                 <Link to={`/${last.id}`} className="hub-btn">Continue {last.code} <span aria-hidden>→</span></Link>
               </div>
             )}
-            <div className="mt-6 max-w-xl">
-              <div className="hub-track">
-                {all.map(({ c, p }, i) => (
-                  <Link key={c.id} to={`/${c.id}`} style={accent(c)} title={`${c.code}: ${p.read} of ${p.total} read`} aria-label={`${c.code}: ${p.read} of ${p.total} read`}>
-                    <i><motion.b initial={{ width: 0 }} animate={{ width: `${p.pct}%` }} transition={{ delay: 0.6 + i * 0.08, duration: 0.8, ease: 'easeOut' }} /></i>
-                  </Link>
-                ))}
-              </div>
-              <p className="m-0 text-sm text-muted"><b className="text-ink"><CountUp to={read} /></b> of {total} chapters read across all courses</p>
-            </div>
           </motion.div>
 
           <ul className="m-0 mt-7 grid list-none gap-5 p-0 sm:grid-cols-2 xl:grid-cols-4">

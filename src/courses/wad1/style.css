@@ -1,1 +1,44 @@
 /* course-specific rules only; shared rules live in src/course/ */
+
+/* MVC Map tab */
+.pane.mvc { width:100%; min-width:0; box-sizing:border-box; }
+.mvc-in { width:100%; max-width:860px; margin-inline:auto; min-width:0; }
+.mvc-in > * { min-width:0; max-width:100%; }
+.mvc h2 { font-size:20px; margin:18px 0 10px; color:var(--ink); }
+.mvc h3 { font-size:16px; margin:20px 0 8px; color:var(--ink); }
+.mvc h2 code { color:var(--accent); }
+.mvc-say { margin:0 0 12px; line-height:1.65; color:var(--ink); }
+.mvc-pick, .mvc-links div, .mvc-uses div, .mvc-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.mvc-pick button, .mvc-chip { font:inherit; font-size:13px; min-height:44px; padding:6px 14px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--ink); cursor:pointer; max-width:100%; text-align:left; }
+.mvc-pick button[aria-pressed=true] { border-color:var(--accent); color:var(--accent); font-weight:700; }
+.mvc-chip { font-family:ui-monospace,Consolas,monospace; font-size:12.5px; overflow-wrap:anywhere; }
+.mvc-path { list-style:none; display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:6px; margin:0 0 14px; padding:0; }
+.mvc-path li { min-width:0; display:flex; }
+.mvc-path button { position:relative; flex:1; min-width:0; min-height:52px; display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:6px 10px; font:inherit; font-size:12.5px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--muted); cursor:pointer; }
+.mvc-path button.done { border-bottom-color:var(--accent); color:var(--ink); }
+.mvc-path button[aria-current] { color:var(--ink); font-weight:700; }
+.mvc-path i { position:absolute; inset:-1px; border:2px solid var(--accent); border-radius:10px; background:color-mix(in srgb,var(--accent) 14%,transparent); pointer-events:none; }
+.mvc-path small { color:var(--accent); }
+.mvc-code { margin:0 0 14px; border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--surface); min-width:0; }
+.mvc-code figcaption { padding:9px 14px; border-bottom:1px solid var(--border); font:700 12.5px ui-monospace,Consolas,monospace; color:var(--accent); overflow-wrap:anywhere; }
+.mvc pre { margin:0; padding:10px 0; max-width:100%; overflow:auto; font:12.5px/1.7 ui-monospace,Consolas,monospace; color:var(--ink); }
+.mvc-code pre { position:relative; max-height:min(52vh,460px); }
+.mvc-code pre code { display:block; width:max-content; min-width:100%; }
+.mvc-code pre span { display:block; padding:0 14px; border-left:3px solid transparent; opacity:.62; transition:background .3s, opacity .3s, border-color .3s; }
+.mvc-code pre span.on { opacity:1; border-left-color:var(--accent); background:color-mix(in srgb,var(--accent) 16%,transparent); }
+.mvc-end { margin:0 0 12px; padding:10px 14px; border-left:3px solid var(--accent); color:var(--ink); }
+.mvc-row { justify-content:space-between; margin-bottom:12px; }
+.mvc-row .btn { min-height:44px; }
+.mvc-row .btn:disabled { opacity:.4; cursor:default; }
+.mvc-card { margin:0 0 14px; padding:0 14px 4px; border:1px solid var(--border); border-radius:12px; background:var(--surface); }
+.mvc-pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:10px; }
+.mvc-pair > div { min-width:0; }
+.mvc-pair b { font-size:12.5px; color:var(--muted); }
+.mvc-pair pre { margin-top:4px; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--bg); }
+.mvc-card p { color:var(--muted); line-height:1.6; }
+.mvc-uses { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+.mvc-uses li { display:grid; gap:6px; padding:10px 12px; border:1px solid var(--border); border-radius:12px; }
+.mvc-uses li > .mvc-chip { justify-self:start; border-color:var(--accent); }
+.mvc-uses span, .mvc-links span { font-size:12.5px; color:var(--muted); }
+.mvc-links { display:grid; gap:8px; margin-bottom:12px; }
+@media (hover:hover) { .mvc-pick button:hover, .mvc-path button:hover, .mvc-chip:hover { border-color:var(--accent); } }

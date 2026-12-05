@@ -11,12 +11,6 @@
 .hub-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 12px; background: var(--card-accent); color: var(--bg); font-weight: 700; text-decoration: none; }
 .hub-btn span { transition: transform .2s; }
 
-/* one segment per course, filled as far as you have read */
-.hub-track { display: flex; gap: 4px; }
-.hub-track a { flex: 1; min-width: 0; padding: 18px 0; text-decoration: none; color: var(--muted); }
-.hub-track i { display: block; height: 8px; border-radius: 8px; overflow: hidden; background: var(--surface3); transition: transform .2s; }
-.hub-track b { display: block; height: 100%; background: var(--card-accent); border-radius: 8px; }
-
 .course-card { --px: 50%; --py: 0%; position: relative; display: flex; flex-direction: column; width: 100%; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); color: var(--text); text-decoration: none;
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px)); transition: transform .18s ease-out, border-color .2s, box-shadow .25s; }
 .course-card:focus-visible { outline: 2px solid var(--card-accent); outline-offset: 3px; --lift: -6px; border-color: var(--card-accent); }
@@ -61,8 +55,6 @@
   .course-card:hover::after { opacity: 1; }
   .course-card:hover .course-cta span:last-child { background: var(--card-accent); color: var(--bg); transform: translateX(4px); }
   .hub-btn:hover span { transform: translateX(5px); }
-  .hub-track a:hover i { transform: scaleY(1.8); }
-  .hub-track a:hover { color: var(--card-accent); }
 }
 @media (prefers-reduced-motion: reduce) {
   .scene *, .hub-title .key::after { animation: none !important; }
