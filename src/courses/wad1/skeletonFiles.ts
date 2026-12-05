@@ -262,53 +262,53 @@ exports.findMembersByClub = (clubId) => {
 };
 
 /** One step of a request: where it is, which lines are doing the work (matched by text), and what happens. */
-export type Step = { file: FileId; mark: string[]; say: string };
+export type Step = { file: FileId; mark: string[]; say: string; carry: string };
 export type Trace = { key: string; title: string; start: string; end: string; steps: Step[] };
 
 export const TRACES: Trace[] = [
   {
     key: 'list', title: 'View all clubs', start: 'GET /clubs', end: 'The browser receives an HTML table of clubs.',
     steps: [
-      { file: 'server', mark: ['require("./routes/club-routes")', 'server.use("/clubs"'], say: 'The URL starts with /clubs, so server.js hands the request to the club router.' },
-      { file: 'routes', mark: ['router.get("/", '], say: 'What is left of the URL is /. This line picks the controller function.' },
-      { file: 'controller', mark: ['await Club.getAllClubs()'], say: 'The controller does not query the database itself. It asks the model.' },
-      { file: 'club', mark: ['exports.getAllClubs', 'return Club.find();'], say: 'The model runs the query and returns every club.' },
-      { file: 'controller', mark: ['res.render("club-list"'], say: 'Back in the controller: render the view and pass it the clubs.' },
-      { file: 'list', mark: ['clubs.length', 'for (let i', 'clubs[i]'], say: 'EJS loops over clubs and builds the HTML.' },
+      { file: 'server', mark: ['require("./routes/club-routes")', 'server.use("/clubs"'], say: 'The URL starts with /clubs, so server.js hands the request to the club router.', carry: 'GET /clubs' },
+      { file: 'routes', mark: ['router.get("/", '], say: 'What is left of the URL is /. This line picks the controller function.', carry: 'the request, with "/clubs" already matched' },
+      { file: 'controller', mark: ['await Club.getAllClubs()'], say: 'The controller does not query the database itself. It asks the model.', carry: 'call showClubs(req, res)' },
+      { file: 'club', mark: ['exports.getAllClubs', 'return Club.find();'], say: 'The model runs the query and returns every club.', carry: 'call getAllClubs()' },
+      { file: 'controller', mark: ['res.render("club-list"'], say: 'Back in the controller: render the view and pass it the clubs.', carry: 'an array of club documents' },
+      { file: 'list', mark: ['clubs.length', 'for (let i', 'clubs[i]'], say: 'EJS loops over clubs and builds the HTML.', carry: '{ clubs }' },
     ],
   },
   {
     key: 'detail', title: 'View one club', start: 'GET /clubs/:id', end: 'The page shows the club, its members and the right button.',
     steps: [
-      { file: 'server', mark: ['server.use("/clubs"'], say: 'Same router, because the URL still starts with /clubs.' },
-      { file: 'routes', mark: ['router.get("/:id"'], say: ':id captures that part of the URL into req.params.id.' },
-      { file: 'controller', mark: ['await Club.findById(req.params.id)', 'await User.findMembersByClub'], say: 'One controller can use two models: the club, then the users who joined it.' },
-      { file: 'club', mark: ['exports.findById', 'return Club.findById(id);'], say: 'The club model fetches one club.' },
-      { file: 'user', mark: ['exports.findMembersByClub', 'return User.find({ clubs'], say: 'The user model finds everyone whose clubs array holds this id.' },
-      { file: 'controller', mark: ['res.render("club-detail"'], say: 'Three values go to the view. userId and role are already there through res.locals.' },
-      { file: 'detail', mark: ['club.name', 'if (userId)', 'if (isMember)', 'members'], say: 'The view decides what to show.' },
+      { file: 'server', mark: ['server.use("/clubs"'], say: 'Same router, because the URL still starts with /clubs.', carry: 'GET /clubs/<an id>' },
+      { file: 'routes', mark: ['router.get("/:id"'], say: ':id captures that part of the URL into req.params.id.', carry: 'the request, with "/clubs" already matched' },
+      { file: 'controller', mark: ['await Club.findById(req.params.id)', 'await User.findMembersByClub'], say: 'One controller can use two models: the club, then the users who joined it.', carry: 'req.params.id' },
+      { file: 'club', mark: ['exports.findById', 'return Club.findById(id);'], say: 'The club model fetches one club.', carry: 'the id' },
+      { file: 'user', mark: ['exports.findMembersByClub', 'return User.find({ clubs'], say: 'The user model finds everyone whose clubs array holds this id.', carry: 'the id again' },
+      { file: 'controller', mark: ['res.render("club-detail"'], say: 'Three values go to the view. userId and role are already there through res.locals.', carry: '{ club, members, isMember }' },
+      { file: 'detail', mark: ['club.name', 'if (userId)', 'if (isMember)', 'members'], say: 'The view decides what to show.', carry: 'locals used to build the page' },
     ],
   },
   {
     key: 'form', title: 'Open the create form', start: 'GET /clubs/create', end: 'An admin sees an empty form. Anyone else is redirected.',
     steps: [
-      { file: 'server', mark: ['server.use(session', 'res.locals', 'server.use("/clubs"'], say: 'The session is loaded first, so later code knows who is asking.' },
-      { file: 'routes', mark: ['router.get("/create"'], say: 'Two functions on one route. They run left to right.' },
-      { file: 'auth', mark: ['exports.isAdmin', 'req.session.role', 'res.redirect', 'next();                                      //'], say: 'The guard redirects, or calls next() to reach the controller.' },
-      { file: 'controller', mark: ['exports.showCreateClub', 'res.render("club-create", { msg: "" })'], say: 'Nothing to fetch. Render the form with an empty message.' },
-      { file: 'create', mark: ['<form action', 'name="'], say: 'The form will POST to /clubs/create.' },
+      { file: 'server', mark: ['server.use(session', 'res.locals', 'server.use("/clubs"'], say: 'The session is loaded first, so later code knows who is asking.', carry: 'GET /clubs/create' },
+      { file: 'routes', mark: ['router.get("/create"'], say: 'Two functions on one route. They run left to right.', carry: 'the request plus req.session' },
+      { file: 'auth', mark: ['exports.isAdmin', 'req.session.role', 'res.redirect', 'next();                                      //'], say: 'The guard redirects, or calls next() to reach the controller.', carry: 'req and res' },
+      { file: 'controller', mark: ['exports.showCreateClub', 'res.render("club-create", { msg: "" })'], say: 'Nothing to fetch. Render the form with an empty message.', carry: 'next()' },
+      { file: 'create', mark: ['<form action', 'name="'], say: 'The form will POST to /clubs/create.', carry: '{ msg: "" }' },
     ],
   },
   {
     key: 'save', title: 'Save a new club', start: 'POST /clubs/create', end: 'The redirect makes a new GET /clubs/:id, so refreshing does not submit twice.',
     steps: [
-      { file: 'create', mark: ['<form action', 'name="', 'type="submit"'], say: 'The admin presses Create Club. The fields travel in the request body.' },
-      { file: 'server', mark: ['express.urlencoded', 'server.use("/clubs"'], say: 'urlencoded turns the body into req.body before any route sees it.' },
-      { file: 'routes', mark: ['router.post("/create"'], say: 'Same URL as the form, different method, so a different handler.' },
-      { file: 'auth', mark: ['exports.isAdmin', 'next();                                      //'], say: 'Guard the POST too: anyone can send a request without opening the form.' },
-      { file: 'controller', mark: ['await Club.createClub', 'req.body.', 'req.session.userId'], say: 'Build the object from req.body and the session, and pass it to the model.' },
-      { file: 'club', mark: ['const clubSchema', 'enum:', 'exports.createClub', 'return Club.create(data);'], say: 'The schema checks the data, then the document is inserted.' },
-      { file: 'controller', mark: ['res.redirect("/clubs/" + club._id)'], say: 'Redirect to the new club. On failure the form is rendered again with a message.' },
+      { file: 'create', mark: ['<form action', 'name="', 'type="submit"'], say: 'The admin presses Create Club. The fields travel in the request body.', carry: 'the admin clicks submit' },
+      { file: 'server', mark: ['express.urlencoded', 'server.use("/clubs"'], say: 'urlencoded turns the body into req.body before any route sees it.', carry: 'POST body: name, description, commitmentLevel' },
+      { file: 'routes', mark: ['router.post("/create"'], say: 'Same URL as the form, different method, so a different handler.', carry: 'req.body, now filled in' },
+      { file: 'auth', mark: ['exports.isAdmin', 'next();                                      //'], say: 'Guard the POST too: anyone can send a request without opening the form.', carry: 'req, still carrying session and body' },
+      { file: 'controller', mark: ['await Club.createClub', 'req.body.', 'req.session.userId'], say: 'Build the object from req.body and the session, and pass it to the model.', carry: 'next()' },
+      { file: 'club', mark: ['const clubSchema', 'enum:', 'exports.createClub', 'return Club.create(data);'], say: 'The schema checks the data, then the document is inserted.', carry: 'a plain object of club fields' },
+      { file: 'controller', mark: ['res.redirect("/clubs/" + club._id)'], say: 'Redirect to the new club. On failure the form is rendered again with a message.', carry: 'the saved club, with its new _id' },
     ],
   },
 ];

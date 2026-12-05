@@ -37,7 +37,6 @@ export default function CourseApp() {
     style.textContent = '@layer legacy {\n' + baseCss + '\n' + (meta.id === 'bpas' ? '' : defaultCss) + '\n' + ready.css + '\n}\n' + extraCss;
     document.head.appendChild(style);
     document.documentElement.dataset.course = meta.id;
-    try { localStorage.setItem('studyhub_last', meta.id); } catch { /* the landing page's Continue button is optional */ }
     const prevTitle = document.title;
     document.title = `${meta.code} ${meta.title} — Study Guide`;
     return () => {

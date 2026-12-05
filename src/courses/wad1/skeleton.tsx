@@ -1,15 +1,15 @@
 // IS113 "MVC Map" tab: follow a request through the folders, see how files import each other, and open any file.
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { motion } from 'framer-motion';
 import { useG } from '../../guide/state';
 import { enter, riseSwap } from '../../guide/motion';
 import type { CourseView } from '../../guide/Guide';
 import { SideColumn, SideGroup, SideHeader, SideItem } from '../../ui/SideNav';
-import { FILES, TRACES, type FileId, type SkelFile } from './skeletonFiles';
+import { FILES, TRACES, type FileId, type SkelFile, type Step } from './skeletonFiles';
 
 // which page is open, shared by the side list and the pane
-type Page = { kind: 'trace'; key: string; step: number } | { kind: 'wiring' } | { kind: 'file'; id: FileId };
-let page: Page = { kind: 'trace', key: 'list', step: 0 };
+type Page = { kind: 'home' } | { kind: 'trace'; key: string; step: number } | { kind: 'wiring' } | { kind: 'file'; id: FileId };
+let page: Page = { kind: 'home' };
 const subs = new Set<() => void>();
 const go = (p: Page) => { page = p; subs.forEach((f) => f()); };
 const usePage = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => page);
@@ -24,6 +24,9 @@ function Nav() {
   const open = (next: Page) => { go(next); g.setNavOpen(false); };
   return (<>
     <SideHeader>MVC map</SideHeader>
+    <SideGroup title="Start here">
+      <SideItem ico="🗺️" title="How the pieces fit" raw on={p.kind === 'home'} onClick={() => open({ kind: 'home' })} />
+    </SideGroup>
     <SideGroup title="Follow a request">
       {TRACES.map((t) => <SideItem key={t.key} ico="➡️" title={t.title} raw on={p.kind === 'trace' && p.key === t.key} onClick={() => open({ kind: 'trace', key: t.key, step: 0 })} />)}
     </SideGroup>
@@ -36,29 +39,60 @@ function Nav() {
   </>);
 }
 
-/** A file's code with the working lines lit; the box scrolls itself to the first of them. */
+/** A file's code with the working lines lit. In a trace only those parts are shown, unless the whole file is asked for. */
 function Code({ file, mark }: { file: SkelFile; mark?: string[] }) {
-  const box = useRef<HTMLPreElement>(null);
+  const [whole, setWhole] = useState(false);
   const lines = file.code.split('\n');
   const lit = (l: string) => (mark ? mark.some((m) => l.includes(m)) : LINK.test(l));
-  useEffect(() => {
-    const el = box.current, first = el?.querySelector<HTMLElement>('.on');
-    if (el && first && mark) el.scrollTo({ top: first.offsetTop - 48, behavior: 'smooth' });
-    else el?.scrollTo({ top: 0 });
-  }, [file, mark]);
+  const near = (i: number) => !mark || whole || [i - 1, i, i + 1].some((k) => lines[k] !== undefined && lit(lines[k]));
   return (
     <figure className="mvc-code">
-      <figcaption>{file.path}</figcaption>
-      <pre ref={box} tabIndex={0}><code>{lines.map((l, i) => <span key={i} className={lit(l) ? 'on' : undefined}>{l || ' '}</span>)}</code></pre>
+      <figcaption><span>{file.path}</span>{mark && <button type="button" onClick={() => setWhole(!whole)}>{whole ? 'Only these lines' : 'Whole file'}</button>}</figcaption>
+      <pre tabIndex={0}><code>{lines.map((l, i) => near(i) ? <span key={i} className={lit(l) ? 'on' : undefined}>{l || ' '}</span> : near(i - 1) ? <span key={i} className="gap">…</span> : null)}</code></pre>
     </figure>
   );
 }
 
 const Chip = ({ id }: { id: FileId }) => <button type="button" className="mvc-chip" onClick={() => go({ kind: 'file', id })}>{FILES[id].path}</button>;
 
+type Part = 'browser' | 'server' | 'routes' | 'middleware' | 'controllers' | 'models' | 'views';
+const PARTS: [Part, string, string][] = [
+  ['browser', 'Browser', 'Sends the request and shows the page that comes back.'],
+  ['server', 'server.js', 'Sets up everything once and sends each URL prefix to a router.'],
+  ['routes', 'Routes', 'Match a method and URL to a controller function.'],
+  ['middleware', 'Middleware', 'Checks the request on the way: call next() or redirect.'],
+  ['controllers', 'Controllers', 'The decision maker: read req, ask models, render a view.'],
+  ['models', 'Models', 'The only code that reads or writes MongoDB.'],
+  ['views', 'Views', 'EJS pages built from whatever the controller passes in.'],
+];
+const partOf = (id: FileId) => (FILES[id].folder || 'server') as Part;
+
+/** The app drawn once, in the order a request travels. Parts light up as the request reaches them. */
+function Diagram({ at, from, steps, onPick }: { at: Part; from?: Part; steps: Step[]; onPick: (i: number) => void }) {
+  return (
+    <div className="mvc-map">
+      {PARTS.map(([part, label]) => {
+        const mine = steps.map((s, i) => [s, i] as const).filter(([s]) => partOf(s.file) === part);
+        const files = [...new Set(mine.map(([s]) => name(s.file)))].join(', ');
+        const used = part === 'browser' || mine.length > 0;
+        return (
+          <button key={part} type="button" disabled={!mine.length} className={`m-${part}${used ? '' : ' off'}${part === from ? ' from' : ''}`} aria-current={part === at ? 'step' : undefined} onClick={() => onPick(mine[0][1])}>
+            <b>{label}</b>
+            <small>{part === 'browser' ? 'you' : used ? files : 'not used here'}</small>
+            {!!mine.length && <em>{mine.map(([, i]) => i + 1).join(' · ')}</em>}
+          </button>);
+      })}
+    </div>
+  );
+}
+
 function TracePage({ k, step }: { k: string; step: number }) {
   const t = TRACES.find((x) => x.key === k)!;
-  const s = t.steps[step], last = step === t.steps.length - 1;
+  const done = step === t.steps.length; // one extra step: the answer arrives back at the browser
+  const s = done ? undefined : t.steps[step];
+  const at: Part = s ? partOf(s.file) : 'browser';
+  const from: Part = step ? partOf(t.steps[step - 1].file) : 'browser';
+  const label = (p: Part) => PARTS.find((x) => x[0] === p)![1];
   const set = (n: number) => go({ kind: 'trace', key: k, step: n });
   const nextTrace = TRACES[(TRACES.indexOf(t) + 1) % TRACES.length];
   return (<>
@@ -66,21 +100,38 @@ function TracePage({ k, step }: { k: string; step: number }) {
       {TRACES.map((x) => <button key={x.key} type="button" aria-pressed={x.key === k} onClick={() => go({ kind: 'trace', key: x.key, step: 0 })}>{x.title}</button>)}
     </div>
     <h2><code>{t.start}</code></h2>
-    <ol className="mvc-path">
-      {t.steps.map((x, i) => (
-        <li key={i}><button type="button" aria-current={i === step ? 'step' : undefined} className={i < step ? 'done' : undefined} onClick={() => set(i)}>
-          {i === step && <motion.i layoutId="mvc-here" aria-hidden="true" />}<small>{i + 1}</small><span>{FILES[x.file].folder || 'server.js'}</span>
-        </button></li>))}
-    </ol>
-    <motion.div key={`${k}-${step}`} {...enter(riseSwap)}><p className="mvc-say">{s.say}</p></motion.div>
-    <Code file={FILES[s.file]} mark={s.mark} />
-    {last && <p className="mvc-end">{t.end}</p>}
-    <div className="mvc-row">
-      <button type="button" className="btn ghost" disabled={!step} onClick={() => set(step - 1)}>Back</button>
-      {last
-        ? <button type="button" className="btn" onClick={() => go({ kind: 'trace', key: nextTrace.key, step: 0 })}>Next request</button>
-        : <button type="button" className="btn" onClick={() => set(step + 1)}>Next step</button>}
+    <div className="mvc-cols">
+      <Diagram at={at} from={from === at ? undefined : from} steps={t.steps} onPick={set} />
+      <div className="mvc-detail">
+        <motion.div key={`say-${k}-${step}`} {...enter(riseSwap)}>
+          <p className="mvc-move"><span>Step {step + 1} of {t.steps.length + 1}</span><b>{label(from)} → {label(at)}</b></p>
+          {s && <p className="mvc-carry">Passed along: <code>{s.carry}</code></p>}
+          <p className="mvc-say">{s ? s.say : t.end}</p>
+        </motion.div>
+        <div className="mvc-row">
+          <button type="button" className="btn ghost" disabled={!step} onClick={() => set(step - 1)}>Back</button>
+          {done
+            ? <button type="button" className="btn" onClick={() => go({ kind: 'trace', key: nextTrace.key, step: 0 })}>Next request</button>
+            : <button type="button" className="btn" onClick={() => set(step + 1)}>Next step</button>}
+        </div>
+        {s && <Code key={`code-${k}-${step}`} file={FILES[s.file]} mark={s.mark} />}
+      </div>
     </div>
+  </>);
+}
+
+function Home() {
+  return (<>
+    <h2>How the pieces fit</h2>
+    <p className="mvc-say">A request travels down this list, and the page travels back up to the browser. Each part has one job.</p>
+    <ol className="mvc-jobs">
+      {PARTS.map(([part, label, job]) => (
+        <li key={part}>
+          <div><b>{label}</b><p>{job}</p></div>
+          <div>{IDS.filter((id) => part !== 'browser' && partOf(id) === part).map((id) => <Chip key={id} id={id} />)}</div>
+        </li>))}
+    </ol>
+    <button type="button" className="btn mvc-start" onClick={() => go({ kind: 'trace', key: TRACES[0].key, step: 0 })}>Follow a request</button>
   </>);
 }
 
@@ -135,7 +186,7 @@ function Skeleton() {
     <SideColumn label="MVC map"><Nav /></SideColumn>
     <div className="pane mvc" ref={pane} tabIndex={0}>
       <div className="mvc-in">
-        {p.kind === 'trace' ? <TracePage k={p.key} step={p.step} /> : p.kind === 'wiring' ? <Wiring /> : <FilePage id={p.id} />}
+        {p.kind === 'home' ? <Home /> : p.kind === 'trace' ? <TracePage k={p.key} step={p.step} /> : p.kind === 'wiring' ? <Wiring /> : <FilePage id={p.id} />}
       </div>
     </div>
   </>);

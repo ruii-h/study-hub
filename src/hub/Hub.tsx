@@ -53,20 +53,19 @@ const lean = (e: React.PointerEvent<HTMLElement>) => {
 };
 const settle = (e: React.PointerEvent<HTMLElement>) => { e.currentTarget.style.removeProperty('--rx'); e.currentTarget.style.removeProperty('--ry'); };
 
-const TITLE = ['Finals', 'are', 'coming.', 'Come', 'ready.'];
+const TITLE = ['Pick', 'a', 'course.'];
 
 export default function Hub() {
   const [theme, toggle] = useTheme();
-  useEffect(() => { document.title = `LastLap — ${COURSES.map((c) => c.code).join(' · ')}`; }, []);
+  useEffect(() => { document.title = `Recap — ${COURSES.map((c) => c.code).join(' · ')}`; }, []);
   const accent = (c: CourseMeta) => ({ ['--card-accent' as string]: theme === 'dark' ? c.accent[0] : c.accent[1] });
   const all = COURSES.map((c) => ({ c, p: progress(c) }));
-  const last = COURSES.find((c) => c.id === localStorage.getItem('studyhub_last'));
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="hub min-h-dvh bg-bg text-ink font-sans">
         <header className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-4 sm:px-6">
-          <div className="text-lg font-bold tracking-tight">Last<span className="text-accent">Lap</span></div>
+          <div className="text-lg font-bold tracking-tight">Re<span className="text-accent">cap</span></div>
           <button onClick={toggle} className="ml-auto min-h-11 cursor-pointer rounded-full border border-line bg-surface px-4 text-sm text-ink transition hover:border-accent" aria-label="Switch between light and dark mode">
             {theme === 'dark' ? 'Light mode' : 'Dark mode'}
           </button>
@@ -76,19 +75,14 @@ export default function Hub() {
           <h1 className="hub-title m-0 text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl">
             {TITLE.map((w, i) => (
               <motion.span key={w} className="word" initial={{ opacity: 0, y: 28, rotate: 3 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 20, delay: i * 0.07 }}>
-                {w === 'ready.' ? <span className="key">{w}</span> : w}
+                {w === 'course.' ? <span className="key">{w}</span> : w}
               </motion.span>
             ))}
           </h1>
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
-            <p className="mb-0 mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-              Notes, quizzes and practice papers for every course. Pick one and take the next chapter.
+            <p className="mb-0 mt-4 text-base leading-relaxed text-muted sm:text-lg">
+              Notes, quizzes and practice papers.
             </p>
-            {last && (
-              <div className="mt-6" style={accent(last)}>
-                <Link to={`/${last.id}`} className="hub-btn">Continue {last.code} <span aria-hidden>→</span></Link>
-              </div>
-            )}
           </motion.div>
 
           <ul className="m-0 mt-7 grid list-none gap-5 p-0 sm:grid-cols-2 xl:grid-cols-4">
@@ -101,7 +95,7 @@ export default function Hub() {
                   <div className="flex flex-1 flex-col p-5">
                     <div className="text-3xl font-extrabold tracking-tight text-card-accent">{c.code}</div>
                     <h2 className="m-0 mt-1 text-base font-semibold leading-snug">{c.title}</h2>
-                    <p className="mb-0 mt-2 line-clamp-3 text-sm leading-relaxed text-muted">{c.blurb}</p>
+                    <p className="mb-0 mt-2 text-sm leading-relaxed text-muted">{c.blurb}</p>
                     <div className="mt-auto pt-5">
                       <div className="mb-1.5 text-xs text-muted">{p.read} / {p.total} {(c.unit || 'chapter').toLowerCase()}s read</div>
                       <div className="h-1.5 overflow-hidden rounded-full bg-surface3">
@@ -109,7 +103,7 @@ export default function Hub() {
                       </div>
                       <div className="course-cta">
                         <span>{p.read === 0 ? 'Start studying' : p.read === p.total ? 'Revise again' : 'Keep going'}</span>
-                        <span aria-hidden>→</span>
+                        <span aria-hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
                       </div>
                     </div>
                   </div>

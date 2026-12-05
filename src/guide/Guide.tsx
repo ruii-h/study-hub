@@ -180,7 +180,8 @@ function Shell({ meta }: { meta: CourseMeta }) {
     [list, ...list.querySelectorAll('.tab')].forEach((e) => o.observe(e));
     return () => o.disconnect();
   }, [tab, tabs]);
-  const nRead = D.lessons.filter((l) => V[l.n]).length; // never counts chapters that no longer exist
+  const chapters = D.lessons.filter((l) => g.tabOf(l.n) === 'theory'); // what the Theory tab lists
+  const nRead = chapters.filter((l) => V[l.n]).length;
   const toggleTheme = () => g.patch('ST', (o) => ({ ...o, theme: theme === 'light' ? 'dark' : 'light' }));
   useEffect(() => {
     const fit = () => document.documentElement.style.setProperty('--app-h', Math.round(window.visualViewport ? window.visualViewport.height * window.visualViewport.scale : innerHeight) + 'px');
@@ -205,16 +206,16 @@ function Shell({ meta }: { meta: CourseMeta }) {
     <header className="top"><div className="topbar">
       <button id="menu" aria-label="Open menu" aria-expanded={g.navOpen} onClick={() => g.setNavOpen(!g.navOpen)}>☰</button>
       <a className="hubback" href="#/" aria-label="Back to all courses" title="All courses">⌂</a><div className="logo">{meta.code}<span>Study</span></div>
-      <div className="badge">{D.lessons.length} {unitOf(meta).toUpperCase()}S</div><div className="course">{meta.code} {meta.title}</div>
+      <div className="badge">{chapters.length} {unitOf(meta).toUpperCase()}S</div><div className="course">{meta.code} {meta.title}</div>
       <Search />
       <div className="topbar-right">
         {g.api?.TopAction && <g.api.TopAction />}
         <button id="theme" onClick={toggleTheme} aria-label="Switch between light and dark mode">{theme === 'light' ? <><span className="ti">🌙</span><span className="tx"> Dark</span></> : <><span className="ti">☀️</span><span className="tx"> Light</span></>}</button>
         <button id="helpbtn" aria-label="Help and keyboard shortcuts" onClick={() => dlg.current?.showModal()}>?</button>
-        <div className="status-dot" aria-hidden="true" /><div className="status-text" id="stat" aria-live="polite">{nRead} / {D.lessons.length} read</div>
+        <div className="status-dot" aria-hidden="true" /><div className="status-text" id="stat" aria-live="polite">{nRead} / {chapters.length} read</div>
       </div>
     </div>
-    <div id="pbar" role="progressbar" aria-label={`${unitOf(meta)}s read`} aria-valuemin={0} aria-valuemax={D.lessons.length} aria-valuenow={nRead}><i style={{ width: `${(nRead / D.lessons.length) * 100}%` }} /></div></header>
+    <div id="pbar" role="progressbar" aria-label={`${unitOf(meta)}s read`} aria-valuemin={0} aria-valuemax={chapters.length} aria-valuenow={nRead}><i style={{ width: `${(nRead / chapters.length) * 100}%` }} /></div></header>
     <nav className="tab-bar" aria-label="Study sections"><div className="tablist" role="tablist" ref={tablist}>
       {tabs.map((t) => (
         <button key={t} className={`tab ${tab === t ? 'active' : ''}`} role="tab" aria-selected={tab === t} data-t={t} onClick={() => g.setTab(t)}>

@@ -18,7 +18,10 @@ export default function lessonIds() {
         const file = path.join(courses, c.name, 'data.json');
         if (!c.isDirectory() || !fs.existsSync(file)) continue;
         this.addWatchFile(file);
-        out[c.name] = { '': JSON.parse(fs.readFileSync(file, 'utf8')).lessons.map((l) => l.n) };
+        const D = JSON.parse(fs.readFileSync(file, 'utf8'));
+        // chapters that live under another tab (Code Archive, Cheat-sheet) are not chapters to read
+        const elsewhere = new Set((D.tabs || []).flatMap((t) => t.ns || []));
+        out[c.name] = { '': D.lessons.map((l) => l.n).filter((n) => !elsewhere.has(n)) };
       }
       // IS112 builds its chapters in code, one set per choice on its switch
       const { SCHEMAS } = await import(pathToFileURL(path.join(courses, 'dbm/active.js')).href);
