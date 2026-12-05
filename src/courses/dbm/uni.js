@@ -3548,7 +3548,7 @@ WHERE c.can_teach = (SELECT MAX(can_teach) FROM counts);
   SELECT sid, semester, COUNT(DISTINCT cid) AS n
   FROM registration GROUP BY sid, semester
 )
-SELECT s.sname, c.sid
+SELECT DISTINCT s.sname, c.sid
 FROM student s JOIN counts c ON s.sid = c.sid
 WHERE c.n = (SELECT MAX(n) FROM counts);
 -- CTE computes per-student-semester count once, used twice (join + MAX)` },
@@ -3842,7 +3842,7 @@ WITH berry_courses AS (
     JOIN faculty f ON q.fid = f.fid
     WHERE f.fname = 'Berry'
 )
-SELECT f.fid, f.fname
+SELECT f.fname, f.fid
 FROM faculty f
 JOIN qualification q ON f.fid = q.fid
 WHERE q.cid IN (SELECT cid FROM berry_courses)  -- only count overlapping courses
@@ -3899,9 +3899,10 @@ WHERE e.cnt = (SELECT MAX(cnt) FROM enroll);` },
 WITH finalmarks AS (
     SELECT p.cid, p.sid,
            ROUND(SUM(p.mark * a.weight), 2) AS finalmark
-    FROM performance p
+    FROM registration r
+    JOIN performance p ON r.sid = p.sid AND r.cid = p.cid
     JOIN assessment a ON p.aid = a.aid
-    WHERE p.cid IN (SELECT DISTINCT cid FROM registration WHERE semester = 'I-2001')
+    WHERE r.semester = 'I-2001'
     GROUP BY p.cid, p.sid
 ),
 best AS (
@@ -3924,7 +3925,7 @@ WITH course_counts AS (
     FROM qualification
     GROUP BY fid
 )
-SELECT f.fid, f.fname, cc.n AS num_courses
+SELECT f.fname, f.fid, cc.n AS num_courses
 FROM faculty f
 JOIN course_counts cc ON f.fid = cc.fid
 WHERE cc.n = (SELECT MAX(n) FROM course_counts);` },

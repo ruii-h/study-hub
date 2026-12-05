@@ -413,3 +413,12 @@ details.model > .ma > :last-child { margin-bottom:0; }
 .runinner{min-height:0;overflow:hidden}
 @media (prefers-reduced-motion:reduce){.runslot,.runslot.open{transition:none}}
 }
+
+/* sliding highlight under the chosen item of every navbar (placed by src/ui/slideMark.ts) */
+.sq-list,.sq-cats,.sq-mode{position:relative}
+.slide-mark{isolation:isolate}
+.slide-mark::before{content:'';position:absolute;left:0;top:0;z-index:-1;box-sizing:border-box;width:var(--mw);height:var(--mh);transform:translate(var(--mx),var(--my));border-left:2px solid var(--cy);border-radius:0 10px 10px 0;background:rgba(103,212,245,.12);pointer-events:none}
+.slide-go::before{transition:transform .3s cubic-bezier(.4,.2,.2,1),width .3s cubic-bezier(.4,.2,.2,1),height .3s cubic-bezier(.4,.2,.2,1)}
+.sq-cats.slide-mark::before,.sq-mode.slide-mark::before{border:1px solid var(--accent);border-radius:8px}
+.slide-mark button.theory-item.active,.slide-mark button.pq-item.active,.sq-list.slide-mark button[aria-current],.sq-cats.slide-mark button[aria-selected=true],.sq-mode.slide-mark button[aria-pressed=true]{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+#nav.theory-nav{position:relative}

@@ -189,4 +189,3 @@
   .sq-schemas .full { display: none; }
   .sq-schemas .short { display: inline; }
 }
-@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }

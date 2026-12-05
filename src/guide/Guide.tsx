@@ -14,6 +14,7 @@ import Tutorials, { TutNav } from './Tutorials';
 import Mocks, { MockNav } from './Mocks';
 import { tabSwap } from './motion';
 import { watchHighlight } from '../course/highlight';
+import { watchSlideMarks } from '../ui/slideMark';
 
 const TAB_DEF: Record<string, [string, string, string]> = {
   theory: ['📖', 'Theory', ''], practice: ['🧠', 'Practice', ' Questions'], cards: ['🃏', 'Flashcards', ''],
@@ -262,5 +263,6 @@ export default function Guide({ meta, D, api }: { meta: CourseMeta; D: Data; api
     return () => { delete w.dm; delete w.loadTheory; };
   }, [meta.id]);
   useEffect(() => watchHighlight(), []); // Obsidian code colours for every code block
+  useEffect(() => watchSlideMarks(), []); // the sliding highlight in every navbar
   return <GuideProvider meta={meta} D={data} api={api}><Shell meta={meta} /></GuideProvider>;
 }
