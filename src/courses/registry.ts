@@ -10,6 +10,8 @@ export interface CourseMeta {
   cards: number;
   /** localStorage prefix used by that course's engine (kept identical to the original guides so existing progress survives) */
   storageKey: string;
+  /** For a course that records chapters read per version of its content: versions in one list share chapters, lists add up. */
+  readSets?: string[][];
   /** per-course accent colour: [dark theme, light theme] */
   accent: [string, string];
   tabs: string[];
@@ -20,8 +22,8 @@ export interface CourseMeta {
 export const COURSES: CourseMeta[] = [
   {
     id: 'dbm', code: 'IS112', short: 'IS112', title: 'Data Management',
-    blurb: 'Relational databases and MySQL: queries, joins, subqueries, DDL, stored procedures and triggers, with a SQL playground over two databases you can swap between: AdSphere and University.',
-    chapters: 45, cards: 0, storageKey: 'dbm_', accent: ['#a5b4fc', '#4f46e5'],
+    blurb: 'Relational databases and MySQL: queries, joins, subqueries, DDL, stored procedures and triggers, with a SQL playground over two databases you can swap between (AdSphere and University), plus non-SQL design and storage theory.',
+    chapters: 38, cards: 0, storageKey: 'dbm_', readSets: [['_theory'], ['_adsphere', '_uni']], accent: ['#a5b4fc', '#4f46e5'],
     tabs: ['Theory', 'Browse Data', 'Schema', 'Practice Questions', 'Best Practices', 'Playground'],
   },
   {

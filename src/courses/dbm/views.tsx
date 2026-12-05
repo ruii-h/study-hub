@@ -32,22 +32,19 @@ export function mountTheory(root: HTMLElement) {
   });
 }
 
-/** Swaps the whole course (theory, data, questions) between the schemas, cross-fading old into new. */
+/** Swaps the whole course between the two schemas and the Non-SQL theory, cross-fading old into new. */
 export function SchemaSwitch() {
-  const g = useG();
   const swap = (key: string) => {
     if (key === ACTIVE.key) return;
-    const leaving = g.tab === 'ex'; // the other schema has no Exercises tab
-    if (leaving) g.setTab('sql');
     const apply = () => flushSync(() => chooseSchema(key));
     // wait until the open tab has been saved (150ms delay)
-    setTimeout(() => { if (document.startViewTransition) document.startViewTransition(apply); else apply(); }, leaving ? 450 : 170);
+    setTimeout(() => { if (document.startViewTransition) document.startViewTransition(apply); else apply(); }, 170);
   };
   return (
     <div className="sq-schemas" role="group" aria-label="Database schema">
       {SCHEMAS.map((s) => (
-        <button key={s.key} type="button" aria-pressed={s.key === ACTIVE.key} aria-label={s.name} onClick={() => swap(s.key)}>
-          {s.key === ACTIVE.key && <i aria-hidden="true" />}<span className="full">{s.name}</span><span className="short">{s.short}</span>
+        <button key={s.key} type="button" aria-pressed={s.key === ACTIVE.key} onClick={() => swap(s.key)}>
+          {s.key === ACTIVE.key && <i aria-hidden="true" />}{s.name}
         </button>))}
     </div>
   );
@@ -404,10 +401,26 @@ const PracticeNav = () => <BankNav bank={PRACTICE} />;
 const Exercises = () => <BankPage key="ex" bank={EXERCISES!} />;
 const ExercisesNav = () => <BankNav bank={EXERCISES!} />;
 
+/** The Exercises tab on a schema without exercises: says where they are and goes there. */
+function ExercisesElsewhere() {
+  const there = SCHEMAS.find((s) => 'EXERCISES' in s.data)!;
+  const go = () => { const apply = () => flushSync(() => chooseSchema(there.key)); if (document.startViewTransition) document.startViewTransition(apply); else apply(); };
+  return (
+    <div className="pane dbm sq-elsewhere" tabIndex={0}>
+      <span aria-hidden="true">📝</span>
+      <h2>Exercises use the {there.name} database</h2>
+      <p>{ACTIVE.name} has no exercise sets. Switch to {there.name} to work through them.</p>
+      <button type="button" className="btn" onClick={go}>Switch to {there.name}</button>
+    </div>
+  );
+}
+const NoNav = () => <SideHeader>Exercises</SideHeader>;
+
 export let VIEWS: CourseView[];
 
 function load() {
   const data = ACTIVE.data as Record<string, unknown>;
+  if (!data.SCHEMA) { VIEWS = []; return; } // Non-SQL theory: the theory tab only
   TABLES = data.SCHEMA as Table[];
   NOTES = (data.SCHEMA_NOTES ?? {}) as Record<string, Note>;
   EXAMPLES = data.LESSONS as Lesson[];
@@ -422,7 +435,7 @@ function load() {
   VIEWS = [
     { key: 'data', ico: '🗃', label: 'Browse', x: ' Data', View: BrowseData },
     { key: 'schema', ico: '📐', label: 'Schema', x: '', View: Schema },
-    ...(EXERCISES ? [{ key: 'ex', ico: '📝', label: 'Exercises', x: '', View: Exercises, Nav: ExercisesNav }] : []),
+    { key: 'ex', ico: '📝', label: 'Exercises', x: '', View: EXERCISES ? Exercises : ExercisesElsewhere, Nav: EXERCISES ? ExercisesNav : NoNav },
     { key: 'sql', ico: '🧠', label: 'Practice', x: ' Questions', View: Practice, Nav: PracticeNav },
     { key: 'best', ico: '👍', label: 'Best', x: ' Practices', View: BestPractices },
     { key: 'play', ico: '⚡', label: 'Playground', x: '', View: Playground },

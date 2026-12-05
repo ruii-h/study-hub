@@ -9,7 +9,8 @@ function readJSON<T>(k: string, d: T): T {
 }
 
 function progress(c: CourseMeta) {
-  const visited = Object.keys(readJSON<Record<string, unknown>>(c.storageKey + 'visited', {})).length;
+  const read = (set: string) => Object.keys(readJSON<Record<string, unknown>>(c.storageKey + 'visited' + set, {})).length;
+  const visited = (c.readSets ?? [['']]).reduce((sum, sets) => sum + Math.max(...sets.map(read)), 0);
   const scores = readJSON<Record<string, { s: number; t: number }>>(c.storageKey + 'scores', {});
   const quizzed = Object.keys(scores).length;
   return { visited, quizzed, pct: Math.min(100, Math.round((visited / c.chapters) * 100)) };

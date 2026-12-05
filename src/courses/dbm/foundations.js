@@ -1,4 +1,4 @@
-// Theory that comes before SQL (design and storage). Both schemas show it first; edit here.
+// The Non-SQL theory (design and storage), the third choice on the schema switch; edit here.
 const sec = (h, body) => `<div class="t-section"><div class="t-h2">${h}</div>${body}</div>`;
 const p = s => `<p class="t-p">${s}</p>`;
 const ul = a => `<ul class="t-rule-list">${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
@@ -132,9 +132,13 @@ const groups = [
 ];
 
 
-const lessons = groups.flatMap(([, list]) => list);
+// each design topic reads as one long chapter made of its parts; the storage parts stay separate chapters
+const storage = groups.at(-1);
+const design = groups.slice(0, -1).map(([title, parts]) => [parts[0][0], title, parts.map((x) => x[2]).join(' '), parts.map((x) => x[3]).join('')]);
+const chapters = [['Database Design', design], [storage[0], storage[1]]];
+const lessons = chapters.flatMap(([, list]) => list);
 
-export const FOUNDATION_THEORY = groups.flatMap(([tagLabel, list]) => list.map(([, title, subtitle, html]) => ({ tag: 'purple', tagLabel, title, subtitle, html })));
+export const FOUNDATION_THEORY = lessons.map(([, title, subtitle, html]) => ({ tag: 'purple', title, subtitle, html }));
 export const FOUNDATION_ICONS = lessons.map(([icon]) => icon);
 let n = 0;
-export const FOUNDATION_GROUPS = groups.map(([t, list]) => ({ t, ns: list.map(() => ++n) }));
+export const FOUNDATION_GROUPS = chapters.map(([t, list]) => ({ t, ns: list.map(() => ++n) }));

@@ -2,7 +2,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js';
 import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
-import { onSchema } from './active.js';
+import { ACTIVE, onSchema } from './active.js';
 import { createDb, execute, splitScript } from './engine.js';
 
 let engine: Promise<SqlJsStatic> | null = null;
@@ -67,4 +67,4 @@ export const ui = fresh();
 export function set(patch: Partial<typeof ui>) { Object.assign(ui, patch); emit(); }
 
 // another schema means another database and a fresh start in every SQL tab (no emit: the screen is rebuilt right after)
-onSchema(() => { db?.close(); db = SQL ? make() : null; Object.assign(ui, fresh()); version++; });
+onSchema(() => { db?.close(); db = SQL && 'INIT_SQL' in ACTIVE.data ? make() : null; Object.assign(ui, fresh()); version++; });

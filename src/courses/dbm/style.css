@@ -171,21 +171,27 @@
 }
 
 /* the schema switch in the top bar */
+.topbar:has(.sq-schemas) .status-text { white-space: nowrap; }
 .sq-schemas { flex: none; display: flex; padding: 2px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface2); }
 .sq-schemas button { position: relative; isolation: isolate; min-height: 28px; padding: 3px 12px; border: 0; border-radius: 99px; background: none; color: var(--muted); font: 600 13px system-ui, sans-serif; cursor: pointer; }
 .sq-schemas button[aria-pressed=true] { color: var(--accent); }
 .sq-schemas i { position: absolute; inset: 0; z-index: -1; border-radius: 99px; box-shadow: 0 0 0 1px var(--accent); view-transition-name: schema-thumb; } /* ring only: while sliding it is drawn above the labels */
-.sq-schemas .short { display: none; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
 ::view-transition-group(schema-thumb) { animation-duration: .35s; }
 @media (max-width: 860px) {
-  /* the switch needs the room the course name takes */
-  .topbar:has(.sq-schemas) { gap: 6px; }
-  .topbar:has(.sq-schemas) :is(.logo, .status-dot, .status-text) { display: none; }
+  /* on a phone the switch has a row of its own under the top bar, with the full names */
+  .topbar:has(.sq-schemas) { flex-wrap: wrap; height: auto; padding-block: 6px; row-gap: 6px; }
+  .topbar:has(.sq-schemas) .topbar-right { display: contents; }
   .topbar:has(.sq-schemas) #theme { margin-right: 0; }
-  .topbar:has(.sq-schemas) .searchbox input { padding-inline: 10px; }
-  .sq-schemas { padding: 0 2px; }
-  .sq-schemas button { min-height: 40px; min-width: 38px; padding: 0 8px; }
-  .sq-schemas .full { display: none; }
-  .sq-schemas .short { display: inline; }
+  .topbar:has(.sq-schemas) :is(.logo, .status-dot, .status-text) { display: none; }
+  .topbar:has(.sq-schemas) .searchbox { flex: 1 1 0; }
+  .sq-schemas { order: 9; flex: 1 0 100%; }
+  .sq-schemas button { flex: 1; min-height: 40px; }
 }
+
+/* Exercises tab on a schema that has none */
+.sq-elsewhere { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; }
+.sq-elsewhere > span { font-size: 40px; }
+.sq-elsewhere h2, .sq-elsewhere p { margin: 0; max-width: 44ch; }
+.sq-elsewhere p { color: var(--muted); }
+.sq-elsewhere .btn { min-height: 44px; }

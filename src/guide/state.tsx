@@ -46,7 +46,7 @@ export const useG = () => useContext(C);
 export function GuideProvider({ meta, D, api, children }: { meta: CourseMeta; D: Data; api?: Record<string, any>; children: ReactNode }) {
   const KEY = meta.storageKey;
   const names = ['scores', 'visited', 'known', 'past', 'settings', 'mistakes', 'qstate', 'pastsel', 'pastwrite', 'mockans'] as const;
-  const map = { S: 'scores', V: 'visited', K: 'known', P: 'past', ST: 'settings', M: 'mistakes', QP: 'qstate', PS: 'pastsel', PW: 'pastwrite', MA: 'mockans' } as const;
+  const map = { S: 'scores', V: 'visited' + (api?.progress ?? ''), K: 'known', P: 'past', ST: 'settings', M: 'mistakes', QP: 'qstate', PS: 'pastsel', PW: 'pastwrite', MA: 'mockans' } as const;
   const [st, setSt] = useState<Record<string, Json>>(() => Object.fromEntries(Object.entries(map).map(([k, n]) => [k, read(KEY + n, {})])));
   const stRef = useRef(st); stRef.current = st;
   const timer = useRef<number>(0);
