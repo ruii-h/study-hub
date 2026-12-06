@@ -16,6 +16,7 @@ import { tabSwap } from './motion';
 import { watchHighlight } from '../course/highlight';
 import { watchSlideMarks } from '../ui/slideMark';
 import { esc } from '../ui/html';
+import { COURSE_HELP, TAB_HELP } from './help';
 
 const TAB_DEF: Record<string, [string, string, string]> = {
   theory: ['📖', 'Theory', ''], practice: ['🧠', 'Practice', ' Questions'], cards: ['🃏', 'Flashcards', ''],
@@ -76,6 +77,22 @@ export function SideList() {
   </>);
 }
 
+/** Previous / next entry of the side list of the open tab (chapters, questions, papers, files: whatever the list holds). */
+function stepSide(dir: 1 | -1) {
+  const items = [...document.querySelectorAll<HTMLButtonElement>('#mnav .theory-item')];
+  const at = items.findIndex((b) => b.classList.contains('active'));
+  const next = items[at < 0 ? (dir > 0 ? 0 : -1) : at + dir];
+  if (!next) return;
+  next.click();
+  // keep the new entry in view inside the visible list, without moving the page
+  requestAnimationFrame(() => document.querySelectorAll<HTMLElement>('.theory-nav .theory-item.active').forEach((el) => {
+    const box = el.closest<HTMLElement>('.theory-nav');
+    if (!box || !el.offsetParent || box.scrollHeight <= box.clientHeight) return;
+    const r = el.getBoundingClientRect(), c = box.getBoundingClientRect();
+    if (r.top < c.top) box.scrollTop -= c.top - r.top; else if (r.bottom > c.bottom) box.scrollTop += r.bottom - c.bottom;
+  }));
+}
+
 function Search() {
   const g = useG();
   const [q, setQ] = useState('');
@@ -109,15 +126,31 @@ function Help({ dlg }: { dlg: React.RefObject<HTMLDialogElement | null> }) {
   const g = useG();
   const [armed, setArmed] = useState(false);
   const tabs = useTabs();
+  const views = viewsOf(g.api);
+  const h = COURSE_HELP[g.meta.id];
+  const unit = unitOf(g.meta).toLowerCase();
   return (
     <dialog id="help" ref={dlg} aria-labelledby="helph" onClose={() => setArmed(false)}>
-      <h2 id="helph">Help &amp; shortcuts</h2>
+      <h2 id="helph">How to use {g.meta.code}</h2>
+      <p className="hk lead">{h.start}</p>
+      <h3>The tabs</h3>
+      <ul className="hl">{tabs.map((t, i) => { const [ico, a, b] = tabDef(g.D, t, views); return (
+        <li key={t}><span className="hi" aria-hidden="true">{ico}</span><div><b>{a}{b}</b> <kbd>{i + 1}</kbd><span>{h.tabs[t] ?? TAB_HELP[t] ?? ''}</span></div></li>); })}</ul>
+      <h3>Moving around</h3>
+      <ul className="hl plain">
+        <li>Every tab has a list of its own: {unit}s, questions, papers or files. On a phone, ☰ opens it. On a wider screen it sits on the left.</li>
+        <li><kbd>←</kbd> <kbd>→</kbd> step to the previous or next entry of that list, on any tab that has one.</li>
+        <li>Search (<kbd>/</kbd>) looks through every {unit} and opens the exact paragraph. A Back button takes you to where you were.</li>
+        <li>A <b>●</b> beside a {unit} means you have read it. A score beside a quiz is your result. The top bar counts the {unit}s you have read.</li>
+      </ul>
+      <h3>Keyboard</h3>
       <table className="keys"><tbody>
-        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next {unitOf(g.meta).toLowerCase()}</td></tr><tr><td><kbd>/</kbd></td><td>Search all notes</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next entry in the side list</td></tr><tr><td><kbd>/</kbd></td><td>Search all notes</td></tr>
         <tr><td><kbd>t</kbd></td><td>Switch light / dark mode</td></tr><tr><td><kbd>1</kbd>–<kbd>{tabs.length}</kbd></td><td>Jump to a tab</td></tr>
         <tr><td><kbd>?</kbd></td><td>Open this help</td></tr><tr><td><kbd>Esc</kbd></td><td>Close search or this window</td></tr></tbody></table>
-      <p className="hk">Key terms are shown in <b className="k-c">one colour</b> throughout, so bold coloured text always means “remember this term”.</p>
-      <p className="hk">Your progress, scores and settings are saved in this browser only.</p>
+      <h3>Study tips for {g.meta.code}</h3>
+      <ul className="hl plain">{h.tips.map((t) => <li key={t}>{t}</li>)}</ul>
+      <p className="hk">Key terms are shown in <b className="k-c">one colour</b> throughout, so bold coloured text always means “remember this term”. Your progress, scores and settings are saved in this browser only.</p>
       <div className="row">
         <button className="btn ghost" id="resetbtn" onClick={() => { if (!armed) { setArmed(true); setTimeout(() => setArmed(false), 4000); } else { g.resetAll(); setArmed(false); } }}>{armed ? 'Click again to confirm' : 'Reset my progress'}</button>
         <button className="btn" onClick={() => dlg.current?.close()}>Close</button>
@@ -190,6 +223,9 @@ function Shell({ meta }: { meta: CourseMeta }) {
     fit(); addEventListener('resize', fit); window.visualViewport?.addEventListener('resize', fit);
     return () => { removeEventListener('resize', fit); window.visualViewport?.removeEventListener('resize', fit); };
   }, []);
+  // a tab with no list of its own shows the chapter list in the drawer: arrows must not jump away from it
+  const own = viewsOf(g.api).find((v) => v.key === tab);
+  const hasList = own ? !!own.Nav : ['practice', 'cards', 'cheat', 'tut', 'mock'].includes(tab) || (tab === 'past' && !!D.secs) || !!D.tabs?.find((x) => x.key === tab)?.groups || g.tabOf(g.cur) === tab;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tg = e.target as HTMLElement; const typing = /INPUT|TEXTAREA|SELECT/.test(tg.tagName) && (tg as HTMLInputElement).type !== 'checkbox';
@@ -199,7 +235,7 @@ function Shell({ meta }: { meta: CourseMeta }) {
       else if (e.key === '?') dlg.current?.showModal();
       else if (e.key === 't') toggleTheme();
       else if (/^[1-9]$/.test(e.key) && tabs[+e.key - 1]) g.setTab(tabs[+e.key - 1]);
-      else if (g.tabOf(g.cur) === tab && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !tg.closest('.toc')) { const sl = D.lessons.filter((x) => g.tabOf(x.n) === tab), i = sl.findIndex((x) => x.n === g.cur), j = i + (e.key === 'ArrowRight' ? 1 : -1); if (sl[j]) g.openChapter(sl[j].n); }
+      else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && hasList && !tg.closest('.toc') && !tg.isContentEditable && !document.querySelector('dialog[open], .dz-box, .dg-x')) stepSide(e.key === 'ArrowRight' ? 1 : -1);
     };
     document.addEventListener('keydown', onKey); return () => document.removeEventListener('keydown', onKey);
   });

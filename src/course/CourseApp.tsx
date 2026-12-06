@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { byId, loaders } from '../courses/registry';
 import Guide from '../guide/Guide';
+import LoadError from '../ui/LoadError';
+import { APP_NAME } from '../ui/brand';
 import baseCss from './guide-base.css?inline';
 import defaultCss from './guide-default.css?inline';
 import extraCss from './course-extra.css?inline';
@@ -38,7 +40,7 @@ export default function CourseApp() {
     document.head.appendChild(style);
     document.documentElement.dataset.course = meta.id;
     const prevTitle = document.title;
-    document.title = 'Vault';
+    document.title = APP_NAME;
     return () => {
       style.remove();
       delete document.documentElement.dataset.course;
@@ -49,16 +51,7 @@ export default function CourseApp() {
   }, [meta, ready]);
 
   if (!meta) return <Navigate to="/" replace />;
-  if (failed) {
-    return (
-      <div className="grid min-h-dvh place-items-center bg-bg p-6 text-ink">
-        <div className="text-center">
-          <p className="mb-3">Could not load {meta.short}. Check your connection and try again.</p>
-          <button className="rounded-lg border border-line px-3 py-1.5" onClick={() => location.reload()}>Reload</button>
-        </div>
-      </div>
-    );
-  }
+  if (failed) return <LoadError meta={meta} />;
   if (!ready) {
     return (
       <div className="grid min-h-dvh place-items-center bg-bg text-muted" role="status" aria-live="polite">

@@ -5,6 +5,7 @@ import lessonIds from 'virtual:lesson-ids';
 import { COURSES, type CourseMeta } from '../courses/registry';
 import Scene from './scenes';
 import Logo from '../ui/Logo';
+import { APP_NAME } from '../ui/brand';
 import { readJson, systemTheme } from '../ui/store';
 import './hub.css';
 
@@ -55,7 +56,7 @@ const TITLE = ['Pick', 'a', 'course.'];
 
 export default function Hub() {
   const [theme, toggle] = useTheme();
-  useEffect(() => { document.title = 'Vault'; }, []);
+  useEffect(() => { document.title = APP_NAME; }, []);
   const accent = (c: CourseMeta) => ({ ['--card-accent' as string]: theme === 'dark' ? c.accent[0] : c.accent[1] });
   const all = COURSES.map((c) => ({ c, p: progress(c) }));
 
@@ -63,7 +64,7 @@ export default function Hub() {
     <MotionConfig reducedMotion="user">
       <div className="hub min-h-dvh bg-bg text-ink font-sans">
         <header className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight"><Logo />Vault</div>
+          <div className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight"><Logo />{APP_NAME}</div>
           <button onClick={toggle} className="ml-auto min-h-11 cursor-pointer rounded-full border border-line bg-surface px-4 text-sm text-ink transition hover:border-accent" aria-label="Switch between light and dark mode">
             {theme === 'dark' ? 'Light mode' : 'Dark mode'}
           </button>

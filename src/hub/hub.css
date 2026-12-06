@@ -57,3 +57,9 @@
   .scene .cover { display: none; }
   .course-card { transform: none !important; }
 }
+
+/* "Could not load" screen: same look as the landing page */
+.lost-art { width: min(300px, 70vw); height: auto; }
+.lost-art .dial { transform-origin: 80px 80px; animation: lostSpin 28s linear infinite; }
+.lost-art .gap { animation: lostPulse 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .lost-art .dial, .lost-art .gap { animation: none; } }
