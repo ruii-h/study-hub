@@ -80,6 +80,30 @@
 
 ### 📊 Data Types
 
+#### 🌱 Variables, one step at a time
+
+`=` means **"work out the right side, then store it under the name on the left"**. It is not the maths "equals".
+
+```python
+a = 3
+print(a)        # 3
+a = 4           # a now holds 4; the 3 is gone
+print(a)        # 4
+a = a + 3       # right side first: 4 + 3 = 7, then store it in a
+print(a)        # 7
+
+b = a + 3       # 10
+c = b           # c gets a copy of the value 10
+c = 5           # only c changes
+print(b, c)     # 10 5
+# a + 2 = 5     # ❌ error: the left side must be a single variable name
+
+d = 10
+a1 = d          # the value 10
+a2 = "d"        # the text "d" (quotes make it a string, not the variable d)
+print(a1, a2)   # 10 d
+```
+
 ```python
 name = "Alice"        # str
 age = 12              # int
@@ -101,7 +125,7 @@ type("hello")   # <class 'str'>
 type(123)       # <class 'int'>
 ```
 
-### ✅ `bool` and Dynamic Typing
+#### ✅ `bool` and Dynamic Typing
 
 - `bool` has exactly two values: `True` and `False`. Both are **capitalised keywords**, not strings, so never put them in quotes.
 - Python is **dynamically typed**: a variable has no fixed type, the type comes from the value it currently holds, and assigning a new value can change it.
@@ -113,7 +137,7 @@ x = 5                       # int
 x = "five"                  # now a str: allowed
 ```
 
-### 🧰 Built-in Functions: `print`, `input`, `type`, `len`, `min`, `max`
+#### 🧰 Built-in Functions: `print`, `input`, `type`, `len`, `min`, `max`
 
 ```python
 print(min(1, -10, 300, 3.5))       # -10   (smallest of the arguments)
@@ -144,6 +168,21 @@ Parentheses show up in a few different roles:
 
 ### 𓍼 Strings
 
+#### 🌱 Strings, one step at a time
+
+```python
+print(len("I love SMU"))   # 10  (spaces count as characters)
+print(len(""), len(" "))   # 0 1 (empty string vs one space)
+
+a = "SMU"
+b = "SCIS"
+print(a + "-" + b)         # SMU-SCIS   (+ joins strings)
+print("*  " * 3)           # *  *  *    (* repeats a string)
+# print("abc" + 123)       # ❌ TypeError: cannot join text and a number
+print("abc" + str(123))    # abc123     (convert the number first)
+print("1234" + "1")        # 12341      ("1234" is text, so this joins, not adds)
+```
+
 ```python
 # String indexing and slicing
 text = "Python"
@@ -160,7 +199,7 @@ print(text.split())            # ["Hello", "World"]
 print(*text)                   # "  H e l l o   W o r l d  "    
 ```
 
-### 🔎 Searching and Comparing Strings
+#### 🔎 Searching and Comparing Strings
 
 | Tool | What it does | Example |
 |------|--------------|---------|
@@ -226,6 +265,26 @@ price = 20
 
 ## 2. Input & Output
 
+#### 🌱 Input and printing, one step at a time
+
+`input()` **always gives back text** (a `str`), even if the user types digits.
+
+```python
+age = input("How old are you? ")    # user types 20
+print(type(age))                     # <class 'str'>
+# print(age + 1)                     # ❌ TypeError: str + int
+print(int(age) + 1)                  # 21 (convert first)
+
+age = int(input("How old are you? "))   # or convert straight away
+print("Next year you will be", age + 1)
+
+bmi = 21.5
+print("Your BMI is " + str(bmi))     # + needs str(), and you add the space yourself
+print("Your BMI is", bmi)            # a comma adds the space and needs no str()
+print("Your BMI is {}.".format(bmi)) # {} is filled by format()
+print(f"Your BMI is {bmi}.")         # f-string: the same, easiest to read
+```
+
 ```python
 name = input("What is your name? ")
 print("Nice to meet you, " + name)
@@ -239,6 +298,31 @@ Used to get information from the user and display results back.
 ## 3. Functions
 
 ### 🔧 `def` — Create a New Function
+
+#### 🌱 Define first, call later
+
+A `def` only **stores** the function. Nothing in its body runs until you **call** it.
+
+```python
+def print_sum(num1, num2):     # num1, num2 are parameters
+    print(num1 + num2)
+
+print("before")
+print_sum(2, 3)                # 2 and 3 are arguments: num1 = 2, num2 = 3
+print("after")
+# Output: before, 5, after (one per line)
+```
+
+No `return` means the call gives back `None`, and names created inside a function disappear when it ends:
+
+```python
+def do_nothing():
+    y = 1
+
+x = do_nothing()
+print(x)          # None
+# print(y)        # ❌ NameError: y only existed inside do_nothing
+```
 
 ```python
 def greet(name):
@@ -382,6 +466,18 @@ draw_arms()    # jumps to draw_arms, prints, comes back
 
 ## 4. Basic Math
 
+#### 🌱 The arithmetic operators, with small numbers
+
+```python
+print(9 % 2)                 # 1        % = remainder after dividing
+print(5 % 3, 31 % 6, 4 % 5)  # 2 1 4    (4 % 5: 5 does not fit in 4, so 4 is left)
+print(9 // 2)                # 4        // = how many whole times it fits
+print(5 // 3, 31 // 6, 4 // 5)  # 1 5 0
+print(8 / 2)                 # 4.0      / always gives a float
+print(4 + 3.0)               # 7.0      int with float gives float
+print(3 ** 4)                # 81       3 * 3 * 3 * 3
+```
+
 ```python
 x = int(input("Enter a number: "))
 y = int(input("Enter another number: "))
@@ -487,6 +583,24 @@ if age == 18: # ✅ == is comparison
 
 ### 🔁 Comparison Operators
 
+#### 🌱 Comparisons give True or False
+
+```python
+print(3 > 12)     # False
+print(3 >= 12)    # False
+print(3 == 12)    # False   (== asks "are they equal?", = stores a value)
+print(3 != 12)    # True
+
+answer = "Yes"
+print(answer == "Yes")   # True  (case matters: "yes" would give False)
+
+n = 7
+if n % 2 == 0:
+    print("even")
+else:
+    print("odd")         # odd: 7 % 2 is 1, so the test is False
+```
+
 | Operator | Meaning |
 |----------|---------|
 | `>` | Greater than |
@@ -574,6 +688,26 @@ except Exception as e:
 
 ### 🔁 `for` Loop
 
+#### 🌱 for loops and range(), one step at a time
+
+```python
+for n in range(5):
+    print(n)              # 0 1 2 3 4   (starts at 0, stops BEFORE 5)
+for n in range(5, 10):
+    print(n)              # 5 6 7 8 9
+for n in range(0, 10, 2):
+    print(n)              # 0 2 4 6 8   (step of 2)
+for n in range(10, 5, -1):
+    print(n, end=" ")     # 10 9 8 7 6  (end=" " keeps them on one line)
+for ch in "Hi!":
+    print(ch)             # H, i, !  (one character per round)
+
+total = 0
+for n in range(1, 4):     # n = 1, then 2, then 3
+    total = total + n     # total: 1, then 3, then 6
+print(total)              # 6
+```
+
 ```python
 for i in range(5):
     print(i)
@@ -581,6 +715,16 @@ for i in range(5):
 Use `for` when you know how many times to repeat (e.g. with `range` or a list).
 
 ### 🔄 `while` Loop
+
+#### 🌱 A while loop, traced
+
+```python
+n = 3
+while n > 0:       # round 1: n = 3, round 2: n = 2, round 3: n = 1, then n = 0 stops it
+    print(n)       # 3 2 1
+    n = n - 1      # forget this line and the loop never ends
+print("Go!")       # runs once, after the loop
+```
 
 ```python
 count = 0
@@ -719,6 +863,23 @@ while i < len(items):
 
 ### 📋 List Methods
 
+#### 🌱 Lists, one step at a time
+
+```python
+a_list = [5, 10, 15, 20, 25]
+print(a_list[0])        # 5    (first index is 0)
+print(a_list[-1])       # 25   (last element)
+print(len(a_list))      # 5    (last valid index is len - 1 = 4)
+# print(a_list[7])      # ❌ IndexError: there is no index 7
+print(a_list[0:3])      # [5, 10, 15]   (stops before index 3)
+print(a_list[0:5:2])    # [5, 15, 25]   (every 2nd element)
+
+a_list[0] = 99          # lists are mutable: change an element in place
+a_list.append(30)       # add to the end
+print(a_list)           # [99, 10, 15, 20, 25, 30]
+print([1, 2] + [3])     # [1, 2, 3]     (+ builds a NEW list; the originals stay)
+```
+
 ```python
 fruits = ["apple", "banana", "cherry"]
 print(fruits[0])       # Output: apple
@@ -841,6 +1002,21 @@ Store related data that shouldn’t be modified — like coordinates, dates, or 
 
 ### 🧩 Create a Tuple
 
+#### 🌱 Tuples, one step at a time
+
+```python
+name = ("Tan", "Ah Beng")             # two strings
+phone = ("Samsung", "S24", 1299.0)    # mixed types are fine
+print(name[0], phone[2])              # Tan 1299.0
+# name[0] = "Lim"                     # ❌ TypeError: tuples cannot be changed
+
+def divide(a, b):
+    return a // b, a % b              # returns ONE tuple holding two values
+
+q, r = divide(7, 2)                   # unpack the tuple into two variables
+print(q, r)                           # 3 1
+```
+
 ```python
 empty_tuple = ()
 single_tuple = (1,)
@@ -923,6 +1099,20 @@ my_tuple = (1, 2, 3)
 ## 9. Dictionaries
 
 ### 📚 Dictionary Basics
+
+#### 🌱 Dictionaries, one step at a time
+
+```python
+student_gpas = {"Mary": 3.41, "Roy": 3.27}   # key: value pairs
+print(student_gpas["Mary"])         # 3.41    (look up by KEY, not by position)
+print("Roy" in student_gpas)        # True    (in checks keys)
+print("Jason" in student_gpas)      # False
+student_gpas["Jason"] = 3.75        # new key: inserted
+student_gpas["Mary"] = 3.50         # existing key: value replaced
+for name in student_gpas:           # looping gives the keys
+    print(name, student_gpas[name]) # Mary 3.5, Roy 3.27, Jason 3.75
+print(list(student_gpas.keys()))    # ['Mary', 'Roy', 'Jason']  (list() turns the keys view into a list)
+```
 
 Dictionaries store data as key-value pairs.
 ```python
@@ -1162,27 +1352,6 @@ flattened = flatten_dict(students["Alice"])
 # Result: {"age": 12, "grade": "A", "height": 150, "weight": 45}
 ```
 
-### 🧬 Dictionaries Behind the Scenes: Hash Tables
-
-- A dictionary is built on a **hash table**. Hashing turns a key into a fixed-length number (the **hash value**) using the built-in `hash()`.
-- On insert, the hash is squeezed (compressed) into an index into a table of slots, and the value is stored in that slot. On lookup, the same hash gives the slot directly, so Python **does not have to scan every key**.
-- Because a key must hash to a stable value, keys must be **hashable**, which means **immutable**: `str`, `int`, `float`, `bool` and `tuple` work; `list` and `dict` do not.
-- Two different keys can occasionally get the same hash value. This is a **collision**; Python has ways to handle it and it is rare, so it is not covered further.
-
-```python
-{42: "a", 2.78: "b", True: "c"}      # OK
-{(1, 1): "a", (1, 2): "b"}           # OK: tuples are immutable
-# {[1, 2, 3]: "x"}                   # TypeError: unhashable type: 'list'
-```
-
-| Dictionary operation | Big O | Example |
-|---|---|---|
-| Look up | `O(1)` | `my_dict[key]` |
-| Check key exists | `O(1)` | `key in my_dict` |
-| Insert / update | `O(1)` | `my_dict[key] = value` |
-
-Looping over `my_dict.keys()` to find a key (instead of using `my_dict[key]`) throws this advantage away and costs `O(n)`.
-
 ### 🎯 Dictionary Efficiency
 
 ```python
@@ -1209,6 +1378,27 @@ list_time = time.time() - start
 print(f"Dictionary lookup: {dict_time:.6f} seconds")
 print(f"List lookup: {list_time:.6f} seconds")
 ```
+
+#### 🧬 Dictionaries Behind the Scenes: Hash Tables
+
+- A dictionary is built on a **hash table**. Hashing turns a key into a fixed-length number (the **hash value**) using the built-in `hash()`.
+- On insert, the hash is squeezed (compressed) into an index into a table of slots, and the value is stored in that slot. On lookup, the same hash gives the slot directly, so Python **does not have to scan every key**.
+- Because a key must hash to a stable value, keys must be **hashable**, which means **immutable**: `str`, `int`, `float`, `bool` and `tuple` work; `list` and `dict` do not.
+- Two different keys can occasionally get the same hash value. This is a **collision**; Python has ways to handle it and it is rare, so it is not covered further.
+
+```python
+{42: "a", 2.78: "b", True: "c"}      # OK
+{(1, 1): "a", (1, 2): "b"}           # OK: tuples are immutable
+# {[1, 2, 3]: "x"}                   # TypeError: unhashable type: 'list'
+```
+
+| Dictionary operation | Big O | Example |
+|---|---|---|
+| Look up | `O(1)` | `my_dict[key]` |
+| Check key exists | `O(1)` | `key in my_dict` |
+| Insert / update | `O(1)` | `my_dict[key] = value` |
+
+Looping over `my_dict.keys()` to find a key (instead of using `my_dict[key]`) throws this advantage away and costs `O(n)`.
 
 ### ✍ Practical Dictionary Applications
 
@@ -1382,7 +1572,7 @@ Without `nonlocal`, Python would create a new local `count` — this tells it to
 - **Input:** Reading data from a file into your program
 - **Output:** Writing data from your program into a file
 
-### 💾 Why Files?
+#### 💾 Why Files?
 
 - Variables live in **RAM**, which is fast but **volatile**: everything is lost when the program ends or the computer shuts down.
 - To keep data, store it in a file on non-volatile storage (hard disk, USB drive).
@@ -1399,6 +1589,20 @@ Without `nonlocal`, Python would create a new local `count` — this tells it to
 - Comma-Separated Values — like mini-spreadsheets. Used for storing structured data (e.g., names and phone numbers).
 
 ### 🔍 Basic File Operations
+
+#### 🌱 Reading a file line by line
+
+Suppose `presidents.txt` contains one name per line. Every line you read still ends with the newline character `"\n"`:
+
+```python
+with open("presidents.txt", "r") as f:
+    for line in f:
+        print("[" + line + "]")                 # the ] lands on the next line
+
+with open("presidents.txt", "r") as f:
+    for line in f:
+        print("[" + line.rstrip("\n") + "]")    # rstrip removes the newline: [Lincoln]
+```
 
 - `"r"` — Read (default)
 - `"w"` — Write (overwrites existing file or creates new one)
@@ -1608,7 +1812,7 @@ When comparing algorithms, we care about what happens as the input size grows ve
 ```
 The fastest-growing term in the formula is called the **dominant term**, and it alone determines the algorithm's complexity.
 
-### ⏱️ Time vs Space Complexity
+#### ⏱️ Time vs Space Complexity
 
 Efficiency has two sides: **time** (how long it runs, i.e. the number of operations) and **space** (how much memory it needs, e.g. how many variables are created). This course only analyses **time complexity**, and always the **worst case**.
 

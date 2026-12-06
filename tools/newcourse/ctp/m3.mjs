@@ -1,4 +1,4 @@
-// IS1704 chapters 9-12: scope, files, efficiency, mini projects.
+// IS1704 chapters 9-12: globals, files, efficiency, mini projects.
 export default {
   9: {
     goal: 'Tell global from local variables, use `global` and `nonlocal` correctly, and read nested functions and closures.',
