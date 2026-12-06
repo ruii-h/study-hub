@@ -654,13 +654,26 @@ dialog#help { margin:auto; position:fixed; inset:0; height:fit-content; max-heig
 /* wide screens: three columns, everything visible at once (phones keep one column and may scroll) */
 @media (min-width:900px) {
   dialog#help { max-width:1080px; width:min(1080px,94vw); overflow:visible; max-height:none; padding:20px 26px 18px; }
-  .hcols { display:grid; grid-template-columns:1.35fr 1fr .9fr; gap:0 26px; align-items:start; }
+  .hcols { display:grid; grid-template-columns:repeat(3,1fr); gap:0 30px; align-items:start; }
+  .hl.tabs { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:0 30px; }
+  .hl.tabs li:last-child { border-bottom:1px solid var(--border); }
   dialog#help h3 { margin-top:10px; }
   dialog#help .hl li { padding:5px 0; font-size:13px; line-height:1.45; }
   dialog#help .hl.plain li { padding:4px 0 4px 16px; }
   dialog#help .keys td { padding:4px 4px; font-size:13px; }
   dialog#help .hk { margin:6px 0; }
   dialog#help .row { margin-top:10px; }
+}
+/* short laptop screens: tighter, so it still fits without scrolling */
+@media (min-width:900px) and (max-height:780px) {
+  dialog#help { padding:14px 22px 12px; }
+  dialog#help h2 { margin-bottom:4px; }
+  dialog#help h3 { margin-top:6px; }
+  dialog#help .hl li { padding:3px 0; font-size:12.5px; line-height:1.4; }
+  dialog#help .hl.plain li { padding:2px 0 2px 16px; }
+  dialog#help .keys td { padding:2px 4px; font-size:12.5px; }
+  dialog#help .hk { font-size:12px; line-height:1.5; margin:4px 0; }
+  dialog#help .row { margin-top:6px; }
 }
 .fi { min-height:100px; }
 @media (max-width:860px) {
