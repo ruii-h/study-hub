@@ -133,9 +133,13 @@ function Help({ dlg }: { dlg: React.RefObject<HTMLDialogElement | null> }) {
     <dialog id="help" ref={dlg} aria-labelledby="helph" onClose={() => setArmed(false)}>
       <h2 id="helph">How to use {g.meta.code}</h2>
       <p className="hk lead">{h.start}</p>
+      <div className="hcols">
+      <div>
       <h3>The tabs</h3>
       <ul className="hl">{tabs.map((t, i) => { const [ico, a, b] = tabDef(g.D, t, views); return (
         <li key={t}><span className="hi" aria-hidden="true">{ico}</span><div><b>{a}{b}</b> <kbd>{i + 1}</kbd><span>{h.tabs[t] ?? TAB_HELP[t] ?? ''}</span></div></li>); })}</ul>
+      </div>
+      <div>
       <h3>Moving around</h3>
       <ul className="hl plain">
         <li>Every tab has a list of its own: {unit}s, questions, papers or files. On a phone, ☰ opens it. On a wider screen it sits on the left.</li>
@@ -143,14 +147,18 @@ function Help({ dlg }: { dlg: React.RefObject<HTMLDialogElement | null> }) {
         <li>Search (<kbd>/</kbd>) looks through every {unit} and opens the exact paragraph. A Back button takes you to where you were.</li>
         <li>A <b>●</b> beside a {unit} means you have read it. A score beside a quiz is your result. The top bar counts the {unit}s you have read.</li>
       </ul>
+      <h3>Study tips for {g.meta.code}</h3>
+      <ul className="hl plain">{h.tips.map((t) => <li key={t}>{t}</li>)}</ul>
+      </div>
+      <div>
       <h3>Keyboard</h3>
       <table className="keys"><tbody>
         <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next entry in the side list</td></tr><tr><td><kbd>/</kbd></td><td>Search all notes</td></tr>
         <tr><td><kbd>t</kbd></td><td>Switch light / dark mode</td></tr><tr><td><kbd>1</kbd>–<kbd>{tabs.length}</kbd></td><td>Jump to a tab</td></tr>
         <tr><td><kbd>?</kbd></td><td>Open this help</td></tr><tr><td><kbd>Esc</kbd></td><td>Close search or this window</td></tr></tbody></table>
-      <h3>Study tips for {g.meta.code}</h3>
-      <ul className="hl plain">{h.tips.map((t) => <li key={t}>{t}</li>)}</ul>
       <p className="hk">Key terms are shown in <b className="k-c">one colour</b> throughout, so bold coloured text always means “remember this term”. Your progress, scores and settings are saved in this browser only.</p>
+      </div>
+      </div>
       <div className="row">
         <button className="btn ghost" id="resetbtn" onClick={() => { if (!armed) { setArmed(true); setTimeout(() => setArmed(false), 4000); } else { g.resetAll(); setArmed(false); } }}>{armed ? 'Click again to confirm' : 'Reset my progress'}</button>
         <button className="btn" onClick={() => dlg.current?.close()}>Close</button>

@@ -1,4 +1,4 @@
-# Vaultline (repo: study-hub)
+# IS Index (repo: study-hub)
 
 IS112 (Data Management), IS113 (WAD1), IS114, IS115, IS210, IS211, IS1704 and IS216 (WAD2) study guides combined into one app (routes: `dbm`, `wad1`, `cf`, `algo`, `bpas`, `idp`, `ctp`, `wad2`).
 Vite + React + TypeScript + Tailwind v4. Progress lives in `localStorage` (same keys as the original files, so existing progress carries over).

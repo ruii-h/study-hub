@@ -80,7 +80,7 @@ export default function Hub() {
           </h1>
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
             <p className="mb-0 mt-4 text-base leading-relaxed text-muted sm:text-lg">
-              Notes, quizzes and practice papers.
+              Notes, tutorials, quizzes and practice papers
             </p>
           </motion.div>
 

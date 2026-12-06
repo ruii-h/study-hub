@@ -483,6 +483,7 @@ dialog#help h2 { font-size:20px; color:var(--ink); margin-bottom:10px; }
 kbd { background:var(--surface2); border:1px solid var(--border); border-bottom-width:2px; border-radius:5px; padding:1px 7px; font:600 12px 'Segoe UI',sans-serif; color:var(--ink); }
 .hk { font-size:13px; line-height:1.7; margin:8px 0; }
 dialog#help { max-width:560px; }
+.hcols { display:block; }
 dialog#help h3 { font-size:11.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); margin:18px 0 4px; }
 dialog#help .lead { font-size:14.5px; color:var(--ink); margin:0 0 4px; }
 .hl { list-style:none; margin:0 0 4px; padding:0; }
@@ -650,6 +651,17 @@ html[data-theme=light] .btn.go { color:#fff; }
 .qprog { top:0; margin-left:auto; margin-right:auto; padding:10px 0; border-bottom:1px solid var(--border); width:100%; }
 #pqm .exq,#pastm .exq { scroll-margin-top:64px; }
 dialog#help { margin:auto; position:fixed; inset:0; height:fit-content; max-height:88vh; overflow:auto; }
+/* wide screens: three columns, everything visible at once (phones keep one column and may scroll) */
+@media (min-width:900px) {
+  dialog#help { max-width:1080px; width:min(1080px,94vw); overflow:visible; max-height:none; padding:20px 26px 18px; }
+  .hcols { display:grid; grid-template-columns:1.35fr 1fr .9fr; gap:0 26px; align-items:start; }
+  dialog#help h3 { margin-top:10px; }
+  dialog#help .hl li { padding:5px 0; font-size:13px; line-height:1.45; }
+  dialog#help .hl.plain li { padding:4px 0 4px 16px; }
+  dialog#help .keys td { padding:4px 4px; font-size:13px; }
+  dialog#help .hk { margin:6px 0; }
+  dialog#help .row { margin-top:10px; }
+}
 .fi { min-height:100px; }
 @media (max-width:860px) {
 .pane { padding:0 16px 80px; }

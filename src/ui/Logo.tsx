@@ -1,4 +1,4 @@
-/** The Vaultline mark (same drawing as public/logo.svg, the browser tab icon): a vault door's dial. */
+/** The IS Index mark (same drawing as public/logo.svg, the browser tab icon): a vault door's dial. */
 export default function Logo({ size = 32 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
