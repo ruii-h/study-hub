@@ -101,6 +101,31 @@ type("hello")   # <class 'str'>
 type(123)       # <class 'int'>
 ```
 
+### ✅ `bool` and Dynamic Typing
+
+- `bool` has exactly two values: `True` and `False`. Both are **capitalised keywords**, not strings, so never put them in quotes.
+- Python is **dynamically typed**: a variable has no fixed type, the type comes from the value it currently holds, and assigning a new value can change it.
+
+```python
+on_loan = True              # bool
+print(type(on_loan))        # <class 'bool'>
+x = 5                       # int
+x = "five"                  # now a str: allowed
+```
+
+### 🧰 Built-in Functions: `print`, `input`, `type`, `len`, `min`, `max`
+
+```python
+print(min(1, -10, 300, 3.5))       # -10   (smallest of the arguments)
+print(max(1, -10, 300, 3.5, 4000)) # 4000  (largest of the arguments)
+print(len("Python"))               # 6     (length of a string, also lists and tuples)
+print(type(3.5))                   # <class 'float'>
+print(int("42"), float("3.5"), str(7))   # 42 3.5 7
+```
+
+- `input()` always returns a `str`, so convert it with `int()` or `float()` before doing maths.
+- `int()`/`float()` on text that is not a number (e.g. `int("abc")`) causes a `ValueError`.
+
 ### 🟢 Quotation Marks
 
 Use `" "` or `' '` for strings:
@@ -133,6 +158,26 @@ print(text.strip())            # "Hello World"
 print(text.replace("o", "0"))  # "  Hell0 W0rld  "
 print(text.split())            # ["Hello", "World"]
 print(*text)                   # "  H e l l o   W o r l d  "    
+```
+
+### 🔎 Searching and Comparing Strings
+
+| Tool | What it does | Example |
+|------|--------------|---------|
+| `s.find(sub)` | Lowest index where `sub` starts, or **-1** if absent | `"banana".find("an")` → `1`; `"banana".find("e")` → `-1` |
+| `s.startswith(x)` / `s.endswith(x)` | `True` if the string begins / ends with `x` | `"apple".startswith("a")` → `True` |
+| `sub in s` | `True` if `sub` appears anywhere in `s` | `"an" in "banana"` → `True` |
+| `s.split()` / `s.split(sep)` | List of pieces; no argument splits on spaces | `"Rain is coming".split()` → `['Rain', 'is', 'coming']` |
+| `==` / `!=` | Compare two strings (case-sensitive) | `"Yes" == "yes"` → `False` |
+
+- String methods never change the original string (strings are immutable); they **return a new string**.
+- Slicing with a step: `s[m:n:k]` takes every `k`-th character from `m` up to (not including) `n`. A negative step walks backwards, so `s[::-1]` reverses the string.
+
+```python
+s = "0123456789"
+print(s[0:10:3])   # "0369"
+print(s[::-1])     # "9876543210"
+print("Tuesday".startswith("Tue"), "Tuesday".endswith("day"))   # True True
 ```
 
 ### 🧱 String Immutability and Safety
@@ -315,6 +360,26 @@ Functions let you reuse code and organize logic.
 
 ---
 
+### 🧭 Flow of Execution
+
+- Statements normally run **one at a time, top to bottom**.
+- A function **definition** (`def`) does nothing when it is read: Python only stores it.
+- A function **call** is a detour: the flow jumps into the function body, runs it, then **returns to the line where the call was made** and carries on.
+- A function must be **defined before it is called** (its `def` must have run earlier).
+
+```python
+def draw_head():
+    print(" O")
+
+def draw_arms():
+    print("/|\\")
+
+draw_head()    # jumps to draw_head, prints, comes back
+draw_arms()    # jumps to draw_arms, prints, comes back
+```
+
+---
+
 ## 4. Basic Math
 
 ```python
@@ -343,6 +408,13 @@ print(x//y)    # floor division
 (2 + 3) * 4   # 20
 2 + 3 * 4     # 14
 ```
+
+💡 **Associativity:** when operators have the **same precedence**, Python works **left to right**, except `**`, which works **right to left**.
+```python
+5 - 4 + 2      # ((5 - 4) + 2) = 3
+2 ** 3 ** 2    # (2 ** (3 ** 2)) = 512, not (2 ** 3) ** 2 = 64
+```
+When in doubt, add parentheses.
 
 💡 Rounding
 ```python
@@ -1090,6 +1162,27 @@ flattened = flatten_dict(students["Alice"])
 # Result: {"age": 12, "grade": "A", "height": 150, "weight": 45}
 ```
 
+### 🧬 Dictionaries Behind the Scenes: Hash Tables
+
+- A dictionary is built on a **hash table**. Hashing turns a key into a fixed-length number (the **hash value**) using the built-in `hash()`.
+- On insert, the hash is squeezed (compressed) into an index into a table of slots, and the value is stored in that slot. On lookup, the same hash gives the slot directly, so Python **does not have to scan every key**.
+- Because a key must hash to a stable value, keys must be **hashable**, which means **immutable**: `str`, `int`, `float`, `bool` and `tuple` work; `list` and `dict` do not.
+- Two different keys can occasionally get the same hash value. This is a **collision**; Python has ways to handle it and it is rare, so it is not covered further.
+
+```python
+{42: "a", 2.78: "b", True: "c"}      # OK
+{(1, 1): "a", (1, 2): "b"}           # OK: tuples are immutable
+# {[1, 2, 3]: "x"}                   # TypeError: unhashable type: 'list'
+```
+
+| Dictionary operation | Big O | Example |
+|---|---|---|
+| Look up | `O(1)` | `my_dict[key]` |
+| Check key exists | `O(1)` | `key in my_dict` |
+| Insert / update | `O(1)` | `my_dict[key] = value` |
+
+Looping over `my_dict.keys()` to find a key (instead of using `my_dict[key]`) throws this advantage away and costs `O(n)`.
+
 ### 🎯 Dictionary Efficiency
 
 ```python
@@ -1288,6 +1381,14 @@ Without `nonlocal`, Python would create a new local `count` — this tells it to
 
 - **Input:** Reading data from a file into your program
 - **Output:** Writing data from your program into a file
+
+### 💾 Why Files?
+
+- Variables live in **RAM**, which is fast but **volatile**: everything is lost when the program ends or the computer shuts down.
+- To keep data, store it in a file on non-volatile storage (hard disk, USB drive).
+- A file opened with `open()` must be **closed** again. `file = open("a.txt", "r")` needs a later `file.close()`, whereas `with open(...) as file:` closes it automatically, so prefer `with`.
+- Opening a file that does not exist for reading raises `FileNotFoundError`.
+- Each line read from a file ends with the newline character `'\n'`, which is why `print(line)` seems to leave blank lines. Remove it with `line.rstrip("\n")` (or `strip()`).
 
 ### 📂 Types of Files
 
@@ -1507,6 +1608,12 @@ When comparing algorithms, we care about what happens as the input size grows ve
 ```
 The fastest-growing term in the formula is called the **dominant term**, and it alone determines the algorithm's complexity.
 
+### ⏱️ Time vs Space Complexity
+
+Efficiency has two sides: **time** (how long it runs, i.e. the number of operations) and **space** (how much memory it needs, e.g. how many variables are created). This course only analyses **time complexity**, and always the **worst case**.
+
+The basic operations counted are variable assignment, arithmetic, comparison and list/string indexing.
+
 ### 🧮 Big O Notation
 
 **Big O** notation is used to describe an algorithm's worst-case complexity using its dominant term:
@@ -1528,6 +1635,10 @@ def linear_search(lst, target):
             return True
     return False
 ```
+
+**Is `in` free?** Checking `x in my_list` (or in a tuple or string) has worst-case complexity **`O(n)`**, because Python may have to look at every element. The same check on a dictionary key is `O(1)`.
+
+**Dominant-term practice:** `n + 10` → `O(n)`; `3n³ − 27n² + 9n + 10` → `O(n³)`; `n² + 9n` → `O(n²)`; `2ⁿ + n⁴` → `O(2ⁿ)`.
 
 ### 🐢 Worked Example: Bubble Sort — O(n²)
 
