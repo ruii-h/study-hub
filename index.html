@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0d1117" />
+    <script>
+      // the saved look is on the page before anything paints, so loading screens match it too
+      (function () { var t = null; try { t = localStorage.getItem('studyhub_theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; document.documentElement.dataset.theme = t; })();
+    </script>
     <title>IS Index</title>
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
   </head>

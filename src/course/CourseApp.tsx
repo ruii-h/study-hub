@@ -44,7 +44,6 @@ export default function CourseApp() {
     return () => {
       style.remove();
       delete document.documentElement.dataset.course;
-      delete document.documentElement.dataset.theme;
       document.documentElement.style.removeProperty('--app-h');
       document.title = prevTitle;
     };

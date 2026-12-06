@@ -35,7 +35,6 @@ function useTheme() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem(THEME_KEY, theme); } catch { /* ignore */ }
-    return () => { delete document.documentElement.dataset.theme; };
   }, [theme]);
   return [theme, () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))] as const;
 }
@@ -64,7 +63,7 @@ export default function Hub() {
         <header className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight"><Logo />{APP_NAME}</div>
           <button onClick={toggle} className="ml-auto min-h-11 cursor-pointer rounded-full border border-line bg-surface px-4 text-sm text-ink transition hover:border-accent" aria-label="Switch between light and dark mode">
-            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
           </button>
         </header>
 
