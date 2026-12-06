@@ -19,7 +19,7 @@ export default function LoadError({ meta }: { meta: CourseMeta }) {
         <header className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-ink no-underline"><Logo />{APP_NAME}</Link>
         </header>
-        <main className="mx-auto grid max-w-xl justify-items-center px-5 pb-16 pt-8 text-center sm:pt-16" role="alert">
+        <main className="mx-auto grid max-w-2xl justify-items-center px-5 pb-16 pt-8 text-center sm:pt-16" role="alert">
           <motion.div initial={{ opacity: 0, y: 24, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 170, damping: 20 }}>
             <svg className="lost-art" viewBox="0 0 280 160" fill="none" aria-hidden="true">
               <rect x="6" y="8" width="148" height="144" rx="22" fill="var(--surface)" stroke="var(--border)" strokeWidth="1.5" />
@@ -39,8 +39,8 @@ export default function LoadError({ meta }: { meta: CourseMeta }) {
           <motion.h1 className="m-0 mt-6 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
             Could not open <span className="relative whitespace-nowrap text-card-accent">{meta.short}</span>
           </motion.h1>
-          <motion.p className="mb-0 mt-3 max-w-md text-base leading-relaxed text-muted" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-            {offline ? 'You are offline. Reconnect to the internet and try again.' : 'The course files did not download. Check your connection and try again.'}
+          <motion.p className="mb-0 mt-3 max-w-2xl text-base leading-relaxed text-muted" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+            {offline ? 'You are offline. Reconnect to the internet and try again.' : 'The course files did not download. Check your connection, then try again.'}
             <br />Your progress is saved on this device and is not lost.
           </motion.p>
           <motion.div className="mt-7 flex flex-wrap justify-center gap-3" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
