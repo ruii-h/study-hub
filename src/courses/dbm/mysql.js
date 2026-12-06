@@ -3,7 +3,7 @@
 
 /** Comments replaced by spaces (every position stays where it was); strings and `names` are left alone. */
 export const blankComments = (sql) => sql.replace(
-  /('(?:\\[\s\S]|''|[^'\\])*'|"(?:\\[\s\S]|""|[^"\\])*"|`[^`]*`)|--[^\n]*|\/\*[\s\S]*?\*\//g,
+  /('(?:\\[\s\S]|''|[^'\\])*'|"(?:\\[\s\S]|""|[^"\\])*"|`[^`]*`)|--[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\//g,
   (m, keep) => keep || m.replace(/[^\n]/g, ' '),
 );
 
@@ -68,6 +68,17 @@ export function convertStmt(s) {
   if (!s || /^\s*--/.test(s)) return s;
   s = s.replace(/^\s*START\s+TRANSACTION\b/i, 'BEGIN');
   s = s.replace(/^\s*TRUNCATE\s+(?:TABLE\s+)?(\w+)\s*$/i, 'DELETE FROM $1');
+  // AUTO_INCREMENT: SQLite wants the column spelled INTEGER PRIMARY KEY AUTOINCREMENT, inline
+  if (/^\s*CREATE\s+(?:TEMPORARY\s+)?TABLE\b/i.test(s) && /\bAUTO_INCREMENT\b/i.test(s)) {
+    s = s.replace(/\)\s*AUTO_INCREMENT\s*=\s*\d+/gi, ')');
+    const col = /(\w+|`[^`]+`)\s+(?:BIG|SMALL|TINY|MEDIUM)?INT(?:EGER)?(?:\(\d+\))?(?:\s+UNSIGNED)?(?:\s+NOT\s+NULL|\s+PRIMARY\s+KEY){0,2}\s+AUTO_INCREMENT/i.exec(s);
+    if (col) {
+      const bare = col[1].replace(/`/g, '');
+      // a separate PRIMARY KEY (col) must go: the column carries it now
+      s = s.replace(new RegExp('\\s*,\\s*(?:CONSTRAINT\\s+\\w+\\s+)?PRIMARY\\s+KEY\\s*\\(\\s*`?' + bare + '`?\\s*\\)', 'i'), '');
+      s = s.replace(/(\w+|`[^`]+`)\s+(?:BIG|SMALL|TINY|MEDIUM)?INT(?:EGER)?(?:\(\d+\))?(?:\s+UNSIGNED)?(?:\s+NOT\s+NULL|\s+PRIMARY\s+KEY){0,2}\s+AUTO_INCREMENT(?:\s+PRIMARY\s+KEY|\s+NOT\s+NULL)*/i, '$1 INTEGER PRIMARY KEY AUTOINCREMENT');
+    }
+  }
   // SQLite has no IF NOT EXISTS on ADD COLUMN
   s = s.replace(/\bADD\s+COLUMN\s+IF\s+NOT\s+EXISTS\b/gi, 'ADD COLUMN');
   // IF(cond, a, b) is IIF in SQLite; leave IF NOT EXISTS, IF EXISTS and the IF ... THEN statements alone

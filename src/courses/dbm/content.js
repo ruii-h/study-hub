@@ -3882,7 +3882,94 @@ SELECT @out AS 'Total Advertisers';
 -- A procedure can produce BOTH a visible result set AND set an OUT parameter.
 -- SELECT without INTO → visible result set shown to the caller.
 -- SELECT ... INTO → writes to the OUT variable silently (no row displayed).
--- LEFT OUTER JOIN ensures advertisers with no campaigns appear (budget = NULL/0).` }
+-- LEFT OUTER JOIN ensures advertisers with no campaigns appear (budget = NULL/0).` },
+
+  { cat: '🔧 Stored Procedures & Triggers', q: `Write a stored procedure sp_count_campaigns(IN advID char(4), OUT cntM int, OUT cntC int) that returns, for the given advertiser, how many campaigns have strategyType 'M' and how many have strategyType 'C'. Test it with advertiser 'A001' and display the two counts as columns M and C.`,
+    sol: `DELIMITER $
+CREATE PROCEDURE sp_count_campaigns(IN advID char(4), OUT cntM int, OUT cntC int)
+BEGIN
+  SELECT COUNT(*) INTO cntM
+  FROM campaign
+  WHERE advertiserID = advID AND strategyType = 'M';
+
+  SELECT COUNT(*) INTO cntC
+  FROM campaign
+  WHERE advertiserID = advID AND strategyType = 'C';
+END$
+DELIMITER ;
+
+CALL sp_count_campaigns('A001', @m, @c);
+SELECT @m AS M, @c AS C;
+
+-- Key concepts:
+-- One procedure can fill several OUT parameters; each needs its own SELECT ... INTO.
+-- The test script reads them back through user variables (@m, @c).` },
+
+  { cat: '🔧 Stored Procedures & Triggers', q: `ALTER the advertiser table to add two columns, m_budget INT DEFAULT 0 and other_budget INT DEFAULT 0. Then create an AFTER INSERT trigger after_campaign_budget_split on campaign. When a campaign is inserted, add its budget to m_budget if its strategyType is 'M', otherwise add it to other_budget, for the advertiser that owns the campaign. Test by inserting one 'M' and one 'C' campaign for advertiser 'A002' and checking the two columns.`,
+    sol: `ALTER TABLE advertiser ADD m_budget int DEFAULT 0;
+ALTER TABLE advertiser ADD other_budget int DEFAULT 0;
+
+DELIMITER $
+CREATE TRIGGER after_campaign_budget_split
+AFTER INSERT ON campaign FOR EACH ROW
+BEGIN
+  IF NEW.strategyType = 'M' THEN
+    UPDATE advertiser
+    SET m_budget = m_budget + NEW.budget
+    WHERE advertiserID = NEW.advertiserID;
+  ELSE
+    UPDATE advertiser
+    SET other_budget = other_budget + NEW.budget
+    WHERE advertiserID = NEW.advertiserID;
+  END IF;
+END$
+DELIMITER ;
+
+INSERT INTO campaign VALUES ('C901','2025-06-01','2025-08-31',7000,'M','A002');
+INSERT INTO campaign VALUES ('C902','2025-06-01','2025-08-31',3000,'C','A002');
+SELECT advertiserID, m_budget, other_budget FROM advertiser WHERE advertiserID = 'A002';
+
+-- Key concepts:
+-- NEW.col is the row that was just inserted; the trigger runs once per row (FOR EACH ROW).
+-- Branch on a value with IF ... ELSEIF ... ELSE ... END IF.
+-- Rows that existed before the trigger was created are not counted: only new inserts fire it.` },
+
+  { cat: '🔧 Stored Procedures & Triggers', q: `Create a table deleted_advertiser(advertiserID CHAR(4), advertiserName VARCHAR(30), country VARCHAR(20), closed_date DATETIME). Then create a BEFORE DELETE trigger before_advertiser_delete on advertiser that (a) deletes the advertiser's rows from pubBill, bill, campaign and additionalCategory, and (b) inserts a copy of the advertiser into deleted_advertiser with the current date and time. Test by inserting a dummy advertiser 'ZZ99' with one campaign, deleting it, and checking deleted_advertiser.`,
+    sol: `CREATE TABLE deleted_advertiser (
+  advertiserID CHAR(4),
+  advertiserName VARCHAR(30),
+  country VARCHAR(20),
+  closed_date DATETIME
+);
+
+DELIMITER $
+CREATE TRIGGER before_advertiser_delete
+BEFORE DELETE ON advertiser FOR EACH ROW
+BEGIN
+  -- children first, so no foreign key points at the row being deleted
+  DELETE FROM pubBill         WHERE advertiserID = OLD.advertiserID;
+  DELETE FROM bill            WHERE advertiserID = OLD.advertiserID;
+  DELETE FROM campaign        WHERE advertiserID = OLD.advertiserID;
+  DELETE FROM additionalCategory WHERE advertiserID = OLD.advertiserID;
+
+  INSERT INTO deleted_advertiser
+  VALUES (OLD.advertiserID, OLD.advertiserName, OLD.country, NOW());
+END$
+DELIMITER ;
+
+INSERT INTO advertiser (advertiserID, advertiserName, indCategory, country)
+VALUES ('ZZ99', 'Dummy Ltd', 'Phone', 'Singapore');
+INSERT INTO campaign VALUES ('C999','2025-01-01','2025-03-31',1000,'M','ZZ99');
+DELETE FROM advertiser WHERE advertiserID = 'ZZ99';
+
+SELECT * FROM deleted_advertiser;
+SELECT COUNT(*) AS campaigns_left FROM campaign WHERE advertiserID = 'ZZ99';
+
+-- Key concepts:
+-- OLD.col is the row being deleted. BEFORE DELETE lets you clear child rows first.
+-- Child tables are deleted from the bottom up: pubBill -> bill -> campaign.
+-- NOW() stamps the audit row with the time of the delete.
+-- If after_campaign_budget_split exists, inserting the dummy campaign fires it too.` }
 
 ];
 

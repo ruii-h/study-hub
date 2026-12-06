@@ -4660,7 +4660,158 @@ sol: `SELECT q1.fid AS fid1, q2.fid AS fid2, c.cname
 FROM qualification q1
 JOIN qualification q2 ON q1.cid = q2.cid AND q1.fid < q2.fid
 JOIN course c ON q1.cid = c.cid
-ORDER BY c.cname, q1.fid;` }
+ORDER BY c.cname, q1.fid;` },
+
+  // ── 🔧 Stored Procedures & Triggers ──
+  { cat: '🔧 Stored Procedures & Triggers', q: `Write a stored procedure sp_count_registrations(IN studentID INT, OUT cnt2001 INT, OUT cnt2002 INT) that returns how many registrations the student has in semester 'I-2001' and how many in 'I-2002'. Test it with student 54907 and display the counts as columns I-2001 and I-2002.`,
+    sol: `DELIMITER $
+CREATE PROCEDURE sp_count_registrations(IN studentID INT, OUT cnt2001 INT, OUT cnt2002 INT)
+BEGIN
+  SELECT COUNT(*) INTO cnt2001
+  FROM registration
+  WHERE sid = studentID AND semester = 'I-2001';
+
+  SELECT COUNT(*) INTO cnt2002
+  FROM registration
+  WHERE sid = studentID AND semester = 'I-2002';
+END$
+DELIMITER ;
+
+CALL sp_count_registrations(54907, @a, @b);
+SELECT @a AS 'I-2001', @b AS 'I-2002';
+
+-- Key concepts:
+-- IN supplies the student; each OUT parameter gets its own SELECT ... INTO.
+-- Read the OUT values back through user variables (@a, @b) after the CALL.` },
+
+  { cat: '🔧 Stored Procedures & Triggers', q: `ALTER the student table to add two columns, passes INT DEFAULT 0 and fails INT DEFAULT 0. Create an AFTER INSERT trigger trg_after_perf_insert on performance: when a mark is inserted, add 1 to the student's passes if the mark is 50 or more, otherwise add 1 to fails. Test by inserting marks 45 and 82 for student 15789 (who has no marks yet) in course 'ISM 4930' (assessments 1 and 2) and checking the student row.`,
+    sol: `ALTER TABLE student ADD passes int DEFAULT 0;
+ALTER TABLE student ADD fails  int DEFAULT 0;
+
+DELIMITER $
+CREATE TRIGGER trg_after_perf_insert
+AFTER INSERT ON performance FOR EACH ROW
+BEGIN
+  IF NEW.mark >= 50 THEN
+    UPDATE student SET passes = passes + 1 WHERE sid = NEW.sid;
+  ELSE
+    UPDATE student SET fails = fails + 1 WHERE sid = NEW.sid;
+  END IF;
+END$
+DELIMITER ;
+
+INSERT INTO performance VALUES (15789, 'ISM 4930', 1, 45);
+INSERT INTO performance VALUES (15789, 'ISM 4930', 2, 82);
+SELECT sid, sname, passes, fails FROM student WHERE sid = 15789;
+
+-- Key concepts:
+-- NEW.mark is the mark in the row just inserted; the trigger runs once per row.
+-- IF ... ELSE picks which counter to update.
+-- Only rows inserted after the trigger exists are counted.` },
+
+  { cat: '🔧 Stored Procedures & Triggers', q: `Create a table deleted_student(sid INT, sname VARCHAR(15), removed_date DATETIME). Then create a BEFORE DELETE trigger trg_before_student_delete on student that (a) deletes the student's rows from performance and registration, and (b) inserts a copy of the student into deleted_student with the current date and time. Test by inserting a dummy student 99999 with one registration, deleting the student, and checking deleted_student.`,
+    sol: `CREATE TABLE deleted_student (
+  sid INT,
+  sname VARCHAR(15),
+  removed_date DATETIME
+);
+
+DELIMITER $
+CREATE TRIGGER trg_before_student_delete
+BEFORE DELETE ON student FOR EACH ROW
+BEGIN
+  DELETE FROM performance  WHERE sid = OLD.sid;
+  DELETE FROM registration WHERE sid = OLD.sid;
+
+  INSERT INTO deleted_student
+  VALUES (OLD.sid, OLD.sname, NOW());
+END$
+DELIMITER ;
+
+INSERT INTO student (sid, sname) VALUES (99999, 'Dummy');
+INSERT INTO registration VALUES (99999, 'ISM 4212', 'I-2002');
+DELETE FROM student WHERE sid = 99999;
+
+SELECT * FROM deleted_student;
+SELECT COUNT(*) AS registrations_left FROM registration WHERE sid = 99999;
+
+-- Key concepts:
+-- OLD.sid is the student being deleted; BEFORE DELETE lets you remove child rows first.
+-- NOW() stamps the audit row with the time of the delete.
+-- If trg_after_perf_insert exists it only fires on inserts, so it is not triggered here.` },
+
+  { cat: '🔧 Stored Procedures & Triggers', q: `Write a BEFORE INSERT trigger trg_reg_limit on registration. If the student already has 3 or more registrations, raise an error with message 'Registration fail: student already has 3 or more courses' and block the insert. Test with student 54907 (should fail) and student 38214 (should succeed).`,
+    sol: `DELIMITER $
+CREATE TRIGGER trg_reg_limit
+BEFORE INSERT ON registration FOR EACH ROW
+BEGIN
+  DECLARE reg_count int;
+
+  SELECT COUNT(*) INTO reg_count
+  FROM registration
+  WHERE sid = NEW.sid;
+
+  IF reg_count >= 3 THEN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Registration fail: student already has 3 or more courses';
+  END IF;
+END$
+DELIMITER ;
+
+-- 54907 already has 4 registrations: this fails
+INSERT INTO registration VALUES (54907, 'ISM 4212', 'I-2002');
+
+-- 38214 has 1 registration: this succeeds
+INSERT INTO registration VALUES (38214, 'ISM 3112', 'I-2002');
+
+-- Key concepts:
+-- BEFORE INSERT runs before the row is written, so SIGNAL can stop the insert.
+-- NEW.sid is the student in the row being inserted; the count does not include it yet.
+-- SQLSTATE '45000' is the generic code for a user-defined error.` },
+
+  { cat: '🔧 Stored Procedures & Triggers', q: `Write a BEFORE UPDATE trigger trg_mark_no_decrease on performance. If the new mark is lower than the old mark, raise an error with message 'Mark cannot be decreased' and block the update. Test by raising one mark and then trying to lower it.`,
+    sol: `DELIMITER $
+CREATE TRIGGER trg_mark_no_decrease
+BEFORE UPDATE ON performance FOR EACH ROW
+BEGIN
+  IF NEW.mark < OLD.mark THEN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Mark cannot be decreased';
+  END IF;
+END$
+DELIMITER ;
+
+-- allowed: the mark goes up
+UPDATE performance SET mark = mark + 5
+WHERE sid = 38214 AND cid = 'ISM 4212' AND aid = 1;
+
+-- blocked: the mark goes down, the row stays unchanged
+UPDATE performance SET mark = 10
+WHERE sid = 38214 AND cid = 'ISM 4212' AND aid = 1;
+
+SELECT * FROM performance WHERE sid = 38214 AND cid = 'ISM 4212' AND aid = 1;
+
+-- Key concepts:
+-- OLD.mark is the value now in the table; NEW.mark is the value the UPDATE wants to write.
+-- Use BEFORE to validate and block; use AFTER to log or cascade.` },
+
+  { cat: '🔧 Stored Procedures & Triggers', q: `Write a stored procedure sp_students_in_course(IN courseID CHAR(8)) that lists the SID and SNAME of every student registered in that course, ordered by SNAME. Test it with 'ISM 4212'.`,
+    sol: `DELIMITER $
+CREATE PROCEDURE sp_students_in_course(IN courseID CHAR(8))
+BEGIN
+  SELECT s.sid, s.sname
+  FROM student s
+  JOIN registration r ON s.sid = r.sid
+  WHERE r.cid = courseID
+  ORDER BY s.sname;
+END$
+DELIMITER ;
+
+CALL sp_students_in_course('ISM 4212');
+
+-- Key concepts:
+-- A SELECT with no INTO inside a procedure sends its rows to the caller as a result set.
+-- Name the parameter differently from any column (courseID, not cid) so it is not confused with one.` }
 
 ];
 
@@ -4671,7 +4822,8 @@ export const PQ_CATS = [
   '📋 CTEs',
   '⚗️ Relational Division',
   '🎨 Output & Conditionals',
-  '📝 Exam Mix'
+  '📝 Exam Mix',
+  '🔧 Stored Procedures & Triggers'
 ];
 
 export const THEORY_ICONS = ["🏗️","⚙️","❓","🔍","📊","📦","🚦","🔗","↔️","🔑","🪆","📋","🔄","🧠","↕️","📅","🔀","🔨","🔨","📦","⚡","⚖️","⚡","🔀","🔢","➕","📛","🗄️","🔎","✏️","🕐"];
