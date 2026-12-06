@@ -53,7 +53,7 @@ html[data-theme=light] .road .flow span::before { color:#fff; }
 .s-col { display:flex; flex-direction:column; gap:6px; width:90px; }
 .s-col i { height:10px; border-radius:3px; background:#4c8dff; display:block; }
 .ty-box { background:#fff; color:#1a1f29; border-radius:8px; padding:10px 12px; }
-.ty-row { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; padding:4px 0; border-bottom:1px solid #eef0f3; }
+.ty-row { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; padding:4px 0; border-bottom:1px solid var(--border); }
 .ty-row:last-child { border:0; }
 .ty-lab { flex:0 0 78px; font:600 var(--fs-xs) system-ui; text-transform:uppercase; letter-spacing:.06em; color:#6b7482; }
 .ty-row em { font:12px system-ui; color:#6b7482; font-style:normal; }
@@ -174,7 +174,7 @@ button.on,button { line-height:1.45; }
 .t-h2 { align-items:flex-start!important; }
 .t-h2 .t-num { align-self:flex-start; margin-top:3.5px; line-height:1.4; flex:0 0 auto; white-space:nowrap; }
 :root { --r1:8px; --r2:12px; --r3:16px; --sh1:0 1px 2px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.02) inset; --sh2:0 10px 28px rgba(0,0,0,.38); --ring:0 0 0 3px rgba(103,212,245,.38); --tint:rgba(103,212,245,.08); }
-html[data-theme=light] { --sh1:0 1px 2px rgba(31,35,40,.07),0 1px 1px rgba(31,35,40,.04); --sh2:0 12px 28px rgba(31,35,40,.12); --ring:0 0 0 3px rgba(9,105,218,.28); --tint:rgba(9,105,218,.07); }
+html[data-theme=light] { --sh1:0 1px 2px rgba(42,46,53,.08),0 1px 1px rgba(42,46,53,.05); --sh2:0 12px 28px rgba(42,46,53,.14); --ring:0 0 0 3px rgba(47,95,168,.3); --tint:rgba(47,95,168,.08); }
 ::selection { background:rgba(103,212,245,.32); }
 * { scrollbar-width:thin; scrollbar-color:var(--surface3) transparent; }
 :focus-visible { outline:none!important; }
@@ -233,7 +233,7 @@ input:focus-visible,select:focus-visible { border-color:var(--cy)!important; }
 .t-mini-table td:first-child { font-weight:700; }
 .btn,.t-nav-btn,.pills button,#theme,#helpbtn,#menu { font-family:inherit; }
 .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:36px; padding:7px 16px; border-radius:10px; border:1px solid transparent; font-size:13px; font-weight:700; letter-spacing:.01em; color:#06121a; background:linear-gradient(180deg,color-mix(in srgb,var(--cy) 92%,#fff),var(--cy)); box-shadow:0 1px 2px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.28); cursor:pointer; }
-html[data-theme=light] .btn { color:#fff; background:linear-gradient(180deg,#1a7de0,var(--accent)); box-shadow:0 1px 2px rgba(9,105,218,.35),inset 0 1px 0 rgba(255,255,255,.22); }
+html[data-theme=light] .btn { color:#fff; background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,#fff),var(--accent)); box-shadow:0 1px 2px rgba(47,95,168,.35),inset 0 1px 0 rgba(255,255,255,.22); }
 @media (hover:hover) {
 .btn:hover { filter:brightness(1.07); box-shadow:0 4px 12px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.28); }
 }
@@ -275,7 +275,7 @@ html[data-theme=light] .pills button.on { color:#fff; }
 .toc a:hover { border-color:var(--cy); background:var(--tint); transform:translateY(-1px); }
 }
 .toc a.on { background:linear-gradient(180deg,color-mix(in srgb,var(--cy) 88%,#000),color-mix(in srgb,var(--cy) 70%,#000)); color:#fff; border-color:transparent; font-weight:700; box-shadow:0 2px 8px rgba(0,0,0,.3); }
-html[data-theme=light] .toc a.on { background:linear-gradient(180deg,#1a7de0,var(--accent)); }
+html[data-theme=light] .toc a.on { background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,#fff),var(--accent)); }
 .chip { display:inline-flex; align-items:center; padding:1px 8px!important; margin-left:6px!important; border-radius:6px!important; border:0!important; background:var(--surface2); color:var(--muted)!important; font-weight:600; letter-spacing:.02em; line-height:1.6; vertical-align:1px; }
 .t-tag,.badge { display:inline-flex; align-items:center; gap:6px; padding:3px 12px!important; border-radius:999px!important; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
 .t-tag.red { background:color-mix(in srgb,var(--rd) 16%,transparent)!important; color:var(--rd)!important; border:1px solid color-mix(in srgb,var(--rd) 38%,transparent); }

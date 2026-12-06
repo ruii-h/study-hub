@@ -6,10 +6,8 @@ import { COURSES, type CourseMeta } from '../courses/registry';
 import Scene from './scenes';
 import Logo from '../ui/Logo';
 import { APP_NAME } from '../ui/brand';
-import { readJson, systemTheme } from '../ui/store';
+import { readJson, systemTheme, THEME_KEY } from '../ui/store';
 import './hub.css';
-
-const THEME_KEY = 'studyhub_theme';
 
 /** Counted against the chapters the course has today, so "read" can never pass the total. */
 function progress(c: CourseMeta) {

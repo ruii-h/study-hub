@@ -16,6 +16,7 @@ import { tabSwap } from './motion';
 import { watchHighlight } from '../course/highlight';
 import { watchSlideMarks } from '../ui/slideMark';
 import { esc } from '../ui/html';
+import { saveTheme } from '../ui/store';
 import { COURSE_HELP, TAB_HELP } from './help';
 
 const TAB_DEF: Record<string, [string, string, string]> = {
@@ -135,7 +136,7 @@ function Help({ dlg }: { dlg: React.RefObject<HTMLDialogElement | null> }) {
       <p className="hk lead">{h.start}</p>
       <section className="htabs">
       <h3>The tabs</h3>
-      <ul className="hl tabs">{tabs.map((t, i) => { const [ico, a, b] = tabDef(g.D, t, views); return (
+      <ul className="hl tabs" style={{ ['--cols' as string]: tabs.length <= 5 ? tabs.length : tabs.length === 6 ? 3 : 4 }}>{tabs.map((t, i) => { const [ico, a, b] = tabDef(g.D, t, views); return (
         <li key={t}><span className="hi" aria-hidden="true">{ico}</span><div><b>{a}{b}</b> <kbd>{i + 1}</kbd><span>{h.tabs[t] ?? TAB_HELP[t] ?? ''}</span></div></li>); })}</ul>
       </section>
       <div className="hcols">
@@ -227,7 +228,7 @@ function Shell({ meta }: { meta: CourseMeta }) {
   }, [tab, tabs]);
   const chapters = D.lessons.filter((l) => g.tabOf(l.n) === 'theory'); // what the Theory tab lists
   const nRead = chapters.filter((l) => V[l.n]).length;
-  const toggleTheme = () => g.patch('ST', (o) => ({ ...o, theme: theme === 'light' ? 'dark' : 'light' }));
+  const toggleTheme = () => { const next = theme === 'light' ? 'dark' : 'light'; saveTheme(next); g.patch('ST', (o) => ({ ...o, theme: next })); };
   useEffect(() => {
     const fit = () => document.documentElement.style.setProperty('--app-h', Math.round(window.visualViewport ? window.visualViewport.height * window.visualViewport.scale : innerHeight) + 'px');
     fit(); addEventListener('resize', fit); window.visualViewport?.addEventListener('resize', fit);
@@ -257,7 +258,7 @@ function Shell({ meta }: { meta: CourseMeta }) {
       <Search />
       <div className="topbar-right">
         {g.api?.TopAction && <g.api.TopAction />}
-        <button id="theme" onClick={toggleTheme} aria-label="Switch between light and dark mode">{theme === 'light' ? <><span className="ti">🌙</span><span className="tx"> Dark</span></> : <><span className="ti">☀️</span><span className="tx"> Light</span></>}</button>
+        <button id="theme" onClick={toggleTheme} aria-label="Switch between light and dark mode">{theme === 'light' ? 'Dark mode' : 'Light mode'}</button>
         <button id="helpbtn" aria-label="Help and keyboard shortcuts" onClick={() => dlg.current?.showModal()}>?</button>
         <div className="status-dot" aria-hidden="true" /><div className="status-text" id="stat" aria-live="polite">{nRead} / {chapters.length} read</div>
       </div>

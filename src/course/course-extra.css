@@ -3,19 +3,19 @@
 .hubback:hover{border-color:var(--accent);transform:translateY(-1px)}
 .hubback:active{animation:pressSoft .48s ease-out}
 :root[data-course=bpas][data-theme=dark]{--accent:#3fb950}
-:root[data-course=bpas][data-theme=light]{--accent:#1a7f37}
+:root[data-course=bpas][data-theme=light]{--accent:#2e6b3e}
 :root[data-course=idp][data-theme=dark]{--accent:#bc8cff}
-:root[data-course=idp][data-theme=light]{--accent:#8250df}
+:root[data-course=idp][data-theme=light]{--accent:#6a50a8}
 :root[data-course=algo][data-theme=dark]{--accent:#58a6ff}
-:root[data-course=algo][data-theme=light]{--accent:#0969da}
+:root[data-course=algo][data-theme=light]{--accent:#2f5fa8}
 :root[data-course=cf][data-theme=dark]{--accent:#f0883e}
-:root[data-course=cf][data-theme=light]{--accent:#bc4c00}
+:root[data-course=cf][data-theme=light]{--accent:#a5481a}
 :root[data-course=ctp][data-theme=dark]{--accent:#e3b341}
-:root[data-course=ctp][data-theme=light]{--accent:#9a6700}
+:root[data-course=ctp][data-theme=light]{--accent:#86601a}
 :root[data-course=dbm][data-theme=dark]{--accent:#a5b4fc}
-:root[data-course=dbm][data-theme=light]{--accent:#4f46e5}
+:root[data-course=dbm][data-theme=light]{--accent:#4f4bb0}
 :root[data-course=wad1][data-theme=dark]{--accent:#ff7b9c}
-:root[data-course=wad1][data-theme=light]{--accent:#bf3f66}
+:root[data-course=wad1][data-theme=light]{--accent:#a83a5e}
 /* code fonts: IS1704 = Python editor font, IS114 = terminal font */
 :root[data-course=ctp] .t-code-body,:root[data-course=ctp] code,:root[data-course=ctp] pre{font-family:'JetBrains Mono','Cascadia Code','Fira Code',Consolas,'Liberation Mono',monospace;font-size:max(.92em,var(--fs-xs))}
 :root[data-course=cf] .t-code-body,:root[data-course=cf] code,:root[data-course=cf] pre:not(.mermaid){font-family:'Cascadia Mono','Cascadia Code',Consolas,'Lucida Console','Liberation Mono',monospace;font-size:max(.92em,var(--fs-xs))}
@@ -107,7 +107,7 @@ blockquote{border-radius:0 10px 10px 0}
 .glance td:last-child:not(:first-child){color:var(--muted);font-style:italic}
 .qt .qctx{margin:0 0 10px;padding:8px 12px;border-left:3px solid var(--ye,#e0af68);background:color-mix(in srgb,var(--ye,#e0af68) 8%,transparent);font-size:.92em;line-height:1.6}
 :root[data-course=wad2][data-theme=dark]{--accent:#2ec4b6}
-:root[data-course=wad2][data-theme=light]{--accent:#0f766e}
+:root[data-course=wad2][data-theme=light]{--accent:#2a6f68}
 :root[data-course=wad2] .t-code-body,:root[data-course=wad2] code,:root[data-course=wad2] pre{font-family:'JetBrains Mono','Cascadia Code','Fira Code',Consolas,monospace}
 /* loading states: grey bars and boxes (skeleton) */
 .sk{margin:22px 0 40px;display:grid;gap:30px}

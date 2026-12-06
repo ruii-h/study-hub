@@ -12,9 +12,14 @@
   --red: #f85149; --purple: #bc8cff; --orange: #ff7b72;
 }
 :root[data-theme='light'] {
-  --bg: #f7f6f2; --surface: #ffffff; --surface2: #eef0f3; --surface3: #d7dde3; --border: #d3d9df;
-  --text: #1f2328; --muted: #5b6671; --accent: #0969da; --green: #1a7f37; --yellow: #9a6700;
-  --red: #cf222e; --purple: #8250df;
+  /* soft paper greys: no pure white anywhere, lower contrast than the dark look so it is easy on the eyes */
+  --bg: #e3e1db; --surface: #edebe5; --surface2: #dbd8d0; --surface3: #cdc9bf; --border: #bfbaae;
+  --text: #2a2e35; --muted: #5a5e67; --accent: #2f5fa8; --green: #2e6b3e; --yellow: #86601a;
+  --red: #b0373b; --purple: #6a50a8;
+  --lg-a: #e9eff8; --lg-b: #cbd9ee; --lg-edge: #2f5fa8; --lg-p1: #4a79c2; --lg-p2: #2c5496; --lg-screen: #13203a; --lg-prompt: #bcd9ff;
+}
+:root {
+  --lg-a: #243049; --lg-b: #0f1522; --lg-edge: #58a6ff; --lg-p1: #a5d0ff; --lg-p2: #58a6ff; --lg-screen: #0f1522; --lg-prompt: #a5d0ff;
 }
 
 @theme inline {

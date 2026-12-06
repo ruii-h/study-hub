@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CourseMeta } from '../courses/registry';
 import { makeWiki } from './wiki';
-import { readJson, systemTheme } from '../ui/store';
+import { readJson, systemTheme, savedTheme } from '../ui/store';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type TabDef = { key: string; ico: string; label: string; x: string; ns?: number[]; groups?: { t: string; ns: number[]; tag: string }[]; kind?: string };
@@ -65,7 +65,7 @@ export function GuideProvider({ meta, D, api, children }: { meta: CourseMeta; D:
   void names;
 
   const ST = st.ST;
-  const theme: 'light' | 'dark' = ST.theme || systemTheme();
+  const theme: 'light' | 'dark' = savedTheme() || ST.theme || systemTheme();
   const first = D.lessons.find((l) => l.n === ST.last) ? (ST.last as number) : D.lessons[0].n;
   const tabOf = useCallback((n: number) => D.tabs?.find((t) => t.ns?.includes(n))?.key ?? 'theory', [D]);
   const [cur, setCur] = useState(first);
