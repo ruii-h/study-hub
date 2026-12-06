@@ -470,3 +470,6 @@ pre.mermaid.er foreignObject{overflow:visible}
 @media (max-width:420px){.tab-bar:has(.tab:nth-child(7)) .tab{font-size:11px;letter-spacing:-.2px;padding-left:0;padding-right:0}.tab-bar:has(.tab:nth-child(7)) .tab .ti{font-size:17px}}
 /* iPhones in landscape: keep content clear of the notch / Dynamic Island */
 @supports (padding:env(safe-area-inset-left)){body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}}
+
+.topbar .logo .nick{display:none}
+@media (max-width:860px){.topbar .logo{max-width:none!important;width:auto}.topbar .logo .full{display:none}.topbar .logo .nick{display:block;font-size:11px;font-weight:700;color:var(--accent)}}

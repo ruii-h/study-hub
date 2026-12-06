@@ -4,6 +4,8 @@ export interface CourseMeta {
   id: CourseId;
   code: string;
   short: string;
+  /** very short name for the phone top bar */
+  nick: string;
   title: string;
   blurb: string;
   /** localStorage prefix used by that course's engine (kept identical to the original guides so existing progress survives) */
@@ -21,49 +23,49 @@ export interface CourseMeta {
 
 export const COURSES: CourseMeta[] = [
   {
-    id: 'dbm', code: 'IS112', short: 'IS112', title: 'Data Management',
+    id: 'dbm', code: 'IS112', short: 'IS112', nick: 'DM', title: 'Data Management',
     blurb: 'SQL queries, database design and a live SQL playground.',
     storageKey: 'dbm_', readSets: [['_theory'], ['_adsphere', '_uni']], accent: ['#a5b4fc', '#4f46e5'],
     tabs: ['Theory', 'Browse Data', 'Schema', 'Practice Questions', 'Best Practices', 'Playground'],
   },
   {
-    id: 'wad1', code: 'IS113', short: 'IS113', title: 'Web Application Development 1',
+    id: 'wad1', code: 'IS113', short: 'IS113', nick: 'WAD1', title: 'Web Application Development 1',
     blurb: 'HTML, JavaScript, Node, Express, EJS and MongoDB.',
     storageKey: 'wad1_', accent: ['#ff7b9c', '#bf3f66'],
     tabs: ['Theory', 'Practice', 'Code Archive'],
   },
   {
-    id: 'cf', code: 'IS114', short: 'IS114', title: 'Computing Fundamentals',
+    id: 'cf', code: 'IS114', short: 'IS114', nick: 'CF', title: 'Computing Fundamentals',
     blurb: 'Hardware, operating systems, Linux, networks and security.',
     storageKey: 'cf1_', accent: ['#f0883e', '#bc4c00'],
     tabs: ['Theory', 'Practice', 'Definitions'],
   },
   {
-    id: 'algo', code: 'IS115', short: 'IS115', title: 'Algorithms & Programming',
+    id: 'algo', code: 'IS115', short: 'IS115', nick: 'ALGO', title: 'Algorithms & Programming',
     blurb: 'Big-O, sorting, recursion, trees, graphs and live demos.',
     storageKey: 'algo1_', accent: ['#58a6ff', '#0969da'],
     tabs: ['Theory', 'Practice', 'Definitions'],
   },
   {
-    id: 'ctp', code: 'IS1704', short: 'IS1704', title: 'Computational Thinking & Programming',
+    id: 'ctp', code: 'IS1704', short: 'IS1704', nick: 'CTP', title: 'Computational Thinking & Programming',
     blurb: 'Python basics, data structures, files and efficiency.',
     storageKey: 'ctp1_', accent: ['#e3b341', '#9a6700'],
     tabs: ['Theory', 'Practice', 'ICE', 'Past Year Papers'],
   },
   {
-    id: 'bpas', code: 'IS210', short: 'IS210', title: 'Business Process Analysis & Solutioning',
+    id: 'bpas', code: 'IS210', short: 'IS210', nick: 'BPAS', title: 'Business Process Analysis & Solutioning',
     blurb: 'BPMN, process analysis, requirements and innovation.',
     storageKey: 'bpas4_', unit: 'Module', accent: ['#3fb950', '#1a7f37'],
     tabs: ['Theory', 'Practice', 'Definitions'],
   },
   {
-    id: 'idp', code: 'IS211', short: 'IS211', title: 'Interaction Design & Prototyping',
+    id: 'idp', code: 'IS211', short: 'IS211', nick: 'IDP', title: 'Interaction Design & Prototyping',
     blurb: 'Design thinking, prototyping, evaluation and experiments.',
     storageKey: 'idp6_', warmup: true, accent: ['#bc8cff', '#8250df'],
     tabs: ['Theory', 'Practice', 'Flashcards', 'Definitions', 'Past Exam'],
   },
   {
-    id: 'wad2', code: 'IS216', short: 'IS216', title: 'Web Application Development 2',
+    id: 'wad2', code: 'IS216', short: 'IS216', nick: 'WAD2', title: 'Web Application Development 2',
     blurb: 'JavaScript, APIs, Bootstrap, Vue, Axios and testing.',
     storageKey: 'wad2_', accent: ['#2ec4b6', '#0f766e'],
     tabs: ['Theory', 'Exam Practice', 'Code Archive'],

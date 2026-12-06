@@ -254,7 +254,7 @@ function Shell({ meta }: { meta: CourseMeta }) {
     <a className="skip" href="#main">Skip to content</a>
     <header className="top"><div className="topbar">
       <button id="menu" aria-label="Open menu" aria-expanded={g.navOpen} onClick={() => g.setNavOpen(!g.navOpen)}>☰</button>
-      <a className="hubback" href="#/" aria-label="Back to all courses" title="All courses">⌂</a><div className="logo" title={`${meta.code} ${meta.title}`}>{meta.code} <span>{meta.title}</span></div>
+      <a className="hubback" href="#/" aria-label="Back to all courses" title="All courses">⌂</a><div className="logo" title={`${meta.code} ${meta.title}`}>{meta.code} <span className="full">{meta.title}</span><span className="nick">{meta.nick}</span></div>
       <Search />
       <div className="topbar-right">
         {g.api?.TopAction && <g.api.TopAction />}
