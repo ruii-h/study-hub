@@ -20,6 +20,8 @@ type Question = { cat: string; q: string; sol: string };
 // the chosen schema's content; refilled by load() when the schema changes
 let TABLES: Table[], NOTES: Record<string, Note>, EXAMPLES: Lesson[], BEST_PRACTICES: string, FIRST: string;
 const plain = (s: string) => s.replace(/^[^A-Za-z]+/, '');
+/** A long question reads better with one sentence per line, and (a) (b) parts on their own lines. */
+const lineBreaks = (q: string) => q.length < 140 || q.includes('<br>') ? q : q.replace(/([.?!])\s+(?=[A-Z(])/g, '$1<br>').replace(/;?\s+(?=\([a-d]\)\s)/g, '<br>');
 
 /** Called after every theory render: a Copy button on each code block. */
 export function mountTheory(root: HTMLElement) {
@@ -381,7 +383,7 @@ function BankPage({ bank }: { bank: QBank }) {
           <div className="sq-question">
             <motion.div key={at.cat + '-' + at.q} {...enter(slideX)}>
             <div className="q-label">Question {bank.sets[at.cat].labels ? label(at.q) : `${at.q + 1} of ${list.length}`} — {bank.sets[at.cat].title}</div>
-            <div className="q-text" dangerouslySetInnerHTML={{ __html: q.q }} />
+            <div className="q-text" dangerouslySetInnerHTML={{ __html: lineBreaks(q.q) }} />
             </motion.div>
           </div>
           <div className="sq-strip">
