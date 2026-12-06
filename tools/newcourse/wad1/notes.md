@@ -105,6 +105,8 @@ A path starting with `/` works from any page on the site. A relative path breaks
 - `<caption>` titles the table. `<thead>`, `<tbody>` and `<tfoot>` group rows by meaning.
 - `colspan` makes a cell cover several columns; `rowspan` several rows.
 
+Borders: `border="1"` is the old quick way. The modern way is CSS, for example `<table style="border: 1px solid black;">`.
+
 ## 2. HTML Forms
 
 ### The form element
@@ -139,6 +141,11 @@ A form collects input and sends it to a server.
 - `password` hides what is typed on screen.
 - `hidden` is never shown but is still submitted. It carries values such as a record id.
 - A `<textarea>` takes its starting text **between** the tags, not in a `value` attribute.
+
+- `placeholder="..."` shows a grey hint inside the box until the user types.
+- `type="number"` accepts only numbers. The browser still sends the value as a **string**.
+- `&nbsp;` is a non-breaking space, useful for spacing labels and boxes.
+- `<button type="submit">` is the clickable button that sends the form.
 
 ### Radio buttons and checkboxes
 
@@ -179,6 +186,23 @@ A GET form with `name="fullName"` produces a URL like `/process-form?fullName=Al
 
 ## 3. JavaScript Basics
 
+### JavaScript next to Python
+
+| Concept | JavaScript | Python |
+|---|---|---|
+| Print | `console.log("Hello");` | `print("Hello")` |
+| Variable | `let x = 5;` | `x = 5` |
+| If | `if (x > 0) { ... }` | `if x > 0:` |
+| For loop | `for (let i = 0; i < 5; i++) { ... }` | `for i in range(0, 5, 1):` |
+| Function | `function greet() { ... }` | `def greet():` |
+| List | `let nums = [1, 2, 3];` | `nums = [1, 2, 3]` |
+| Dictionary | `let user = {name: "Alice"};` | `user = {"name": "Alice"}` |
+| Nothing | `null` | `None` |
+| Equality | `==` loose, `===` strict | `==` only |
+| Comment | `//` one line, `/* */` many | `#` |
+
+JavaScript uses braces for blocks, so indentation is only for readability. Python uses indentation as the syntax.
+
 ### Running JavaScript
 
 JavaScript makes pages interactive. It runs in the browser, and with **Node.js** it also runs on a server.
@@ -192,6 +216,20 @@ JavaScript makes pages interactive. It runs in the browser, and with **Node.js**
 Debug with `console.log()`, the browser console (right-click, Inspect, Console) and breakpoints in the Sources tab.
 
 Semicolons are usually inserted for you, but write them: a line starting with `[` can be glued to the line above.
+
+**Where to put the script.** Code can sit in `<head>` or `<body>`. Put it in `<head>` only if it must run **before** the page is drawn. Most of the time put it at the bottom of `<body>`, after the elements it uses.
+
+```html
+<body>
+  <script>
+    document.write("Hello World!");
+  </script>
+</body>
+```
+
+`document` is the object for the page shown in the window, and `document.write()` writes text into it. `type="text/javascript"` is optional.
+
+**Comments:** `// one line` and `/* many lines */`. A multi-line comment is a good place for a function's precondition and postcondition.
 
 ### let, const and var
 
@@ -212,6 +250,22 @@ pi = 3.14159;   // TypeError: Assignment to constant variable
 Use `const` by default, `let` when the value changes, and avoid `var`.
 
 **Naming:** `camelCase` for variables and functions, `ALL_CAPS` for fixed constants. A name cannot start with a digit.
+
+`var` is best avoided for three reasons:
+
+1. It is **function-scoped**, not block-scoped, which causes bugs inside loops and `if` blocks.
+2. It is **hoisted** to the top without its value, so using it early gives `undefined` instead of an error.
+3. It can be **redeclared** in the same scope and silently overwrite a value.
+
+```js
+var score = 10;
+var score = 20;  // allowed
+
+let level = 1;
+let level = 2;   // SyntaxError: 'level' has already been declared
+```
+
+A name may start with a letter, `_` or `$`, never a digit. Functions are named as **verbs** that say what they do: `calculateTotal(price, tax)`, `isAdult(age)`.
 
 ### Data types and conversion
 
@@ -240,6 +294,37 @@ parseInt("years 10") // NaN
 
 `NaN` means "not a number". Test for it with `isNaN()` or `Number.isNaN()`.
 
+**Numbers.** There is one number type: a 64-bit floating point value. `34` and `34.00` are the same, and `123e5` is `12300000`.
+
+**Strings.** Use single or double quotes. `+` joins them and `.length` counts characters. To put a quote inside, use the other kind or escape it:
+
+```js
+'Love all; "trust" a few'
+"Love all; \"trust\" a few"
+```
+
+More conversion helpers:
+
+```js
+(100 + 23).toString()   // "123"
+parseFloat("10.33")     // 10.33
+parseFloat("10 20 30")  // 10 (stops at the first space)
+typeof NaN              // "number"  (NaN is a special number)
+isNaN(100 / "y")        // true
+Number.isNaN("NaN")     // false (only the real NaN counts)
+```
+
+**Mixed arithmetic.** `+` prefers strings; `-`, `*` and `/` prefer numbers.
+
+| Expression | Result |
+|---|---|
+| `5 + "34"` | `"534"` |
+| `5 - "4"` | `1` |
+| `true + true` | `2` (true is 1) |
+| `false - true` | `-1` |
+| `"Bob" - "bill"` | `NaN` |
+| `" " + 0` | `" 0"` |
+
 ### Operators and comparison
 
 - Arithmetic: `+ - * / % **`
@@ -255,6 +340,10 @@ x !== "5"       // true
 ```
 
 Prefer `===` and `!==`.
+
+Strings are compared **character by character** by their character codes. Capitals come before lowercase letters, so `"A" < "B"` and `"a" > "A"` are both true, and `"b" < "A"` is false.
+
+`%` gives the remainder: `10 % 5` is `0` and `5 % 10` is `5`. `**` is the power: `2 ** 3` is `8`.
 
 ### Branching
 
@@ -288,6 +377,21 @@ for (const prop in person) { console.log(person[prop]); }       // keys
 - `for...of` gives the **values** of an array or string. It does not work on plain objects.
 - `for...in` gives the **keys** of an object (for an array, the indexes).
 - `break` leaves the loop; `continue` skips to the next round.
+
+`do...while` runs the body once first, then checks the condition:
+
+```js
+let n = 0;
+do { n++; } while (n < 3);
+```
+
+To build HTML from an array, join the pieces into one string:
+
+```js
+let list = "<ul>";
+for (const s of ["SOSS", "SCIS"]) { list += "<li>" + s + "</li>"; }
+list += "</ul>";
+```
 
 ### Handling errors
 
@@ -327,6 +431,15 @@ When a line in `try` throws, the rest of `try` is skipped and `catch` runs. `fin
 const reversed = "level".split("").reverse().join("");
 ```
 
+| Call on `" Hello World! "` or `"Apple, Banana, Kiwi"` | Result |
+|---|---|
+| `.trim()` | `"Hello World!"` |
+| `.toLowerCase()` | all lowercase |
+| `.substring(5, 9)` | characters 5 up to, not including, 9 |
+| `.lastIndexOf("EFG", 3)` | only looks at starts at or before index 3, so `-1` if it starts later |
+
+`indexOf` and `lastIndexOf` return the **position**, so check for `-1` before using it.
+
 ### Arrays
 
 ```js
@@ -345,6 +458,14 @@ schools.length;   // 3
 | `join(", ")` | Items as one string |
 
 `sort()` and `reverse()` change the array itself.
+
+An array is a special object whose keys are the indexes `0, 1, 2 ...`. `typeof []` is `"object"`, so use `Array.isArray()` to tell an array from other objects.
+
+```js
+const cars = ["Saab", "Volvo", "BMW"];
+cars.sort();           // sorts in place, and returns the array
+cars.length;           // 3
+```
 
 ### Array methods that take a function
 
@@ -377,6 +498,10 @@ delete user.age;    // remove
 | `Object.entries(obj)` | array of `[key, value]` pairs |
 | `Array.isArray(v)` | whether `v` is an array |
 | `Number.isInteger(v)` | whether `v` is a whole number |
+
+- **Bracket notation** is needed when the key is in a variable or has odd characters: `user[key]`.
+- `Number.isNaN(v)` is true only for the real `NaN`.
+- A method is a property that holds a function, so `user.addHobby("x")` calls it.
 
 ### References: copying is not cloning
 
@@ -421,6 +546,15 @@ greetUser(sayHello, "Alice"); // Hello, Alice!
 
 `sayHello` passes the function itself. `sayHello()` calls it and passes the result.
 
+A function is also an **object**, so it can carry properties:
+
+```js
+function toCelsius(f) { return (5 / 9) * (f - 32); }
+typeof toCelsius;              // "function"
+toCelsius instanceof Object;   // true
+toCelsius.description = "Converts Fahrenheit to Celsius";
+```
+
 ### Callbacks and setTimeout
 
 A **callback** is a function passed to another function to be run later.
@@ -448,6 +582,14 @@ user.addHobby("cycling");
 
 Inside a method, `this` is the object that owns it. Without `this.`, `hobby` is not defined.
 
+What `this` means depends on where it is used:
+
+| Where | `this` is |
+|---|---|
+| In an object or class method | the object that owns the method |
+| On its own | the global object |
+| In an event handler | the element that received the event |
+
 ### Classes
 
 ```js
@@ -467,6 +609,13 @@ s1.introduce(); // Hailey from SCIS
 
 A **class** is the blueprint; `new` makes an **object** from it. `constructor` sets up each object's data.
 
+Many objects can come from one class, each with its own data:
+
+```js
+const s2 = new Student("Jisoo", "SOSS");
+s2.introduce(); // Jisoo from SOSS
+```
+
 ### Modules: why and which kind
 
 A **module** is a file whose code can be reused elsewhere. It makes code easier to read and maintain, and keeps names out of the global scope.
@@ -476,6 +625,16 @@ A **module** is a file whose code can be reused elsewhere. It makes code easier 
 | Export | `export`, `export default` | `module.exports`, `exports.x` |
 | Import | `import ... from` | `require()` |
 | Used in | Browsers | Node.js (default) |
+
+Why use modules:
+
+- **Reusability**: write once, use in many files.
+- **Readability**: each file does one job.
+- **Maintainability**: a bug or change stays in one place.
+- **No global pollution**: names in one file cannot clash with another.
+- **Encapsulation**: export only what others need and keep the rest hidden.
+
+ES modules often use the `.mjs` extension and CommonJS `.cjs`, but plain `.js` works for both.
 
 ### CommonJS (used on the server)
 
@@ -503,6 +662,20 @@ const log = require("./logger");
 
 Assigning `module.exports = ...` **replaces** everything exported before it.
 
+One file can have a **main export** and extra named ones:
+
+```js
+// logger.js
+function log(message) { console.log("LOG:", message); }
+function warn(message) { console.log("WARNING:", message); }
+module.exports = log;        // main export
+module.exports.warn = warn;  // extra named export
+
+// app.js
+const log = require("./logger");
+const { warn } = require("./logger");
+```
+
 ### ES Modules
 
 ```js
@@ -517,6 +690,13 @@ import * as utils from "./utils.js";
 
 Named imports use braces and the exact name. The default import has no braces and may be given any name.
 
+Rename an import with `as` to avoid a clash:
+
+```js
+import { add as sum } from "./utils.js";
+sum(1, 2); // 3
+```
+
 ## 6. Node, npm & Express Routing
 
 ### Node.js
@@ -528,6 +708,24 @@ node server.js
 ```
 
 The server keeps running until you press Ctrl + C. `http://localhost:8000` is your own machine on port 8000.
+
+Node.js is a runtime, not a language. It suits fast, data-heavy and real-time apps, and lets you write the front end and back end in the same language.
+
+The built-in `http` module can already run a server, but you must handle every URL by hand:
+
+```js
+const http = require("http");
+const server = http.createServer((req, res) => {
+  if (req.url === "/" && req.method === "GET") {
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "text/plain");
+    res.end("Hello from the server");
+  }
+});
+server.listen(8000, "localhost");
+```
+
+You will not write this in the course. Express does the same job with much less code.
 
 ### npm and package.json
 
@@ -549,6 +747,35 @@ npm uninstall express
 
 **nodemon** restarts the server when files change.
 
+npm is the world's largest package registry and Node's default package manager. It gives you:
+
+- **Project configuration**: `package.json` holds details, dependencies and scripts.
+- **Dependency management**: install and update libraries.
+- **Sharing**: anyone can rebuild your project with one `npm install`.
+- **Automation**: custom scripts such as `npm run start`.
+
+`npm init` asks questions; `npm init -y` accepts every default. `npm i express` is short for `npm install express`.
+
+| | Global (`-g`) | Local (default) |
+|---|---|---|
+| Scope | Whole machine | This project only |
+| Listed in `package.json` | No | Yes |
+| Easy to reproduce | No | Yes, through `package-lock.json` |
+| Example | `npm install -g nodemon` | `npm install express` |
+
+Express must be installed **in each project folder**.
+
+**Scripts.** `npm run <name>` runs the command in the `scripts` section.
+
+```json
+"scripts": {
+  "start": "node server.js",
+  "nodemon": "nodemon server.js"
+}
+```
+
+`npm run nodemon` starts the server with nodemon. Type `rs` in that terminal to restart it by hand. Node 18 and later also has `node --watch server.js`, but it watches fewer files: a change to `package.json` does not restart it.
+
 ### An Express server
 
 ```js
@@ -565,6 +792,23 @@ server.listen(8000, "localhost", () => {
 ```
 
 Express is a small framework over Node's `http` module. It adds routing, static files and middleware.
+
+Think of Node as the **engine** and Express as the steering wheel, pedals and dashboard. Express gives you:
+
+- clean routing such as `server.get("/route", handler)`
+- built-in handling of JSON and form data
+- **middleware**, small functions that add logging, login checks and more
+- simpler responses and error handling
+
+| | Built-in `http` | Express |
+|---|---|---|
+| What it is | Low-level module | A framework on top of it |
+| Routing and static files | You write them yourself | Built in |
+| Effort | More code | Less code |
+
+`require("express")` returns a **function**. Calling it with `express()` creates the server object.
+
+`server.listen(port, hostname, callback)` starts listening. The callback runs once the server is ready.
 
 ### Routing
 
@@ -583,6 +827,13 @@ server.post("/", (req, res) => res.send("POST received"));
 
 The same path can have one handler for GET and another for POST.
 
+```js
+server.get("/about", (req, res) => res.send("about"));  // exact path /about
+server.get(/a/, (req, res) => res.send("/a/"));         // any path containing an "a"
+```
+
+A path can be a string or a regular expression. The handler receives `req` (what came in) and `res` (what you send back).
+
 ### Static files
 
 ```js
@@ -594,6 +845,18 @@ server.use(express.static(path.join(__dirname, "public")));
 - `public/images/dog.jpg` is served at `/images/dog.jpg`.
 - `__dirname` is the folder of the current file, so it works wherever you start the server.
 - `path.join` picks the right separator for the operating system.
+
+The full form is `express.static(root, [options])`. `server.use("/", express.static(...))` mounts it at a path.
+
+Joining paths by hand is fragile because the separator differs by system:
+
+```js
+express.static(__dirname + "/public");   // fine on macOS/Linux, usually fine on Windows
+express.static(__dirname + "\\public");  // Windows only
+express.static(path.join(__dirname, "public")); // correct everywhere
+```
+
+A plain `express.static("public")` is relative to **where you started Node**, so it breaks if you start the server from another folder.
 
 ### Splitting routes with express.Router
 
@@ -641,6 +904,13 @@ Without `express.urlencoded()` set up **before** the route, `req.body` is `undef
 </div>
 
 The form's `method` must match the route: a `post` form needs `server.post`.
+
+| | GET | POST |
+|---|---|---|
+| Safety | Less safe: data is in the URL | Safer: data is in the body |
+| Typical use | Search, filter, retrieve | Submit forms, especially sensitive ones |
+
+POST is not encryption. Anyone watching an unprotected connection can still read it. Use HTTPS.
 
 ### Redirecting
 
@@ -737,6 +1007,13 @@ On the first visit there is no query string, so `fullName` is `undefined` and th
 
 The other style uses one route to show the form and a second to process it.
 
+The same path can have one handler for GET and another for POST:
+
+```js
+server.get("/register-course", (req, res) => { /* show the form */ });
+server.post("/register-course", (req, res) => { /* process it */ });
+```
+
 ### Setting up EJS
 
 A **template engine** fills placeholders in an HTML file with data, so layout stays apart from logic.
@@ -756,6 +1033,33 @@ server.get("/greet", (req, res) => {
 ```
 
 `res.render("greeting", locals)` loads `views/greeting.ejs`. Each property of `locals` becomes a variable in the template.
+
+Why a template engine: it is a **blueprint** with placeholders filled in at render time. It removes repeated HTML (**DRY**) and keeps logic away from presentation. Express also works with Pug and Handlebars. EJS is used here because it looks like ordinary HTML and lets you embed JavaScript.
+
+```js
+server.set("view engine", "ejs");
+server.set("views", "./views");  // optional: ./views is the default
+```
+
+The full form is `res.render(view, [locals], [callback])`. `locals` is the data object. The optional callback `(err, html)` gives you the finished HTML before it is sent.
+
+The data can have any shape:
+
+```js
+res.render("page", {
+  name: "Alice", age: 25,                     // strings and numbers
+  isAdmin: true,                              // a boolean
+  users: ["Alice", "Bob"],                    // an array
+  students: [{ name: "Jane", grade: "A" }],   // an array of objects
+  user: { name: "Ann", email: "a@x.com" }     // a nested object
+});
+```
+
+```html
+<p>Hi <%= name %>, I am <%= age %> years old.</p>
+<% users.forEach((u) => { %><li><%= u %></li><% }) %>
+<p><%= user.name %> (<%= user.email %>)</p>
+```
 
 ### EJS tags
 
@@ -789,6 +1093,15 @@ If user input is printed with `<%- %>`, a typed `<script>` tag **runs** in the v
 - User input: always `<%= %>`.
 - HTML you wrote yourself on the server: `<%- %>` is acceptable.
 
+| Case | Use |
+|---|---|
+| Text typed by a user | `<%= %>` (escaped) |
+| Text with special characters such as `<`, `>`, `&` | `<%= %>`, which shows them as plain text |
+| Trusted HTML you wrote, such as `<i>` or `<strong>` | `<%- %>` |
+| CSS or JavaScript you inject yourself | `<%- %>` |
+
+Example: with `<%= content %>` the text `<script>alert("Hacked!")</script>` is shown as plain text. With `<%- content %>` the alert **runs**.
+
 ### Keeping what the user typed
 
 ```html
@@ -799,6 +1112,44 @@ If user input is printed with `<%- %>`, a typed `<script>` tag **runs** in the v
 ```
 
 Pass every variable the template uses, even when it is empty. A variable that was never passed causes `ReferenceError`.
+
+Several error messages can be joined into one string. To make `<br>` break the line, print it with `<%- %>`. That is safe only because **you** wrote the message and no user text is inside it.
+
+```js
+const errors = [];
+if (!fullName) errors.push("Please enter your name.");
+if (consent === undefined) errors.push("Please agree to T&C.");
+res.render("consent-form", { fullName, consent, error: errors.join("<br>") });
+```
+
+`.trim()` the input first, so a name of only spaces counts as empty.
+
+### Building a form from data
+
+Data in an array or an object can generate the form and answer questions.
+
+```js
+const fruits = ["Apple", "Banana", "Cherry"];
+const phoneBook = { Bob: "9123 4567", Amy: "8123 4567" };
+
+server.get("/fruit-form", (req, res) => res.render("fruit-form", { fruits }));
+
+server.post("/search-form", (req, res) => {
+  const person = req.body.person;
+  const message = phoneBook[person]
+    ? `${person}'s phone number is ${phoneBook[person]}.`
+    : `${person} is not in the phone book.`;
+  res.render("search-form", { message, person });
+});
+```
+
+```html
+<% fruits.forEach((fruit) => { %>
+  <input type="checkbox" name="products" value="<%= fruit %>"> <%= fruit %>
+<% }) %>
+```
+
+An object is a lookup table: `phoneBook[person]` finds the value by key and is `undefined` if the key is missing.
 
 ## 9. Asynchronous JavaScript
 
@@ -819,6 +1170,8 @@ console.log("End");
 
 Even with a delay of 0, the callback runs only after the current code finishes.
 
+APIs that take time are made asynchronous: `setTimeout()`, `fetch()`, file access and database queries. Each returns its result **later**, so the program keeps running meanwhile.
+
 ### Callbacks and callback hell
 
 Steps that must happen in order get nested inside each other.
@@ -833,6 +1186,19 @@ setTimeout(() => {
 ```
 
 Deep nesting is called **callback hell**. Promises and async/await fix it.
+
+A callback is not always asynchronous. It is a general pattern: a function passed in and called by another function. It runs at once in synchronous code and later in asynchronous code.
+
+```js
+function greet(name, printMessage) {
+  printMessage(`Hello, ${name}!`);          // called immediately
+}
+function greetAsync(name, printMessage) {
+  setTimeout(() => printMessage(`Hello, ${name}!`), 1000); // called after 1 s
+}
+```
+
+Nesting is how you force order: without it, three `setTimeout` calls would just run on their own clocks and finish in order of their delays.
 
 ### Promises
 
@@ -849,6 +1215,14 @@ fetch("https://api.adviceslip.com/advice")
   .then((response) => response.json())
   .then((data) => console.log(data.slip.advice))
   .catch((error) => console.error(error));
+```
+
+Think of ordering food and getting a **buzzer**. The buzzer is the Promise. You are free to do other things while you wait (the program is not blocked). When it goes off, you collect the food (`.then()`). If the kitchen fails, you get an apology (`.catch()`).
+
+```js
+const p = fetch("https://api.adviceslip.com/advice");
+p.then((response) => console.log(response.status))
+ .catch((error) => console.error(error));
 ```
 
 ### async and await
@@ -872,6 +1246,15 @@ fetchAdvice().then((data) => console.log(data.slip.advice));
 - An `async` function **always returns a Promise**.
 - `response.json()` is also asynchronous, so it needs its own `await`.
 
+`async`/`await` is **syntactic sugar**: it makes asynchronous code look synchronous without adding any new ability. Two `await` lines run strictly one after the other, and a normal `try...catch` handles errors.
+
+| | Callback | Promise | async/await |
+|---|---|---|---|
+| Introduced | Before ES6 | ES6 (2015) | ES8 (2017) |
+| Style | Functions | Objects | Sugar over Promises |
+| Errors | Manual `if`/`else` | `.catch()` | `try...catch` |
+| Readability | Nested | Better | Cleanest |
+
 ### Calling an API from a route
 
 ```js
@@ -892,11 +1275,32 @@ server.get("/", async (req, res) => {
 
 Use a plain `for` loop when each `await` must finish before the next. `forEach` does not wait.
 
+To search an API with the user's keyword, put it in the URL with a template literal:
+
+```js
+server.post("/advice-search", async (req, res) => {
+  const keyword = req.body.keyword;
+  const response = await fetch(`https://api.adviceslip.com/advice/search/${keyword}`);
+  const data = await response.json();
+  res.render("advice-result", { query: keyword, advice: data.slips });
+});
+```
+
 ## 10. Files & MVC
 
 ### Data persistence
 
 Variables are lost when the server restarts. **Persistence** means the data survives: files, databases, cloud storage, or browser storage such as cookies.
+
+| Storage | Used for |
+|---|---|
+| File system | Logs, config, cached results, uploads, small JSON files |
+| Cloud storage | Large files such as images and video |
+| Relational database (MySQL) | Structured data with relations |
+| NoSQL database (MongoDB) | Flexible, schema-less data |
+| Browser storage (cookies, localStorage) | Short-term data on the client |
+
+This course covers the file system and MongoDB.
 
 ### Writing a file
 
@@ -918,6 +1322,14 @@ async function save() {
 | `fs.writeFile` | Creates the file, or **overwrites** it |
 | `fs.readFile` | Reads it |
 | `fs.appendFile` | Adds to the end |
+
+`fs` has synchronous and asynchronous forms. Use the promise form with `await` so the server is never blocked.
+
+```js
+await fs.writeFile("data.txt", "Hi, I am Bob and I'm 30 years old!");
+```
+
+When a variable has the same name as the key, `{ name, age }` is shorthand for `{ name: name, age: age }`.
 
 ### Reading a file
 
@@ -941,9 +1353,19 @@ posts.push(newPost);
 await fs.writeFile(filePath, JSON.stringify(posts, null, 2));
 ```
 
+After a successful POST, **redirect** to the GET page that lists the records. The browser then shows fresh data and a refresh does not submit the form again.
+
+```js
+res.redirect("/blog-posts");
+```
+
 ### Why split a project
 
 Putting everything in `server.js` gets hard to read. Splitting gives **separation of concerns**, reuse and easier teamwork. The cost is more files and setup, which can be too much for a tiny app.
+
+Benefits: **separation of concerns** (readable, testable, easier to debug), reusable code, a clear folder structure and teamwork on different parts.
+
+Costs: more integration to manage as modules grow, overhead for a very small app, planning time up front, and a small load-time cost from many files. For medium and large projects the benefits win.
 
 ### MVC
 
@@ -1001,6 +1423,15 @@ Pass the function itself to the route (`showForm`, with no brackets).
 | Schema | The blueprint: fields, types, rules |
 | Model | The class built from a schema, used to query |
 
+Mongoose is an **ODM** (Object Data Modelling) library. Instead of raw database queries it gives you schemas, models, built-in validation and middleware.
+
+- A **model is a class**. An instance of it is a **document**, which is an object.
+- Field types are SchemaTypes: `String`, `Number`, `Boolean`, `Date`, `ObjectId`, `Array`.
+- Validators: `required`, `min`, `max`, `enum`, or your own function.
+- Schemas can also define indexes, methods, statics and virtuals.
+
+HTTP methods map to database actions: **POST** creates, **GET** reads, **PATCH** updates, **DELETE** deletes.
+
 ### Connecting, with secrets kept outside the code
 
 ```text
@@ -1028,6 +1459,18 @@ connectDB().then(startServer);
 ```
 
 The server starts **after** the database connects.
+
+Reading the connection string:
+
+| Part | Meaning |
+|---|---|
+| `mongodb+srv://` | Connect to an Atlas cluster |
+| `<user>:<password>` | Your database login. Avoid special characters in them. |
+| `/week10` | The database name |
+| `retryWrites=true` | Retry a failed write once after a network blip |
+| `w=majority` | A write counts only when most replica-set members confirm it. With 3 members, 2 must confirm. |
+
+**Environment variables** are values set outside the code, such as connection strings, API keys and ports. They let one codebase run in development, testing and production with different settings, and keep secrets out of version control. In Node you read them from `process.env`.
 
 ### Schema and model
 
@@ -1066,6 +1509,10 @@ exports.deleteBook = (isbn) => Book.deleteOne({ isbn: isbn });
 | Update | `updateOne(filter, changes)` | a summary with counts |
 | Delete | `deleteOne(filter)` | `acknowledged`, `deletedCount` |
 
+`updateOne(filter, changes)`: the first argument says **which** document (like a `WHERE` clause), the second says what to change. Use a unique field such as the ISBN as the filter.
+
+Creating a book whose `unique` ISBN already exists makes `create` throw an error, so catch it and show a message such as "Error adding book".
+
 ### Using them in a controller
 
 ```js
@@ -1098,6 +1545,12 @@ Delete works the same way, with a confirm button. Never change data on a plain G
 ### HTTP is stateless
 
 Each request is handled on its own: the server remembers nothing about earlier ones. This makes servers simpler, more reliable and easier to scale, but a login would be forgotten at once.
+
+Statelessness gives:
+
+- **Visibility**: a monitoring tool can understand any request on its own.
+- **Reliability**: recovery is simple when no session data has to be rebuilt.
+- **Scalability**: the server frees resources after each request, so it can serve more clients.
 
 ### How a session works
 
@@ -1139,12 +1592,24 @@ To end a session:
 req.session.destroy(() => res.redirect("/login"));
 ```
 
+Express has no built-in sessions, which is why you install `express-session`.
+
+Both `resave` and `saveUninitialized` default to `true`. Setting them to `false` avoids needless writes and saves storage, and suits login sessions.
+
+Use a long, random, unpredictable `secret`, kept in an environment variable.
+
+To log a user out from the **browser side**, delete the site's cookies in the browser settings. From the **server side**, call `req.session.destroy()`.
+
 ### Authentication and authorization
 
 | | Authentication | Authorization |
 |---|---|---|
 | Question | Who are you? | What may you do? |
 | Example | Logging in | Only admins see the admin page |
+
+**Analogy:** authentication is showing your ID card at the building entrance. Authorization is which rooms inside your card lets you open.
+
+A session holds the login, so a user stays logged in across requests: `req.session.user = { id, username, role }`. A route checks for that object to protect itself.
 
 ### Hashing passwords
 
@@ -1158,6 +1623,10 @@ const match = await bcrypt.compare(typedPassword, hashed);
 ```
 
 `10` is the cost: higher is slower to attack. bcrypt adds a random **salt**, so hashing the same password twice gives different strings. That is why you check with `compare`, never with `===`.
+
+A hash is **one-way** and fixed-length. The same input always gives the same hash for a plain hash function. bcrypt is deliberately slow to make brute-force guessing costly, and it adds a salt so equal passwords still get different hashes. Prefer modern algorithms such as bcrypt or Argon2.
+
+Plain-text passwords are dangerous: after any breach, an attacker can read and reuse every password.
 
 ### Register and log in
 
@@ -1207,9 +1676,16 @@ router.get("/admin-profile", auth.isAdmin, users.adminProfile);
 
 The check is written once and controllers stay clean.
 
+Middleware is a function that runs during the request-response cycle. It can change `req` and `res`, run logic, or stop the request. For authorization it gives you reusable code, clean routes and controllers, **one** place for access rules, and role checks such as admin or instructor.
+
 ### Security habits
 
 - Use a long random session secret and keep it in `config.env`.
 - List `config.env` in `.gitignore` so it is never published.
 - Never store plain-text passwords.
 - Use HTTPS in production.
+
+- Rotate the session secret from time to time.
+- Prefer built-in tools over extra third-party packages when they do the job.
+- Check `.gitignore` really excludes `config.env`.
+- In production run HTTPS, redirect all HTTP traffic to it, and renew certificates and update TLS settings regularly.
