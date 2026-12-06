@@ -195,7 +195,7 @@ print(text.upper())            # "  HELLO WORLD  "
 print(text.lower())            # "  hello world  "
 print(text.strip())            # "Hello World"
 print(text.replace("o", "0"))  # "  Hell0 W0rld  "
-print(text.split())            # ["Hello", "World"]
+print(text.split())            # ["Hello", "World"]  (a list of words)
 print(*text)                   # "  H e l l o   W o r l d  "    
 ```
 
@@ -345,7 +345,7 @@ print(f"{result:.2f}") #{value:.2f} within an f-string gives the sum to 2 decima
 
 ### 🔀 `sorted` — Sort Any Iterable
 
-Takes an iterable (string, list, tuple, etc.) and returns a **new list** with the elements sorted in ascending order:
+Takes an iterable (string, list, tuple, etc.) and returns a **new list** with the elements sorted in ascending order. (`[3, 1, 4, 2]` is a **list**: several values in square brackets, covered fully in the Lists chapter.)
 ```python
 print(sorted([3, 1, 4, 2]))                   # [1, 2, 3, 4]
 print(sorted("hello"))                        # ['e', 'h', 'l', 'l', 'o']
@@ -534,9 +534,10 @@ round(3.756, 2)  # 3.76
 Compound operators update a variable using its current value by combining an operation (like `+`, `-`, `*`) with assignment (`=`) into a single symbol.
 ```python
 total = 0
-for i in range(1, 6):  # 1 to 5
-    total += i
-print(total)  # Output: 15
+total += 1    # total = 0 + 1
+total += 2    # total = 1 + 2
+total += 3    # total = 3 + 3
+print(total)  # Output: 6
 
 score = 100
 score += 50   # Power-up!
@@ -776,6 +777,8 @@ print(sum(i for i in range(1,1000) if i%3==0 or i%5==0))
 ```
 
 ### 🔁 Conditional `while` Loop
+
+`values = []` makes an empty **list** (a container for many values, see the Lists chapter) and `values.append(x)` adds `x` to its end.
 
 ```python
 # Keep reading until blank input, then summarize
@@ -1398,7 +1401,7 @@ print(f"List lookup: {list_time:.6f} seconds")
 | Check key exists | `O(1)` | `key in my_dict` |
 | Insert / update | `O(1)` | `my_dict[key] = value` |
 
-Looping over `my_dict.keys()` to find a key (instead of using `my_dict[key]`) throws this advantage away and costs `O(n)`.
+Looping over `my_dict.keys()` to find a key (instead of using `my_dict[key]`) throws this advantage away: the work grows in step with the number of keys (written `O(n)`, explained in the Computational Efficiency chapter).
 
 ### ✍ Practical Dictionary Applications
 

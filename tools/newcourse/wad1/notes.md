@@ -469,6 +469,8 @@ cars.length;           // 3
 
 ### Array methods that take a function
 
+These methods receive a small function to run on each item. `(v) => v > 18` is that function written in the short **arrow** form: `v` is the item, and the part after `=>` is what it returns (chapter 5 covers functions in full).
+
 ```js
 const numbers = [45, 4, 9, 16, 25];
 
