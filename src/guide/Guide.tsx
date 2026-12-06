@@ -258,7 +258,7 @@ function Shell({ meta }: { meta: CourseMeta }) {
       <Search />
       <div className="topbar-right">
         {g.api?.TopAction && <g.api.TopAction />}
-        <button id="theme" onClick={toggleTheme} aria-label="Switch between light and dark mode">{theme === 'light' ? 'Dark mode' : 'Light mode'}</button>
+        <button id="theme" onClick={toggleTheme} aria-label="Switch between light and dark mode">{theme === 'light' ? 'Dark' : 'Light'}<span className="md"> mode</span></button>
         <button id="helpbtn" aria-label="Help and keyboard shortcuts" onClick={() => dlg.current?.showModal()}>?</button>
         <div className="status-dot" aria-hidden="true" /><div className="status-text" id="stat" aria-live="polite">{nRead} / {chapters.length} read</div>
       </div>

@@ -74,7 +74,7 @@ export default function HashLab() {
       <div className="my-2 grid gap-1">
         {Array.from({ length: N }, (_, i) => (
           <div key={i} className={`grid grid-cols-[34px_1fr] items-center gap-2 rounded-md border px-1.5 py-1 ${hot.includes(i) ? 'border-[var(--yellow)] bg-[var(--yellow)]/15' : 'border-line bg-surface2'}`}>
-            <b className="relative text-center font-mono text-muted">{i}{hot.includes(i) && <span className="absolute -right-1 -top-2 rounded-full bg-[var(--yellow)] px-1 text-[10px] font-bold text-black">{hot.indexOf(i) + 1}</span>}</b>
+            <b className="relative text-center font-mono text-muted">{i}{hot.includes(i) && <span className="absolute -right-1 -top-2 rounded-full bg-[var(--yellow)] px-1 text-[11px] font-bold text-black">{hot.indexOf(i) + 1}</span>}</b>
             <div className="flex min-h-9 flex-wrap items-center gap-1.5">
               {mode === 'chain' ? chain[i].map((x, k) => <span key={x} className="vz-in flex items-center gap-1.5">{k > 0 && <span className="text-muted">→</span>}<span className="rounded border border-accent bg-accent/20 px-2 py-0.5 font-mono">{x}</span></span>)
                 : probe[i] && <span key={probe[i]} className={`vz-drop rounded border px-2 py-0.5 font-mono ${probe[i] === DEL ? 'border-line text-muted' : 'border-accent bg-accent/20'}`}>{probe[i]}</span>}

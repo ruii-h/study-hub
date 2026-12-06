@@ -44,8 +44,8 @@ export function QueuePipe({ items, label = 'queue', priority }: { items: Item[];
         {items.map((it, i) => (
           <div key={it.id} className={`vz-in flex flex-none flex-col items-center rounded-md border px-2.5 py-1 font-mono text-[13.5px] font-bold ${tone(it.tone, i === 0)}`}>
             <span>{it.label}</span>{it.sub && <span className="text-[10.5px] font-normal text-muted">{it.sub}</span>}
-            {i === 0 && <span className="text-[10px] font-bold text-accent">{priority ? 'next out' : 'front'}</span>}
-            {i === items.length - 1 && items.length > 1 && !priority && <span className="text-[10px] font-bold text-muted">back</span>}
+            {i === 0 && <span className="text-[11px] font-bold text-accent">{priority ? 'next out' : 'front'}</span>}
+            {i === items.length - 1 && items.length > 1 && !priority && <span className="text-[11px] font-bold text-muted">back</span>}
           </div>
         ))}
       </div>
