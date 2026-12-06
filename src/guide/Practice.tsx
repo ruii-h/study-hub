@@ -7,12 +7,12 @@ import { fade, pop, rise, slideX } from './motion';
 import MixedQuiz from './Mixed';
 import SolToggle from './SolToggle';
 import { Options, RetryBtn, WhyRow } from './Choice';
+import { esc } from '../ui/html';
 
 export { WhyRow };
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const L5 = 'ABCDEF';
-const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
 
 export function JumpBtn({ ch, text, back }: { ch: number; text: string; back: any }) {
   const g = useG();
@@ -25,7 +25,7 @@ export function JumpBtn({ ch, text, back }: { ch: number; text: string; back: an
 export function Ring({ p }: { p: number }) { return <div className="ring" style={{ ['--p' as any]: p }}><span>{p}%</span></div>; }
 
 /** A mistake corrected in "Review my mistakes" is also marked correct in the quiz it came from (chapter quiz, mixed quiz or past exam), including that chapter's score. */
-export function syncSource(g: any, src: any) {
+function syncSource(g: any, src: any) {
   const id = String(src.id); const ans: string[] = String(src.a).split('');
   const past = /^p(.+)$/.exec(id);
   if (past) {

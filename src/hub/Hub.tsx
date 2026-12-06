@@ -5,13 +5,10 @@ import lessonIds from 'virtual:lesson-ids';
 import { COURSES, type CourseMeta } from '../courses/registry';
 import Scene from './scenes';
 import Logo from '../ui/Logo';
+import { readJson, systemTheme } from '../ui/store';
 import './hub.css';
 
 const THEME_KEY = 'studyhub_theme';
-
-function readJSON<T>(k: string, d: T): T {
-  try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; }
-}
 
 /** Counted against the chapters the course has today, so "read" can never pass the total. */
 function progress(c: CourseMeta) {
@@ -19,7 +16,7 @@ function progress(c: CourseMeta) {
   let read = 0, total = 0;
   for (const group of c.readSets ?? [['']]) {
     const counts = group.map((suffix) => {
-      const seen = readJSON<Record<string, unknown>>(c.storageKey + 'visited' + suffix, {});
+      const seen = readJson<Record<string, unknown>>(c.storageKey + 'visited' + suffix, {});
       return { read: sets[suffix].filter((n) => seen[n]).length, total: sets[suffix].length };
     });
     read += Math.max(...counts.map((x) => x.read));
@@ -34,7 +31,7 @@ function useTheme() {
       const t = localStorage.getItem(THEME_KEY);
       if (t === 'light' || t === 'dark') return t;
     } catch { /* ignore */ }
-    return matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    return systemTheme();
   });
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

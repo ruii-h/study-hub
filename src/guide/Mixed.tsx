@@ -11,7 +11,7 @@ const L5 = 'ABCDEF';
 const TAG: Record<string, string> = { s: 'CHOOSE ONE', m: 'SELECT ALL THAT APPLY', f: 'TYPE THE ANSWER', w: 'SHORT ANSWER' };
 
 /** One mixed bank per chapter: single choice, select-all and typed answers, shuffled together. */
-export function buildBank(D: any, n: number) {
+function buildBank(D: any, n: number) {
   const out: any[] = [];
   (D.quiz[n] || []).forEach((q: any, i: number) => out.push({ id: `x${n}-s${i}`, t: 's', q: q.q, o: q.o, a: L5[q.c], w: q.w, e: q.e, ch: n }));
   (D.hard[n] || []).forEach((q: any, i: number) => out.push({ id: `x${n}-m${i}`, t: 'm', q: q.q, o: q.o, a: q.a, w: q.w, e: q.e, ch: n }));

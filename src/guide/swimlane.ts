@@ -1,3 +1,4 @@
+import { esc } from '../ui/html';
 /**
  * Swimlane renderer: draws a Mermaid-style flowchart that uses `subgraph` blocks as lanes (or pools) as a horizontal
  * BPMN-like workflow: one band per participant, time flowing left to right, hand-offs as vertical arrows between bands.
@@ -7,7 +8,6 @@ type Kind = 'rect' | 'diamond' | 'start' | 'end' | 'merge' | 'and' | 'ghost';
 interface N { id: string; label: string; kind: Kind; lane: number; col: number; row: number; x: number; y: number; w: number; h: number; lines: string[]; cx: number; cy: number }
 interface E { a: string; b: string; label: string; dotted: boolean; pts: [number, number][]; lines: string[] }
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
 let swId = 0;
 let ctx: CanvasRenderingContext2D | null = null;
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';

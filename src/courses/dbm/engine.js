@@ -1,6 +1,9 @@
 // The MySQL-style SQL runner: loads the chosen schema's data into an in-browser database and executes one statement at a time.
 import { ACTIVE } from './active.js';
-import { mysqlToSqlite } from './mysql.js';
+import { splitStatements } from './mysql.js';
+import { runMySQL } from './routines.js';
+
+export { statementAtCursor } from './mysql.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 const parts = (v) => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d):(\d\d))?/.exec(v ?? ''); return m ? m.slice(1).map((x) => +(x || 0)) : null; };
@@ -33,24 +36,8 @@ export function createDb(SQL, data = ACTIVE.data) {
   return db;
 }
 
-// Comments blanked with spaces so that cursor positions still line up
-const blank = (sql) => sql.split('\n').map((l) => { const i = l.indexOf('--'); return i >= 0 ? l.slice(0, i) + ' '.repeat(l.length - i) : l; }).join('\n');
-export const parseStatements = (sql) => blank(sql).split(';').map((s) => s.trim()).filter(Boolean);
-export function statementAtCursor(sql, pos) {
-  let at = 0;
-  for (const part of blank(sql).split(';')) {
-    const end = at + part.length;
-    if (pos >= at && pos <= end && part.trim()) return part.trim();
-    at = end + 1;
-  }
-  return parseStatements(sql).at(-1) || '';
-}
-
-/** Whole script into statements, keeping procedure and trigger bodies and DELIMITER blocks together. */
-export function splitScript(sql) {
-  if (/\b(PROCEDURE|TRIGGER)\b|\bDELIMITER\b/i.test(blank(sql))) return [sql];
-  return parseStatements(sql);
-}
+/** Whole script into statements: DELIMITER blocks, procedures and triggers stay in one piece. */
+export const splitScript = (sql) => splitStatements(sql).map((s) => s.text);
 
 const colName = (c) => c
   .replace(/CAST\(strftime\('%Y'\s*,\s*(.+?)\)\s+AS\s+INTEGER\)/gi, 'EXTRACT(year FROM $1)')
@@ -71,7 +58,7 @@ function inspect(s) {
 export function execute(db, raw) {
   const text = raw.trim().replace(/;\s*$/, '');
   if (/^(CREATE\s+(DATABASE|SCHEMA)|DROP\s+DATABASE|USE)\b/i.test(text)) return { sets: [], query: false };
-  const stmt = inspect(text) ?? mysqlToSqlite(raw);
-  const sets = db.exec(stmt).map((r) => ({ columns: r.columns.map(colName), values: r.values }));
-  return { sets, query: /^(SELECT|WITH)\b/i.test(stmt.trim()) };
+  const stmt = inspect(text);
+  const r = stmt ? { sets: db.exec(stmt), query: true } : runMySQL(db, raw);
+  return { sets: r.sets.map((x) => ({ columns: x.columns.map(colName), values: x.values })), query: r.query };
 }

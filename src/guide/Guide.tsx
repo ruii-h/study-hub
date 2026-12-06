@@ -15,6 +15,7 @@ import Mocks, { MockNav } from './Mocks';
 import { tabSwap } from './motion';
 import { watchHighlight } from '../course/highlight';
 import { watchSlideMarks } from '../ui/slideMark';
+import { esc } from '../ui/html';
 
 const TAB_DEF: Record<string, [string, string, string]> = {
   theory: ['📖', 'Theory', ''], practice: ['🧠', 'Practice', ' Questions'], cards: ['🃏', 'Flashcards', ''],
@@ -34,7 +35,7 @@ function navItem(ico: string, num: string | number, title: string, on: boolean, 
 /** Chapter lists, one per tab. Elements are stable React nodes, so clicking an item only changes classes and never rebuilds the list. */
 export function SideList() {
   const g = useG();
-  const { D, S, V, K, M, ST, tab, cur, pqSel, pastSec, cch } = g;
+  const { D, S, V, K, M, tab, cur, pqSel, pastSec, cch } = g;
   const grp = (groups: { t: string; ns: number[] }[] | [string, number[]][], fn: (n: number) => React.ReactNode) =>
     (groups as any[]).map((x, i) => { const t = Array.isArray(x) ? x[0] : x.t; const ns: number[] = Array.isArray(x) ? x[1] : x.ns; return (
       <SideGroup key={i} title={t}>{ns.map((n) => fn(n))}</SideGroup>); });
@@ -86,7 +87,6 @@ function Search() {
     idx.forEach((e) => { const tl = e.title.toLowerCase(), x = e.text.toLowerCase(); let sc = 0; for (const t of terms) { const a = tl.includes(t), b = x.split(t).length - 1; if (!a && !b) { sc = 0; break; } sc += (a ? 6 : 0) + Math.min(b, 5); } if (sc) out.push({ e, sc: sc + (e.term ? 3 : 0) }); });
     return out.sort((a, b) => b.sc - a.sc).slice(0, 8);
   }, [q, idx]);
-  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
   const snippet = (e: any) => { const terms = q.trim().toLowerCase().split(/\s+/); const p = e.text.toLowerCase().indexOf(terms[0]); let sh = esc(e.text.slice(Math.max(0, p - 50), p + 110)); terms.forEach((t) => { sh = sh.replace(new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>'); }); return `…${sh}…`; };
   useEffect(() => { const f = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('.searchbox')) setOpen(false); }; document.addEventListener('click', f); return () => document.removeEventListener('click', f); }, []);
   return (
@@ -159,10 +159,10 @@ function Ice() {
 
 function Shell({ meta }: { meta: CourseMeta }) {
   const g = useG();
-  const { D, ST, tab, V } = g;
+  const { D, tab, V } = g;
   const tabs = useTabs();
   const dlg = useRef<HTMLDialogElement>(null);
-  const theme: string = ST.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  const { theme } = g;
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   // the remembered tab may not exist here (IS112 schemas share their settings): never draw it, even for the first render
   const known = tabs.includes(tab);

@@ -2890,7 +2890,7 @@ CONSTRAINT campaign_advertiserID_fk FOREIGN KEY (advertiserID)
     title: 'Proc vs Trigger',
     subtitle: 'Both are stored database objects that contain SQL logic — but they serve very different purposes and behave differently.',
     practiceLesson: 30,
-    tryButtons: [{label:'▶ Trigger example', lessonIdx:32}, {label:'▶ Procedure equivalent', lessonIdx:31}],
+    tryButtons: [{label:'▶ Trigger example', lessonIdx:32}, {label:'▶ Procedure example', lessonIdx:31}],
     html: `
 <div class="t-section">
   <div class="t-h2">Side-by-Side Comparison</div>

@@ -5,12 +5,13 @@ import { breakText } from './paragraphs';
 import { dedupeHeadings, reveal, runMermaid, stackTables, transposeTables } from './enhance';
 import SolToggle, { useSolutions } from './SolToggle';
 import { SideColumn, SideGroup, SideItem } from '../ui/SideNav';
+import { htmlText } from '../ui/html';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Item = { i: number; chip: string; title: string };
 type Sec = { id: string; title: string; items: Item[] };
 
-const text = (h: string) => h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#x27;/g, "'").trim();
+const text = htmlText;
 
 /** Sections and exercise cards of one chapter's tutorial page, read from its HTML (the order matches the DOM order). */
 function outline(html: string): Sec[] {
@@ -60,7 +61,7 @@ export default function Tutorials() {
   const outl = useMemo(() => outline(tut.html), [tut]);
   const [active, setActive] = useState('');
   useSolutions(body, tut.n);
-  const theme: string = ST.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  const { theme } = g;
   useEffect(() => { if (body.current && g.api?.loadMermaid) runMermaid(body.current, () => g.api!.loadMermaid(), theme); }, [tut.n, theme]); // eslint-disable-line
   const name = D.tutName?.toLowerCase();
   const dir = useRef(0); const prev = useRef(tut.n);

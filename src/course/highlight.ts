@@ -3,11 +3,11 @@
  * and again whenever new blocks appear (questions, ICE answers, search jumps). Palette: see course-extra.css (.tk-*).
  */
 import { javascript, css, html, json } from './highlight-web';
+import { esc } from '../ui/html';
 const KW = new Set('def return if elif else for while break continue pass import from as class try except finally raise with lambda global nonlocal yield del assert async await'.split(' '));
 const LOGIC = new Set(['and', 'or', 'not', 'in', 'is']);
 const CONST = new Set(['True', 'False', 'None']);
 const BUILTIN = new Set('print len range input int str float list dict set tuple open sorted sum min max enumerate isinstance type round abs bool zip map any all reversed hash chr ord pow format repr id iter next filter bytes'.split(' '));
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const span = (c: string, t: string) => `<span class="tk-${c}">${esc(t)}</span>`;
 
 function python(src: string): string {
@@ -81,7 +81,7 @@ export async function highlightChunked(root: ParentNode, per = 4): Promise<void>
   for (let i = 0; i < els.length; i += per) { els.slice(i, i + per).forEach(paint); await frame(); }
 }
 
-export function highlightAll(root: ParentNode = document): void {
+function highlightAll(root: ParentNode = document): void {
   root.querySelectorAll<HTMLElement>('.t-code-body:not([data-hl])').forEach((el) => {
     if (el.closest('.defer-hl')) return; // a big chapter is colouring these itself (highlightChunked)
     el.dataset.hl = '1';

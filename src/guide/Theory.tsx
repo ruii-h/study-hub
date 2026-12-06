@@ -118,7 +118,7 @@ export default function Theory() {
   const pend = useRef<{ sec: string; q?: string } | null>(null); // a jump waits until the chapter has finished loading, so its animation is not spent on a half-built page
   const dirRef = useRef(0); const prev = useRef(cur);
   if (prev.current !== cur) { dirRef.current = cur > prev.current ? 1 : -1; prev.current = cur; }
-  const theme = ST.theme;
+  const { theme } = g;
   const nq = (D.hard[cur]?.length || 0) + (D.fill?.[cur]?.length || 0) + ((D as any).mixed ? D.quiz[cur]?.length || 0 : 0);
   const mins = useMemo(() => Math.max(1, Math.round(lesson.html.replace(/<[^>]+>/g, ' ').split(/\s+/).length / 200)), [lesson]);
   const htmlStr = useMemo(() => breakText(lesson.html.replace(/ onclick="this\.classList\.toggle\('flip'\)"/g, '')), [lesson]);
@@ -139,7 +139,7 @@ export default function Theory() {
     (async () => {
       const b = body.current; if (!b) return;
       await highlightChunked(b);
-      await runMermaid(b, () => g.api!.loadMermaid(), theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+      await runMermaid(b, () => g.api!.loadMermaid(), theme);
       await Promise.all([document.fonts?.ready, ...[...b.querySelectorAll('img')].map((im) => (im.complete ? null : im.decode().catch(() => null)))]);
       await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
       if (!off) setShownFor(cur);
@@ -170,7 +170,7 @@ export default function Theory() {
     return () => { stop(); io.disconnect(); g.api?.disposeDemos?.(); g.api?.disposeViz?.(); };
   }, [cur, ready]); // eslint-disable-line
   useEffect(() => { if (!ready || !finished || !pend.current) return; const h = setTimeout(() => { const p = pend.current; pend.current = null; if (p) scrollToId(p.sec, false, p.q); }, 200); return () => clearTimeout(h); }, [cur, ready, finished]);
-  useEffect(() => { if (heavy && !finished) return; if (body.current) runMermaid(body.current, () => g.api!.loadMermaid(), theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')); }, [cur, theme, ready, finished]); // eslint-disable-line
+  useEffect(() => { if (heavy && !finished) return; if (body.current) runMermaid(body.current, () => g.api!.loadMermaid(), theme); }, [cur, theme, ready, finished]); // eslint-disable-line
   // cards that would leave an empty grid cell stretch to fill the row (re-run on every size change, like bootstrap's col-*)
   useEffect(() => {
     const sc = scroller.current, b = body.current; if (!sc || !b || !ready) return;

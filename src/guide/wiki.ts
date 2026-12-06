@@ -1,8 +1,8 @@
 // @ts-nocheck
+import { esc } from '../ui/html';
 // Wiki-style cross-links, section index and tooltip, ported unchanged from the original guide engine.
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export function makeWiki(D) {
 // every section (also the unnumbered ones: "Easily confused terms", case files, summaries) is a jump target: sections without an id get a data-sid, so search and links land on them instead of the top of the chapter
 D.lessons.forEach(l=>{if(l._sids)return;let k=0;l.html=l.html.replace(/<(div|section)\b([^>]*)\bclass="([^"]*\b(?:t-section|case-file)\b[^"]*)"([^>]*)>/g,(m,t,a,c,b)=>/\s(?:id|data-sid)=/.test(a+b)?m:'<'+t+a+'class="'+c+'" data-sid="x'+l.n+'-'+(++k)+'"'+b+'>');l._sids=1});

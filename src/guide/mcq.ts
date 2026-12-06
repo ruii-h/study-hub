@@ -5,7 +5,7 @@ const nums = (s?: string) => (s || '').split(',').filter((x) => x !== '').map(Nu
 const same = (a: number[], b: number[]) => a.length === b.length && a.every((x) => b.includes(x));
 
 /** Draws one card from its state (data-sel, data-checked) and from the "show all solutions" switch. */
-export function paintMcq(m: HTMLElement, sol: boolean) {
+function paintMcq(m: HTMLElement, sol: boolean) {
   const A = nums(m.dataset.ans), sel = nums(m.dataset.sel), checked = m.dataset.checked === '1', done = checked || sol;
   m.querySelectorAll<HTMLElement>('.mcq-o').forEach((o, i) => {
     const lab = o.querySelector('label')!, inp = lab.querySelector('input')!, isA = A.includes(i), isS = sel.includes(i);

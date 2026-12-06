@@ -2221,7 +2221,7 @@ sid <span class="sql-fn">INT</span> <span class="sql-kw">NOT NULL PRIMARY KEY</s
     title: 'Stored Procedures',
     subtitle: 'A stored procedure is a named, saved block of SQL — like a function you define once and call repeatedly. Supported in MySQL 5+.',
     practiceLesson: 31,
-    tryButtons: [{label:'▶ Try procedure equivalent', lessonIdx:31}],
+    tryButtons: [{label:'▶ Procedure example', lessonIdx:31}],
     html: `
 <div class="t-section">
   <div class="t-h2">Why Use Stored Procedures?</div>
@@ -2469,7 +2469,7 @@ sid <span class="sql-fn">INT</span> <span class="sql-kw">NOT NULL PRIMARY KEY</s
     title: 'Proc vs Trigger',
     subtitle: 'Both are stored database objects that contain SQL logic — but they serve very different purposes and behave differently.',
     practiceLesson: 31,
-    tryButtons: [{label:'▶ Trigger example', lessonIdx:32}, {label:'▶ Procedure equivalent', lessonIdx:31}],
+    tryButtons: [{label:'▶ Trigger example', lessonIdx:32}, {label:'▶ Procedure example', lessonIdx:31}],
     html: `
 <div class="t-section">
   <div class="t-h2">Side-by-Side Comparison</div>

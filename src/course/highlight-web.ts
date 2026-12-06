@@ -1,5 +1,5 @@
 /** Obsidian-palette tokenizers for JavaScript, CSS, HTML/Vue and JSON code blocks (same `.tk-*` classes as highlight.ts). */
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+import { esc } from '../ui/html';
 const span = (c: string, t: string) => `<span class="tk-${c}">${esc(t)}</span>`;
 
 const JSKW = new Set('const let var function return if else for while do switch case break continue new class extends import from export default async await try catch finally throw typeof instanceof in of delete void yield this super static get set'.split(' '));

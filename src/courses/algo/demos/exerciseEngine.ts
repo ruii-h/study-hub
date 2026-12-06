@@ -47,7 +47,7 @@ function mk(g: XGraph) {
   return { V, steps, rows, push };
 }
 
-export function dfsStack(g: XGraph, start: string, rev: boolean, extra: XSpec['extra'] = {}): Trace {
+function dfsStack(g: XGraph, start: string, rev: boolean, extra: XSpec['extra'] = {}): Trace {
   const adj = adjOf(g), { V, steps, rows, push } = mk(g);
   const visited = new Set<string>(), seq: string[] = [], tree = new Set<string>();
   const stack: { v: string; from: string | null }[] = [{ v: start, from: null }];
@@ -86,7 +86,7 @@ export function dfsStack(g: XGraph, start: string, rev: boolean, extra: XSpec['e
   return { columns: ['Popped', 'Visited', 'Pushed', 'Stack after (bottom → top)'], rows, steps, answer: `<p><b>Visit sequence:</b> ${seq.join(', ')}</p>${extra?.answer ?? ''}` };
 }
 
-export function bfsQueue(g: XGraph, start: string, rev: boolean, extra: XSpec['extra'] = {}): Trace {
+function bfsQueue(g: XGraph, start: string, rev: boolean, extra: XSpec['extra'] = {}): Trace {
   const adj = adjOf(g), { V, steps, rows, push } = mk(g);
   const visited = new Set([start]), done = new Set<string>(), seq = [start], tree = new Set<string>(), q = [start];
   const order = rev ? 'reverse alphabetical' : 'alphabetical';
@@ -115,7 +115,7 @@ export function bfsQueue(g: XGraph, start: string, rev: boolean, extra: XSpec['e
   return { columns: ['Dequeued', 'Visited / enqueued', 'Queue after (head → tail)'], rows, steps, answer: `<p><b>Visit sequence:</b> ${seq.join(', ')}</p>${extra?.answer ?? ''}` };
 }
 
-export function topoFinish(g: XGraph, rev: boolean, extra: XSpec['extra'] = {}): Trace {
+function topoFinish(g: XGraph, rev: boolean, extra: XSpec['extra'] = {}): Trace {
   const adj = adjOf(g), { V, steps, rows, push } = mk(g);
   const color: Record<string, 'g' | 'b'> = {}, path: string[] = [], finish: string[] = [], tree = new Set<string>(), fin: Record<string, number> = {};
   let cycle: string | null = null;
@@ -169,7 +169,7 @@ export function topoFinish(g: XGraph, rev: boolean, extra: XSpec['extra'] = {}):
   return { columns: ['#', 'Finished', 'Reason', 'Finish stack after (bottom → top)'], rows, steps, answer: `<p><b>Topological order:</b> ${topo.join(', ')}</p>${extra?.answer ?? ''}` };
 }
 
-export function ucsSearch(g: XGraph, s: string, t: string, extra: XSpec['extra'] = {}): Trace {
+function ucsSearch(g: XGraph, s: string, t: string, extra: XSpec['extra'] = {}): Trace {
   const adj = adjOf(g), { V, steps, rows, push } = mk(g);
   const pq: { v: string; c: number; p: string | null }[] = [{ v: s, c: 0, p: null }];
   const done = new Map<string, { v: string; c: number; p: string | null }>();

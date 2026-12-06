@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CourseMeta } from '../courses/registry';
 import { makeWiki } from './wiki';
+import { readJson, systemTheme } from '../ui/store';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type TabDef = { key: string; ico: string; label: string; x: string; ns?: number[]; groups?: { t: string; ns: number[]; tag: string }[]; kind?: string };
@@ -24,11 +25,12 @@ export interface Data {
 export type Back = { tab: string; sel: string | number; y: number; label: string; up: Back | null; sec?: string; q?: number } | null;
 type Json = Record<string, any>;
 
-const read = (k: string, d: any) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; } };
 
 export interface Ctx {
   D: Data; meta: CourseMeta; wiki: ReturnType<typeof makeWiki>; api?: Record<string, any>;
   S: Json; V: Json; K: Json; P: Json; ST: Json; M: Json; QP: Json; PS: Json; PW: Json; MA: Json;
+  /** The look in use: the saved choice, else the device's. */
+  theme: 'light' | 'dark';
   patch: (name: 'S' | 'V' | 'K' | 'P' | 'ST' | 'M' | 'QP' | 'PS' | 'PW' | 'MA', fn: (o: Json) => Json) => void;
   resetAll: () => void;
   tab: string; setTab: (t: string) => void; tabOf: (n: number) => string; cur: number; back: Back; setBack: (b: Back) => void;
@@ -49,7 +51,7 @@ export function GuideProvider({ meta, D, api, children }: { meta: CourseMeta; D:
   const KEY = meta.storageKey;
   const names = ['scores', 'visited', 'known', 'past', 'settings', 'mistakes', 'qstate', 'pastsel', 'pastwrite', 'mockans'] as const;
   const map = { S: 'scores', V: 'visited' + (api?.progress ?? ''), K: 'known', P: 'past', ST: 'settings', M: 'mistakes', QP: 'qstate', PS: 'pastsel', PW: 'pastwrite', MA: 'mockans' } as const;
-  const [st, setSt] = useState<Record<string, Json>>(() => Object.fromEntries(Object.entries(map).map(([k, n]) => [k, read(KEY + n, {})])));
+  const [st, setSt] = useState<Record<string, Json>>(() => Object.fromEntries(Object.entries(map).map(([k, n]) => [k, readJson(KEY + n, {})])));
   const stRef = useRef(st); stRef.current = st;
   const timer = useRef<number>(0);
   const persist = useCallback((next: Record<string, Json>) => {
@@ -63,6 +65,7 @@ export function GuideProvider({ meta, D, api, children }: { meta: CourseMeta; D:
   void names;
 
   const ST = st.ST;
+  const theme: 'light' | 'dark' = ST.theme || systemTheme();
   const first = D.lessons.find((l) => l.n === ST.last) ? (ST.last as number) : D.lessons[0].n;
   const tabOf = useCallback((n: number) => D.tabs?.find((t) => t.ns?.includes(n))?.key ?? 'theory', [D]);
   const [cur, setCur] = useState(first);
@@ -121,7 +124,7 @@ export function GuideProvider({ meta, D, api, children }: { meta: CourseMeta; D:
     setSt((s) => { const next = { S: {}, V: {}, K: {}, P: {}, M: {}, QP: {}, PS: {}, PW: {}, MA: {}, ST: { theme: s.ST.theme, fs: s.ST.fs } }; stRef.current = next; persist(next); return next; });
   }, [persist]);
 
-  const value: Ctx = { D, meta, wiki, api, ...(st as any), patch, resetAll, tab, setTab, tabOf, cur, back, setBack, openChapter, jumpTo, pendingScroll, pqSel, setPqSel, pqMode, setPqMode, tutSel, setTutSel, openTut, mockSel, setMockSel, pastSec, setPastSec, cch, setCch, goQuiz, goBack, navOpen, setNavOpen };
+  const value: Ctx = { D, meta, wiki, api, theme, ...(st as any), patch, resetAll, tab, setTab, tabOf, cur, back, setBack, openChapter, jumpTo, pendingScroll, pqSel, setPqSel, pqMode, setPqMode, tutSel, setTutSel, openTut, mockSel, setMockSel, pastSec, setPastSec, cch, setCch, goQuiz, goBack, navOpen, setNavOpen };
   return <C.Provider value={value}>{children}</C.Provider>;
 }
 

@@ -24,9 +24,8 @@ interface Demo {
   bs?: boolean;                 // load Bootstrap (offline bundle) into the page
 }
 
-const E = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+import { esc as E } from '../../ui/html';
 const ln = (a: number, b: number): [number, number] => (a === b ? [a, a + 1] : a < b ? [a, b] : [b, a]); // grid lines: reversed lines swap, equal lines span 1
-const px = (v: string | number) => v + 'px';
 const SVG = (w: number, h: number, bg: string, t: string) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="${bg}"/><text x="50%" y="50%" fill="#fff" font-family="sans-serif" font-size="${h / 6 | 0}" text-anchor="middle" dominant-baseline="middle">${t}</text></svg>`);
 const sel = (id: string, label: string, opts: string[], val = opts[0]): Ctl => ({ id, label, opts, val });
 const rng = (id: string, label: string, min: number, max: number, val: number, step = 1, unit = 'px'): Ctl => ({ id, label, min, max, step, unit, val });

@@ -4,7 +4,7 @@ import { useG } from './state';
 /** One "Show solutions" switch for every area of every course. `k` is the saved setting: tsol = tutorials and exam practice, psol = past exam, qsol = practice questions. */
 export type SolKey = 'tsol' | 'psol' | 'qsol';
 
-export function useSol(k: SolKey = 'tsol') { return !!useG().ST[k]; }
+function useSol(k: SolKey = 'tsol') { return !!useG().ST[k]; }
 
 /** Opens or closes every answer under `root` without tapping each one. */
 export function useSolutions(root: React.RefObject<HTMLElement | null>, dep: unknown) {

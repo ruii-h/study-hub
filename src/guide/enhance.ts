@@ -1,6 +1,6 @@
 /* DOM post-processing of lesson HTML: table stacking, snake layout for chains, Mermaid, reveal-on-scroll. */
 import { swimlaneSvg } from './swimlane';
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
+import { esc } from '../ui/html';
 
 export function stackTables(c: HTMLElement) {
   if (innerWidth > 600) return;

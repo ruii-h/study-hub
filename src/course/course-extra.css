@@ -367,10 +367,8 @@ details.model > .ma > :last-child { margin-bottom:0; }
 .t-section .t-code-body{line-height:1.55}
 .t-section .t-code.filecode + .t-code.filecode{margin-top:14px}
 /* live playground */
-.pgm{display:flex;flex-direction:column;gap:12px}
 .pg-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
 .pg-sp{flex:1}
-.pg-auto{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer}
 .pg-state{font-size:12.5px;color:var(--muted);min-width:96px;transition:color .2s}
 .pg-state.on{color:var(--accent)}
 .pg-seg{display:inline-flex;border:1px solid var(--border);border-radius:10px;overflow:hidden}
@@ -392,13 +390,8 @@ details.model > .ma > :last-child { margin-bottom:0; }
 @media(max-width:700px){.pg-hl,.pg-ta{font-size:12px}.pg-seg button{padding:6px 8px}}
 .pg-pvwrap{position:relative}
 .pg-sk{position:absolute;inset:0;z-index:2;border-radius:0;pointer-events:none}
-.pgm{padding-bottom:40px}
 
-/* playground: the page container is a flex column with auto margins (guide-base), which shrink-wrapped the editor/preview split to nothing */
-.theory-content.pgm>*{max-width:none;width:100%;margin-left:0;margin-right:0}
 .pg-seg button small{opacity:.75;font-weight:400}
-.pg-hint{font-size:var(--fs-xs);color:var(--muted)}
-@media(max-width:700px){.pg-hint{display:none}}
 
 .runhost{margin:-6px 0 16px}
 .runbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-weight:600;font-size:14px;line-height:1.2;font-family:inherit;cursor:pointer;transition:background .2s,color .2s}

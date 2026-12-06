@@ -9,11 +9,12 @@ import { addAnswerBoxes, paintAll, restoreAnswers, wireMcq } from './mcq';
 import SolToggle, { useSolutions } from './SolToggle';
 import { SideColumn, SideHeader, SideItem } from '../ui/SideNav';
 import { titleCase } from '../ui/names';
+import { htmlText } from '../ui/html';
 
 type Item = { i: number; chip: string; title: string };
 type Sec = { id: string; title: string; items: Item[] };
 
-const text = (h: string) => h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#x27;/g, "'").trim();
+const text = htmlText;
 
 /** Sections and question cards of one mock exam, read from its HTML (the order matches the DOM order). */
 function outline(html: string): Sec[] {
@@ -63,7 +64,7 @@ export default function Mocks() {
   useLayoutEffect(() => { const b = body.current; if (!b) return; restoreAnswers(b, saved); paintAll(b, sol); }, [sol, mock.n, saved]);
   const dir = useRef(0); const prev = useRef(mock.n);
   if (prev.current !== mock.n) { dir.current = mocks.findIndex((m) => m.n === mock.n) > mocks.findIndex((m) => m.n === prev.current) ? 1 : -1; prev.current = mock.n; }
-  const theme: string = ST.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  const { theme } = g;
 
   useLayoutEffect(() => {
     const b = body.current, sc = scroller.current; if (!b || !sc) return;
