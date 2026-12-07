@@ -474,3 +474,6 @@ pre.mermaid.er foreignObject{overflow:visible}
 .topbar .logo .nick{display:none}
 @media (max-width:860px){.topbar .logo{max-width:none!important;width:auto}.topbar .logo .full{display:none}.topbar .logo .nick{display:block;font-size:11px;font-weight:700;color:var(--accent)}}
 @media (max-width:860px){.topbar .logo{flex-direction:row!important;align-items:baseline;gap:5px;white-space:nowrap!important;max-width:none!important;width:auto}.topbar .searchbox:not(:focus-within){flex:0 0 56px;width:56px}}
+.srb{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.02em;vertical-align:1px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.srb-uni{background:color-mix(in srgb,#d68a2e 20%,transparent);color:#d68a2e}
+.srb-theory{background:color-mix(in srgb,#9a7ae0 20%,transparent);color:#9a7ae0}

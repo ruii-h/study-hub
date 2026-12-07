@@ -22,7 +22,7 @@ export interface Data {
   /** full mock exams (shown in the Mock Exams tab) */
   mocks?: { n: number; title?: string; count: number; html: string; grp?: string; ico?: string; sub?: string }[];
 }
-export type Back = { tab: string; sel: string | number; y: number; label: string; up: Back | null; sec?: string; q?: number } | null;
+export type Back = { tab: string; sel: string | number; y: number; label: string; up: Back | null; sec?: string; q?: number; schema?: string } | null;
 type Json = Record<string, any>;
 
 
@@ -66,18 +66,20 @@ export function GuideProvider({ meta, D, api, children }: { meta: CourseMeta; D:
 
   const ST = st.ST;
   const theme: 'light' | 'dark' = savedTheme() || ST.theme || systemTheme();
-  const first = D.lessons.find((l) => l.n === ST.last) ? (ST.last as number) : D.lessons[0].n;
+  // a course that rebuilds itself (IS112 schema switch) can start at a given place, with a Back step to where the reader came from
+  const start = api?.start && D.lessons.some((l: any) => l.n === api.start.n) ? api.start : null;
+  const first = start ? (start.n as number) : D.lessons.find((l) => l.n === ST.last) ? (ST.last as number) : D.lessons[0].n;
   const tabOf = useCallback((n: number) => D.tabs?.find((t) => t.ns?.includes(n))?.key ?? 'theory', [D]);
   const [cur, setCur] = useState(first);
-  const [tab, setTabRaw] = useState<string>(() => { const t = ST.tab && ST.tab !== 'exam' ? ST.tab : 'theory'; return D.tabs?.length && (t === 'theory' || D.tabs.some((x) => x.key === t && x.ns)) ? tabOf(first) : t; });
-  const [back, setBack] = useState<Back>(null);
+  const [tab, setTabRaw] = useState<string>(() => { if (start) return start.tab && start.tab !== 'theory' ? start.tab : tabOf(first); const t = ST.tab && ST.tab !== 'exam' ? ST.tab : 'theory'; return D.tabs?.length && (t === 'theory' || D.tabs.some((x) => x.key === t && x.ns)) ? tabOf(first) : t; });
+  const [back, setBack] = useState<Back>(start?.back ?? null);
   const [pqSel, setPqSelRaw] = useState<string | number>(ST.pq !== undefined && (ST.pq === 'mx' || ST.pq === 'sc' || D.lessons.find((l) => l.n === ST.pq)) ? ST.pq : D.lessons[0].n);
   const [tutSel, setTutSelRaw] = useState<number>(() => (D.tuts?.some((t) => t.n === ST.tut) ? (ST.tut as number) : D.tuts?.[0]?.n ?? 0));
   const [mockSel, setMockSelRaw] = useState<number>(() => (D.mocks?.some((t) => t.n === ST.mock) ? (ST.mock as number) : D.mocks?.[0]?.n ?? 0));
   const [pastSec, setPastSecRaw] = useState<string>(ST.psec && D.secs?.[ST.psec] ? ST.psec : Object.keys(D.secs || {})[0] || '');
   const [cch, setCchRaw] = useState<number>(ST.cch || 0);
   const [navOpen, setNavOpen] = useState(false);
-  const pendingScroll = useRef<{ sec?: string; y?: number; q?: string } | null>(null);
+  const pendingScroll = useRef<{ sec?: string; y?: number; q?: string } | null>(start && (start.sec || start.y) ? { sec: start.sec, y: start.y, q: start.q } : null);
   const wiki = useMemo(() => makeWiki(D), [D]);
 
   const setTab = useCallback((t: string) => {
@@ -113,13 +115,15 @@ export function GuideProvider({ meta, D, api, children }: { meta: CourseMeta; D:
   const goQuiz = useCallback((n: number, mode = 'hard') => { setPqMode(mode); setPqSelRaw(n); setTabRaw('practice'); setNavOpen(false); }, []);
   const goBack = useCallback(() => {
     const b = back; if (!b) return;
+    if (b.schema && api?.jump && b.schema !== api.schema) { api.jump({ schema: b.schema, n: +b.sel, y: b.y, tab: b.tab, back: b.up }); return; } // the place is in another IS112 schema: rebuild there and land on it
     if (b.tab === 'cheat' || b.tab === 'cards') { setBack(null); setTab(b.tab); return; }
     if (b.tab === 'tut') { setBack(null); openTut(+b.sel); setTimeout(() => document.getElementById('theory-content')?.scrollTo({ top: b.y }), 80); return; }
     if (b.tab === 'theory') { if (+b.sel === cur && tab === tabOf(cur)) { setBack(b.up); pendingScroll.current = { y: b.y }; setCur((c) => c); document.getElementById('theory-content')?.scrollTo({ top: b.y, behavior: 'smooth' }); } else openChapter(+b.sel, { back: b.up ?? undefined, y: b.y }); return; }
     setBack(null);
     if (b.tab === 'practice') { setPqSelRaw(b.sel === 'mx' ? 'mx' : b.sel); setTabRaw('practice'); }
     else if (b.tab === 'past') { if (b.sec) setPastSecRaw(b.sec); setTabRaw('past'); setTimeout(() => document.getElementById('pq' + b.q)?.scrollIntoView({ block: 'start' }), 80); }
-  }, [back, cur, tab, tabOf, openChapter, setTab, openTut]);
+    else setTab(b.tab);
+  }, [back, cur, tab, tabOf, openChapter, setTab, openTut, api]);
   const resetAll = useCallback(() => {
     setSt((s) => { const next = { S: {}, V: {}, K: {}, P: {}, M: {}, QP: {}, PS: {}, PW: {}, MA: {}, ST: { theme: s.ST.theme, fs: s.ST.fs } }; stRef.current = next; persist(next); return next; });
   }, [persist]);

@@ -96,17 +96,31 @@ function stepSide(dir: 1 | -1) {
 
 function Search() {
   const g = useG();
+  const api: any = g.api;
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
-  const searchHint = g.meta.id === 'dbm' ? 'Search AdSphere/Uni/Non-SQL' : 'Search all notes…  ( / )';
-  const idx = useMemo(() => { g.wiki.buildIdx(); return g.wiki.getIdx() as any[]; }, [g.wiki]);
+  const multi = !!api?.schema; // IS112: the search covers all three schemas and marks which is which
+  const searchHint = 'Search all notes…  ( / )';
+  const idx = useMemo(() => { g.wiki.buildIdx(); const own = g.wiki.getIdx() as any[]; return multi ? [...own.map((e) => ({ ...e, schema: api.schema, schemaName: api.schemaName })), ...(api.otherEntries() as any[])] : own; }, [g.wiki, g.api, multi]);
   const res = useMemo(() => {
     const v = q.trim().toLowerCase(); if (v.length < 2) return [];
     const terms = v.split(/\s+/); const out: { e: any; sc: number }[] = [];
     idx.forEach((e) => { const tl = e.title.toLowerCase(), x = e.text.toLowerCase(); let sc = 0; for (const t of terms) { const a = tl.includes(t), b = x.split(t).length - 1; if (!a && !b) { sc = 0; break; } sc += (a ? 6 : 0) + Math.min(b, 5); } if (sc) out.push({ e, sc: sc + (e.term ? 3 : 0) }); });
-    return out.sort((a, b) => b.sc - a.sc).slice(0, 8);
-  }, [q, idx]);
+    return out.sort((a, b) => b.sc - a.sc).slice(0, multi ? 12 : 8);
+  }, [q, idx, multi]);
   const snippet = (e: any) => { const terms = q.trim().toLowerCase().split(/\s+/); const p = e.text.toLowerCase().indexOf(terms[0]); let sh = esc(e.text.slice(Math.max(0, p - 50), p + 110)); terms.forEach((t) => { sh = sh.replace(new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>'); }); return `…${sh}…`; };
+  /** Open a result, leaving a Back step to where the reader was (in IS112 also across schemas). */
+  const openHit = (e: any) => {
+    const c = document.getElementById('theory-content'); const l = g.D.lessons.find((x) => x.n === g.cur);
+    const inTheory = g.tab === 'theory' || g.D.tabs?.some((x) => x.key === g.tab && x.ns);
+    const where = e.foreign ? ` · ${api.schemaName}` : '';
+    const back = g.tab === 'tut' ? { tab: 'tut', sel: g.tutSel, y: c?.scrollTop || 0, label: 'Back to the tutorial' + where, up: null }
+      : inTheory ? { tab: 'theory', sel: g.cur, y: c?.scrollTop || 0, label: 'Back to ' + (l ? g.wiki.wlChap(l) : 'the previous page') + where, up: g.back }
+      : { tab: g.tab, sel: g.tab === 'practice' ? g.pqSel : g.cur, y: 0, label: 'Back' + where, up: null };
+    const b = multi ? { ...back, schema: api.schema } : back;
+    if (e.foreign) api.jump({ schema: e.schema, n: e.n, sec: e.id || undefined, q: q.trim(), back: b });
+    else g.openChapter(e.n, { sec: e.id || undefined, q: q.trim(), back: b as any });
+  };
   useEffect(() => { const f = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('.searchbox')) setOpen(false); }; document.addEventListener('click', f); return () => document.removeEventListener('click', f); }, []);
   return (
     <div className="searchbox">
@@ -116,8 +130,8 @@ function Search() {
       <div id="sr" role="listbox" hidden={!(open && q.trim().length >= 2)}
         onKeyDown={(e) => { const it = [...document.querySelectorAll<HTMLElement>('#sr .sri')]; const k = it.indexOf(document.activeElement as HTMLElement); if (e.key === 'ArrowDown') { e.preventDefault(); it[(k + 1) % it.length]?.focus(); } if (e.key === 'ArrowUp') { e.preventDefault(); if (k <= 0) document.getElementById('q')?.focus(); else it[k - 1].focus(); } }}>
         {res.length ? res.map((r, i) => (
-          <button key={i} role="option" className="sri" onClick={() => { setOpen(false); setQ(''); g.openChapter(r.e.n, { sec: r.e.id || undefined, q: q.trim() }); }}>
-            <span className="srt">{r.e.term ? '🃏 ' : ''}{r.e.title}</span><span className="src">Ch {r.e.n} · {r.e.term ? 'key term' : r.e.ch}</span><span className="srs" dangerouslySetInnerHTML={{ __html: snippet(r.e) }} />
+          <button key={i} role="option" className="sri" onClick={() => { setOpen(false); setQ(''); openHit(r.e); }}>
+            <span className="srt">{r.e.term ? '🃏 ' : ''}{r.e.title}{multi && <span className={`srb srb-${r.e.schema}`}>{r.e.schemaName}</span>}</span><span className="src">Ch {r.e.n} · {r.e.term ? 'key term' : r.e.ch}</span><span className="srs" dangerouslySetInnerHTML={{ __html: snippet(r.e) }} />
           </button>)) : <div className="srn">No matches. Try a different word, or part of a word.</div>}
       </div>
     </div>
@@ -157,7 +171,7 @@ function Help({ dlg }: { dlg: React.RefObject<HTMLDialogElement | null> }) {
       <section>
       <h3>Keyboard</h3>
       <table className="keys"><tbody>
-        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next entry in the side list</td></tr><tr><td><kbd>/</kbd></td><td>{g.meta.id === 'dbm' ? 'Search the notes of the schema you are on (AdSphere, University or Non-SQL)' : 'Search all notes'}</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next entry in the side list</td></tr><tr><td><kbd>/</kbd></td><td>Search all notes</td></tr>
         <tr><td><kbd>t</kbd></td><td>Switch light / dark mode</td></tr><tr><td><kbd>1</kbd>–<kbd>{tabs.length}</kbd></td><td>Jump to a tab</td></tr>
         <tr><td><kbd>?</kbd></td><td>Open this help</td></tr><tr><td><kbd>Esc</kbd></td><td>Close search or this window</td></tr></tbody></table>
       <p className="hk">Key terms are shown in <b className="k-c">one colour</b> throughout, so bold coloured text always means “remember this term”. Your progress, scores and settings are saved in this browser only.</p>
