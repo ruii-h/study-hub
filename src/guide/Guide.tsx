@@ -98,7 +98,7 @@ function Search() {
   const g = useG();
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
-  const searchHint = g.meta.id === 'dbm' ? 'Search AdSphere / University / Non-SQL…  ( / )' : 'Search all notes…  ( / )';
+  const searchHint = g.meta.id === 'dbm' ? 'Search AdSphere/Uni/Non-SQL' : 'Search all notes…  ( / )';
   const idx = useMemo(() => { g.wiki.buildIdx(); return g.wiki.getIdx() as any[]; }, [g.wiki]);
   const res = useMemo(() => {
     const v = q.trim().toLowerCase(); if (v.length < 2) return [];
