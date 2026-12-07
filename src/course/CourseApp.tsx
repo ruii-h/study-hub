@@ -53,12 +53,29 @@ export default function CourseApp() {
   if (failed) return <LoadError meta={meta} />;
   if (!ready) {
     return (
-      <div className="grid min-h-dvh place-items-center bg-bg text-muted" role="status" aria-live="polite">
-        <div className="animate-fade-in w-[min(560px,88vw)] space-y-3" aria-label={`Loading ${meta.short}`}>
-          <span className="sr-only">Loading {meta.short}…</span>
-          {[40, 100, 92, 70].map((w, i) => <div key={i} className="h-4 animate-pulse rounded-md bg-surface2" style={{ width: w + '%' }} />)}
-          <div className="h-40 animate-pulse rounded-xl bg-surface2" />
-          {[88, 55].map((w, i) => <div key={i} className="h-4 animate-pulse rounded-md bg-surface2" style={{ width: w + '%' }} />)}
+      <div className="flex min-h-dvh flex-col bg-bg" role="status" aria-live="polite" aria-label={`Loading ${meta.short}`}>
+        <span className="sr-only">Loading {meta.short}…</span>
+        {/* top bar: menu, home, title, search, buttons */}
+        <div className="flex h-[58px] items-center gap-2 border-b border-border bg-surface px-3">
+          <div className="h-9 w-11 animate-pulse rounded-lg bg-surface2" /><div className="h-9 w-9 animate-pulse rounded-lg bg-surface2" />
+          <div className="h-4 w-24 animate-pulse rounded bg-surface2" />
+          <div className="ml-auto flex items-center gap-2"><div className="h-9 w-14 animate-pulse rounded-full bg-surface2" /><div className="h-9 w-14 animate-pulse rounded-full bg-surface2" /><div className="h-9 w-9 animate-pulse rounded-full bg-surface2" /></div>
+        </div>
+        {/* tabs */}
+        <div className="flex gap-3 border-b border-border bg-surface px-4 py-3">{[64, 76, 52, 70].map((w, i) => <div key={i} className="h-4 animate-pulse rounded bg-surface2" style={{ width: w }} />)}</div>
+        <div className="mx-auto flex w-full max-w-[1280px] flex-1 gap-8 px-4 py-6 sm:px-6">
+          {/* side list (wide screens only, like the real page) */}
+          <div className="hidden w-[260px] shrink-0 space-y-3 lg:block">{[80, 62, 90, 70, 84, 58, 76, 66, 88, 60].map((w, i) => <div key={i} className="h-8 animate-pulse rounded-lg bg-surface2" style={{ width: w + '%' }} />)}</div>
+          {/* chapter: heading, intro, a card, paragraphs, a table */}
+          <div className="min-w-0 flex-1 space-y-4">
+            <div className="h-8 w-3/5 animate-pulse rounded-lg bg-surface2" />
+            <div className="h-4 w-2/5 animate-pulse rounded bg-surface2" />
+            <div className="space-y-2 pt-2">{[100, 96, 88, 60].map((w, i) => <div key={i} className="h-4 animate-pulse rounded bg-surface2" style={{ width: w + '%' }} />)}</div>
+            <div className="h-32 animate-pulse rounded-xl bg-surface2 sm:h-40" />
+            <div className="h-6 w-2/5 animate-pulse rounded-lg bg-surface2" />
+            <div className="space-y-2">{[100, 92, 97, 74].map((w, i) => <div key={i} className="h-4 animate-pulse rounded bg-surface2" style={{ width: w + '%' }} />)}</div>
+            <div className="h-28 animate-pulse rounded-xl bg-surface2" />
+          </div>
         </div>
       </div>
     );

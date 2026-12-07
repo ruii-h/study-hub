@@ -433,8 +433,8 @@ pre.mermaid.er foreignObject{overflow:visible}
 @layer legacy {
 
 /* fewer boxes: only code, tables, warnings and questions keep one */
-.road .flow{display:flex!important;flex-direction:column;gap:0!important}
-.road .flow span{position:relative;display:flex!important;align-items:center;gap:14px;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:7px 0!important;transform:none!important}
+.road .flow{display:flex!important;flex-direction:column;align-items:stretch!important;justify-content:flex-start;gap:0!important}
+.road .flow span{position:relative;display:flex!important;align-items:center;gap:14px;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:7px 0!important;width:auto!important;text-align:left;transform:none!important}
 .road .flow span::before{content:counter(rd);position:relative;z-index:1;display:grid;place-items:center;flex:0 0 26px;height:26px;border-radius:50%;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--accent) 18%,var(--bg));color:var(--accent)!important}
 .road .flow span:not(:last-of-type)::after{content:'';position:absolute;left:12px;top:50%;height:100%;width:2px;background:color-mix(in srgb,var(--accent) 30%,var(--bg))}
 .road .flow i{display:none}

@@ -98,6 +98,7 @@ function Search() {
   const g = useG();
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
+  const searchHint = g.meta.id === 'dbm' ? 'Search AdSphere / University / Non-SQL…  ( / )' : 'Search all notes…  ( / )';
   const idx = useMemo(() => { g.wiki.buildIdx(); return g.wiki.getIdx() as any[]; }, [g.wiki]);
   const res = useMemo(() => {
     const v = q.trim().toLowerCase(); if (v.length < 2) return [];
@@ -109,7 +110,7 @@ function Search() {
   useEffect(() => { const f = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('.searchbox')) setOpen(false); }; document.addEventListener('click', f); return () => document.removeEventListener('click', f); }, []);
   return (
     <div className="searchbox">
-      <input id="q" type="search" placeholder="Search all notes…  ( / )" aria-label="Search all notes" autoComplete="off" aria-controls="sr" value={q}
+      <input id="q" type="search" placeholder={searchHint} aria-label={searchHint} autoComplete="off" aria-controls="sr" value={q}
         onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
         onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); (document.querySelector('#sr .sri') as HTMLElement)?.focus(); } }} />
       <div id="sr" role="listbox" hidden={!(open && q.trim().length >= 2)}
@@ -156,7 +157,7 @@ function Help({ dlg }: { dlg: React.RefObject<HTMLDialogElement | null> }) {
       <section>
       <h3>Keyboard</h3>
       <table className="keys"><tbody>
-        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next entry in the side list</td></tr><tr><td><kbd>/</kbd></td><td>Search all notes</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next entry in the side list</td></tr><tr><td><kbd>/</kbd></td><td>{g.meta.id === 'dbm' ? 'Search the notes of the schema you are on (AdSphere, University or Non-SQL)' : 'Search all notes'}</td></tr>
         <tr><td><kbd>t</kbd></td><td>Switch light / dark mode</td></tr><tr><td><kbd>1</kbd>–<kbd>{tabs.length}</kbd></td><td>Jump to a tab</td></tr>
         <tr><td><kbd>?</kbd></td><td>Open this help</td></tr><tr><td><kbd>Esc</kbd></td><td>Close search or this window</td></tr></tbody></table>
       <p className="hk">Key terms are shown in <b className="k-c">one colour</b> throughout, so bold coloured text always means “remember this term”. Your progress, scores and settings are saved in this browser only.</p>
